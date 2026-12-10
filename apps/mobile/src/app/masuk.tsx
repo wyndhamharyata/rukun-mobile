@@ -7,7 +7,7 @@ import { toE164 } from "@/phone";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
-import { color, font } from "@/ui/theme";
+import { color, type } from "@/ui/theme";
 
 const UNKNOWN = "Nomor belum dikenali. Pakai nomor HP Indonesia, misalnya 0812 3456 7890.";
 const FAILED = "Link belum terkirim. Periksa internet, lalu coba lagi.";
@@ -18,7 +18,7 @@ export default function Masuk() {
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
 
-  const type = (text: string) => {
+  const typePhone = (text: string) => {
     setValue(text);
     setError(undefined);
   };
@@ -40,13 +40,13 @@ export default function Masuk() {
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <Header title="Masuk" />
       <View style={styles.body}>
-        <Text style={styles.wordmark}>Rukun</Text>
+        <Text style={[type.wordmark, styles.wordmark]}>Rukun</Text>
         <Field
           label="Nomor telepon"
           keyboardType="phone-pad"
           autoFocus
           value={value}
-          onChangeText={type}
+          onChangeText={typePhone}
           error={error}
         />
       </View>
@@ -60,6 +60,6 @@ export default function Masuk() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   body: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
-  wordmark: { fontFamily: font.textBold, fontSize: 40, lineHeight: 48, color: color.ink, marginBottom: 40 },
+  wordmark: { marginBottom: 40 },
   bottom: { paddingHorizontal: 16 },
 });

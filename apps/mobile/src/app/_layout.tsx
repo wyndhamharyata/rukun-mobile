@@ -34,7 +34,7 @@ export default function RootLayout() {
     if (named) void loadMe();
     else forgetMe();
   }, [named, data?.user.id]);
-  // Only the first session load holds the splash; later refetches (app focus) must not unmount the stack.
+  // Only the first session load holds the splash. A later refetch must not unmount the stack.
   const booted = useRef(false);
   if (!isPending) booted.current = true;
   const ready = loaded && booted.current;

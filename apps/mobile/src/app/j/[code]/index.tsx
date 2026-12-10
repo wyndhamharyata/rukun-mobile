@@ -9,7 +9,7 @@ import { Avatar } from "@/ui/Avatar";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
-import { color, font, type } from "@/ui/theme";
+import { color, type } from "@/ui/theme";
 
 type Screen = { kind: "loading" } | { kind: "ready"; preview: Preview } | Refusal;
 
@@ -32,7 +32,6 @@ export default function Gabung() {
     if (!named) return;
     releaseInvite();
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [named, code]);
 
   if (!named) {
@@ -95,13 +94,13 @@ export default function Gabung() {
     <View style={styles.screen}>
       {header}
       <View style={styles.body}>
-        <Text style={styles.family}>{preview.family.name}</Text>
+        <Text style={type.display}>{preview.family.name}</Text>
         <View style={styles.avatars}>
           {preview.members.map((member) => (
             <Avatar key={member.id} initials={member.initials} color={member.color} size={40} />
           ))}
         </View>
-        <Text style={[type.title, styles.count]}>{preview.members.length} ANGGOTA</Text>
+        <Text style={type.caption}>{preview.members.length} ANGGOTA</Text>
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="GABUNG" onPress={() => router.push({ pathname: "/j/[code]/siapa", params: { code } })} />
@@ -114,8 +113,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   middle: { flex: 1, alignItems: "center", justifyContent: "center" },
   body: { flex: 1, padding: 16, gap: 14 },
-  family: { fontFamily: font.textBold, fontSize: 26, lineHeight: 32, color: color.ink },
   avatars: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  count: { fontSize: 13 },
   bottom: { paddingHorizontal: 16 },
 });

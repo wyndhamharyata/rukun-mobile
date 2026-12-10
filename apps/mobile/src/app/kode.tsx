@@ -14,6 +14,14 @@ const FAILED = "Belum tersambung. Periksa internet, lalu coba lagi.";
 const TOO_MANY = { title: "Kode sudah salah 3 kali", line: "Minta kode baru, lalu coba lagi." };
 const EXPIRED = { title: "Kode sudah kedaluwarsa", line: "Minta kode baru, lalu masukkan dalam 15 menit." };
 
+const attempts = 3;
+
+function boxBorder(failed: boolean, active: boolean): { borderWidth: number; borderColor: string } {
+  if (failed) return { borderWidth: 1.5, borderColor: color.red };
+  if (active) return { borderWidth: 1.5, borderColor: color.acc };
+  return { borderWidth: 1, borderColor: color.line };
+}
+
 /** A2b. Six boxes driven by one hidden input, so the OS shows the OTP keyboard and fills it from the SMS. */
 export default function Kode() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
@@ -46,15 +54,16 @@ export default function Kode() {
       await refreshSession();
       return;
     }
-    if (result === "INVALID_OTP") {
-      const left = 3 - (wrong + 1);
+    const left = attempts - (wrong + 1);
+    if (result === "INVALID_OTP" && left <= 0) {
       setWrong(wrong + 1);
-      if (left > 0) {
-        setError(`Kode salah. Coba lagi, sisa ${left} kali.`);
-        setCode("");
-      } else {
-        setStop(TOO_MANY);
-      }
+      setStop(TOO_MANY);
+      return;
+    }
+    if (result === "INVALID_OTP") {
+      setWrong(wrong + 1);
+      setError(`Kode salah. Coba lagi, sisa ${left} kali.`);
+      setCode("");
       return;
     }
     if (result === "TOO_MANY_ATTEMPTS") setStop(TOO_MANY);
@@ -81,16 +90,7 @@ export default function Kode() {
         <Text style={type.label}>{`Kode untuk ${toLocal(phone)}`}</Text>
         <View style={styles.row}>
           {Array.from({ length: 6 }, (_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.box,
-                {
-                  borderWidth: error || i === code.length ? 1.5 : 1,
-                  borderColor: error ? color.red : i === code.length ? color.acc : color.line,
-                },
-              ]}
-            >
+            <View key={i} style={[styles.box, boxBorder(Boolean(error), i === code.length)]}>
               <Text style={styles.digit}>{code[i] ?? ""}</Text>
             </View>
           ))}
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingHorizontal: 20, paddingTop: 24, gap: 12 },
   row: { flexDirection: "row", gap: 10 },
   box: { flex: 1, height: 58, backgroundColor: color.white, alignItems: "center", justifyContent: "center" },
-  digit: { fontFamily: font.monoBold, fontSize: 26, color: color.ink },
+  digit: { ...type.display, fontFamily: font.monoBold },
   input: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0 },
   bottom: { paddingHorizontal: 16 },
 });

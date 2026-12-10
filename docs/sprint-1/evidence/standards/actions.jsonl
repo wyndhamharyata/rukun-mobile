@@ -1,0 +1,23 @@
+{"label": "sign out: sessions deleted in local D1, app restarted", "kind": "mark", "t": 1796896106.800982}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796896113.034683}
+{"text": "0817 1300 0004", "kind": "type", "t": 1796896113.105806}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796896113.40809}
+{"x": 540, "y": 2077, "label": "type the code", "kind": "tap", "t": 1796896118.701473}
+{"text": "000000", "kind": "type", "t": 1796896120.806284}
+{"x": 540, "y": 2166, "label": "submit wrong code", "kind": "tap", "t": 1796896140.663002}
+{"label": "open login link", "kind": "mark", "t": 1796896146.052713}
+{"x": 540, "y": 782, "label": "name field", "kind": "tap", "t": 1796896148.524194}
+{"text": "Wulan", "kind": "type", "t": 1796896148.590719}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796896148.732041}
+{"x": 540, "y": 745, "label": "code field", "kind": "tap", "t": 1796896151.0124218}
+{"text": "LF4JYJ", "kind": "type", "t": 1796896151.088214}
+{"x": 540, "y": 907, "label": "join by code", "kind": "tap", "t": 1796896152.514505}
+{"x": 540, "y": 2229, "label": "join", "kind": "tap", "t": 1796896155.8189461}
+{"x": 540, "y": 734, "label": "my name is not there", "kind": "tap", "t": 1796896159.889977}
+{"label": "back", "kind": "key", "t": 1796896173.906419}
+{"label": "back", "kind": "key", "t": 1796896175.020436}
+{"x": 540, "y": 424, "label": "start a family", "kind": "tap", "t": 1796896177.1993868}
+{"x": 540, "y": 478, "label": "family name", "kind": "tap", "t": 1796896179.337576}
+{"text": "Keluarga Wulan", "kind": "type", "t": 1796896179.410975}
+{"x": 540, "y": 2229, "label": "create family", "kind": "tap", "t": 1796896181.2166111}
+{"x": 540, "y": 2229, "label": "done", "kind": "tap", "t": 1796896185.6444612}

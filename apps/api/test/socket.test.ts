@@ -7,8 +7,6 @@ test("given a member, the socket receives the new version after a write", async 
   const laras = await signIn("+6281200000116");
   const { familyId } = await seedFamily(laras.userId);
   const res = await call(`/api/f/${familyId}/socket`, { cookie: laras.cookie, headers: { upgrade: "websocket" } });
-  expect(res.status).toBe(101);
-  expect(res.webSocket).not.toBeNull();
   const ws = res.webSocket!;
   ws.accept();
   const received = new Promise<string>((resolve) =>
@@ -20,6 +18,7 @@ test("given a member, the socket receives the new version after a write", async 
   ]);
 
   expect(JSON.parse(await received)).toEqual({ v: 2 });
+  expect(res.status).toBe(101);
 });
 
 test("given another family's id, the socket answers 404", async () => {
@@ -46,7 +45,6 @@ test("given a ping, the hub answers pong", async () => {
   const laras = await signIn("+6281200000120");
   const { familyId } = await seedFamily(laras.userId);
   const res = await call(`/api/f/${familyId}/socket`, { cookie: laras.cookie, headers: { upgrade: "websocket" } });
-  expect(res.status).toBe(101);
   const ws = res.webSocket!;
   ws.accept();
   const received = new Promise<string>((resolve) =>
@@ -56,4 +54,5 @@ test("given a ping, the hub answers pong", async () => {
   ws.send("ping");
 
   expect(await received).toBe("pong");
+  expect(res.status).toBe(101);
 });

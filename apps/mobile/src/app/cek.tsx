@@ -61,8 +61,8 @@ export default function Cek() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   body: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
-  heading: { fontFamily: font.textBold, fontSize: 28, lineHeight: 34, color: color.ink, marginBottom: 16 },
-  copy: { fontFamily: font.text, fontSize: 18, lineHeight: 27, color: color.ink },
+  heading: { ...type.display, marginBottom: 16 },
+  copy: type.lead,
   phone: { fontFamily: font.monoBold },
   bottom: { paddingHorizontal: 16, gap: 8 },
   resend: { height: 50, alignItems: "center", justifyContent: "center" },

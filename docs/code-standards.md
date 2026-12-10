@@ -144,8 +144,8 @@ A cast turns off the check that would find the bug. `res.json()` and a route par
 `apps/api/src/sync.ts:23` · ulem 5, safetyper AGENTS.md
 
 **80. Prettier formats every file. Run it with `npm run format`.**
-A formatter decides the layout. Review then ignores layout. The lead writes `.prettierrc` at the repo root with the options below. The lead then runs `npm run format` over the repo in one commit, right after story 1.3b. After that commit, an executor formats only the files it changed (rule 68).
-`.prettierrc` (new) · keling `.prettierrc`, marknotes-cf `.prettierrc.mjs`
+A formatter decides the layout. Review then ignores layout. `.prettierrc` at the repo root holds the options below. `.prettierignore` skips generated files and `docs/illustrations`. An executor formats only the files it changed (rule 68).
+`.prettierrc` · keling `.prettierrc`, marknotes-cf `.prettierrc.mjs`
 
 > [!example] Prettier options
 > `printWidth: 120` and `trailingComma: "all"`
@@ -415,7 +415,7 @@ One format lets the log and the report link to every change.
 `docs/how-we-work.md` §1 · new
 
 **68. Touch only what the task needs. Format only the files you changed.**
-Other agents edit this repo at the same time. A tidy-up elsewhere makes their diffs conflict. The format commit after story 1.3b is the one exception.
+Other agents edit this repo at the same time. A tidy-up elsewhere makes their diffs conflict. The standards PR that formatted the whole repo is the one exception.
 no reference file · goui 9, reader-hero 9
 
 **69. Line count breaks a tie and nothing else.**
@@ -434,6 +434,8 @@ no reference file · goui 9, onlymuse 10
 > - `app/kit.tsx` is a dev route with sample copy. Rule 52 does not cover it.
 > - Hono's `c` and drizzle's `t` keep their short names (rule 3).
 > - The `guard` prop of `Stack.Protected` keeps its name (rule 2).
+> - Hi-fi copy wins over rule 51. The room lines and the note on 01 stay. The member lines and the note on 02 stay.
+> - `docs/illustrations` stays out of Prettier. Prettier would reflow the hand-set HTML that `render.sh` turns into PNG files.
 
 ---
 
@@ -444,7 +446,7 @@ no reference file · goui 9, onlymuse 10
 > 1. A comment holds one line with a reason, at most 1% of a file's code lines (rule 13).
 > 2. A helper starts at two places (rule 14).
 > 3. Line count only breaks a tie (rule 69).
-> 4. Prettier with `printWidth: 120` starts now. The lead runs it in one commit after story 1.3b (rule 80).
+> 4. Prettier with `printWidth: 120` starts now. One commit formats the whole repo (rule 80).
 > 5. The stricter plain-English rules from onlymuse and thor apply now (rules 70 to 79).
 > 6. Only the phone engine test may use fakes (Accepted exceptions).
 > 7. Module-level copy strings use `UPPER_SNAKE` (rule 81).
@@ -456,41 +458,17 @@ no reference file · goui 9, onlymuse 10
 
 ## Where the code today breaks these rules
 
-> [!warning] Findings, not fixes
-> Each row names the rule. This page changed no code. Line numbers can move while other agents work.
+| Where                      | Rule | What                                                                       |
+| -------------------------- | ---- | -------------------------------------------------------------------------- |
+| `apps/api/test/support.ts` | 57   | `seedFamily` writes raw SQL. Story 2.1 switches it to `POST /api/families` |
 
-| Where                                      | Rule   | What                                                             |
-| ------------------------------------------ | ------ | ---------------------------------------------------------------- |
-| `apps/mobile/src/app/keluarga-baru.tsx:68` | 51     | a muted line under each room. Check it against the M1 mock       |
-| `apps/mobile/src/app/keluarga-baru.tsx:78` | 51     | helper text "Ruang bisa ditambah…"                               |
-| `apps/mobile/src/app/keluarga-baru.tsx:13` | 14, 36 | room list copied from `families.ts:8` and `kit.tsx:15`           |
-| `apps/mobile/src/ui/Gloss.tsx:55`          | 55     | small button is 32 px tall. `FailedNote.tsx:14` uses it          |
-| `apps/mobile/src/app/kode.tsx:52`          | 9      | an `if` inside an `if`                                           |
-| `apps/mobile/src/app/kode.tsx:90`          | 11, 49 | nested ternary inside the JSX                                    |
-| `apps/mobile/src/ui/Field.tsx:16`          | 11     | nested ternary                                                   |
-| `apps/mobile/src/ui/Header.tsx:29`         | 11     | nested ternary in JSX                                            |
-| `apps/mobile/src/app/cek.tsx:69`           | 48     | raw font sizes, also `masuk.tsx:56` and `keluarga-baru.tsx:95`   |
-| `apps/mobile/src/sync/engine.ts:99`        | 4      | `25_000` with no unit name, also `:110` and `cek.tsx:34`         |
-| `apps/mobile/src/sync/engine.ts:13`        | 16     | `any`                                                            |
-| `apps/mobile/src/sync/engine.ts:27`        | 8      | exported function with no return type                            |
-| `apps/mobile/src/me.ts:6`                  | 6      | `undefined` and `null` mean two states                           |
-| `apps/mobile/src/app/m.tsx:47`             | 13     | `eslint-disable` with no ESLint and no reason                    |
-| `apps/mobile/src/app/_layout.tsx:48`       | 80     | indentation off by two spaces. The format commit fixes it        |
-| `apps/api/src/families.ts:15`              | 17     | one `Outgoing` serves two handlers                               |
-| 14 files, listed below                     | 13     | more comment lines than the 1% limit allows                      |
-| `apps/api/src/families.ts:20`              | 2      | `survives`, also `web.tsx:49` (`lands`) and `auth.ts:9` (`sits`) |
-| `apps/mobile/src/auth.ts:27`               | 2, 70  | `guards` and a semicolon, also `app/index.tsx:7` (`guards`)      |
-| `apps/api/test/support.ts:24`              | 57, 65 | raw-SQL fixture and an old comment. Story 2.1 fixes it           |
-| `apps/api/test/socket.test.ts:10`          | 59     | `expect` in the setup block, also `:47`                          |
-| `apps/api/test/auth.test.ts:23`            | 14     | repeats the search in `codeFrom`                                 |
-| `apps/api/test/families.test.ts:74`        | 3      | `bodys`                                                          |
-
-> [!info] Files over the comment limit
-> Each of these files may hold one comment line.
+> [!success] The standards PR fixed the rest
 >
-> - API: `src/member.ts` (2), `src/families.ts` (2), `src/web.tsx` (3), `src/invite.ts` (2), `src/members.ts` (2)
-> - API: `src/db/index.ts` (5), `src/auth.ts` (2), `src/sync.ts` (2), `test/support.ts` (2)
-> - Phone: `ui/theme.ts` (3), `app/m.tsx` (2), `sync/engine.ts` (5), `auth.ts` (5), `phone.ts` (3)
-
-> [!tip] Cost to adopt now
-> Most findings are one-line fixes in files that a later story touches anyway. The comment limit touches 14 files. Rule 13 shortens them when a task opens each file. Rule 51 on `keluarga-baru.tsx` needs your call against the mock first.
+> - Prettier formatted every file (rule 80).
+> - Each file holds at most its comment limit (rule 13).
+> - Screens read font sizes from `type` (rule 48). `theme.ts` gained `small`, `caption`, `display`, `lead` and `wordmark`.
+> - `apps/api/src/starter-rooms.ts` holds the room list. `apps/mobile/src/rooms.ts` adds the copy (rules 14 and 36).
+> - No nested ternary and no `if` inside an `if` (rules 9 and 11).
+> - `me` names its loading state `"loading"` (rule 6). `engine.ts` has no `any` and names its timers (rules 4, 8 and 16).
+> - The small gloss button reaches 44 px with `hitSlop` (rule 55).
+> - Each handler has its own `Outgoing` type, and tests keep `expect` out of setup (rules 17 and 59).

@@ -19,8 +19,7 @@ export type Outgoing = {
   reads: (typeof roomReads.$inferSelect)[];
 };
 
-// shortcut: the first pull returns the whole family history; page it once a family passes a few thousand messages.
-/** Everything in the caller's family that changed after `since`. One batch, so every table is read at the same version. */
+// shortcut: the first pull returns the whole family history. Page it once a family passes a few thousand messages.
 export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSchema), async (c) => {
   const familyId = c.req.param("familyId")!;
   const { since } = c.req.valid("query");

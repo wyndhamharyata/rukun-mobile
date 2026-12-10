@@ -45,7 +45,7 @@ async function start(phone: string, name: string, familyName = name) {
   return { cookie: user.cookie, userId: user.userId, familyId, name, inviteCode: sync.families[0].inviteCode };
 }
 
-test("given an admin adds Mama, sync shows a plain member with initials M and colour 1", async () => {
+test("given an admin invites Mama, sync shows a plain member with initials M and colour 1", async () => {
   const laras = await start("+62812000000401", "Laras");
 
   const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standar", noApp: false });

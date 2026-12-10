@@ -1,6 +1,5 @@
 import type { TextStyle } from "react-native";
 
-/** Hi-fi page 9 tokens. Gloss surfaces keep their own shades in Gloss.tsx. */
 export const color = {
   ink: "#1A1A1A",
   mute: "#62625E",
@@ -49,7 +48,6 @@ export const font = {
   monoBold: "AtkinsonHyperlegibleMono_700Bold",
 } as const;
 
-/** Standar type scale from page 9. Sederhana sizes come with screen 03 in Sprint 2. */
 export const type = {
   body: { fontFamily: font.text, fontSize: 15, lineHeight: 22, color: color.ink },
   name: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 22, color: color.ink },
@@ -73,4 +71,9 @@ export const type = {
     textTransform: "uppercase",
   },
   heading: { fontFamily: font.textBold, fontSize: 22, lineHeight: 28, color: color.ink },
+  small: { fontFamily: font.text, fontSize: 13, lineHeight: 18, color: color.mute },
+  caption: { fontFamily: font.monoBold, fontSize: 13, lineHeight: 18, color: color.ink, letterSpacing: 0.5 },
+  display: { fontFamily: font.textBold, fontSize: 28, lineHeight: 34, color: color.ink },
+  lead: { fontFamily: font.text, fontSize: 18, lineHeight: 27, color: color.ink },
+  wordmark: { fontFamily: font.textBold, fontSize: 40, lineHeight: 48, color: color.ink },
 } satisfies Record<string, TextStyle>;

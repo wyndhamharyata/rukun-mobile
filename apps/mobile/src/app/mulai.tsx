@@ -46,7 +46,7 @@ export default function Mulai() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   body: { paddingHorizontal: 16, paddingTop: 24, gap: 12 },
-  or: { fontFamily: font.mono, fontSize: 13, color: color.mute, textAlign: "center", marginTop: 6 },
+  or: { ...type.caption, fontFamily: font.mono, color: color.mute, textAlign: "center", marginTop: 6 },
   grow: { flex: 1 },
   out: { height: 50, alignItems: "center", justifyContent: "center" },
 });

@@ -1,4 +1,4 @@
-import { createCollection, type SyncConfig } from "@tanstack/db";
+import { createCollection, type Collection, type NonSingleResult, type SyncConfig } from "@tanstack/db";
 import type { families, members, messages, roomReads, rooms } from "api/src/db/schema";
 
 export type Rows = {
@@ -10,7 +10,16 @@ export type Rows = {
 };
 type Table = keyof Rows;
 type Pull = { version: number } & { [K in Table]: Rows[K][] };
-type Sink = Parameters<SyncConfig<any, string>["sync"]>[0];
+type Sink<K extends Table = Table> = Parameters<SyncConfig<Rows[K], string>["sync"]>[0];
+
+const pingMs = 25_000;
+const retryMs = 15_000;
+const backoffMs = 1_000;
+
+export type FamilySync = {
+  collections: { [K in Table]: Collection<Rows[K], string> & NonSingleResult };
+  stop(): void;
+};
 
 const keys: { [K in Table]: (row: Rows[K]) => string } = {
   families: (r) => r.id,
@@ -20,14 +29,13 @@ const keys: { [K in Table]: (row: Rows[K]) => string } = {
   reads: (r) => `${r.roomId}:${r.memberId}`,
 };
 
-/**
- * Poke, then pull: the family hub sends `{v}` over the socket, and the engine pulls every row changed after its cursor.
- * D1 decides the order, so a lost poke only delays rows until the next poke or reconnect.
- */
-export function createFamilySync(opts: { baseUrl: string; familyId: string; cookie: () => Promise<string> }) {
+/** The socket sends `{v}` and the engine then pulls every row changed after its cursor. */
+export function createFamilySync(opts: {
+  baseUrl: string;
+  familyId: string;
+  cookie: () => Promise<string>;
+}): FamilySync {
   const base = `${opts.baseUrl}/api/f/${opts.familyId}`;
-  const sinks = {} as Record<Table, Sink>;
-  const synced = {} as Record<Table, Set<string>>;
   let cursor = 0;
   let pulling: Promise<void> | undefined;
   let again = false;
@@ -37,22 +45,42 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
   let attempt = 0;
   let stopped = false;
 
-  const collection = <K extends Table>(table: K) => {
-    synced[table] = new Set();
-    return createCollection<Rows[K], string>({
+  const makeTable = <K extends Table>(table: K) => {
+    const synced = new Set<string>();
+    let sink: Sink<K> | undefined;
+    const collection = createCollection<Rows[K], string>({
       id: `${opts.familyId}:${table}`,
       getKey: keys[table],
       startSync: true,
       gcTime: 0,
-      sync: { rowUpdateMode: "full", sync: (params) => void (sinks[table] = params) },
+      sync: { rowUpdateMode: "full", sync: (params) => void (sink = params) },
     });
+    const write = (rows: Rows[K][], first: boolean): void => {
+      if (!sink) return;
+      sink.begin();
+      for (const row of rows) {
+        const key = keys[table](row);
+        sink.write({ type: synced.has(key) ? "update" : "insert", value: row });
+        synced.add(key);
+      }
+      sink.commit();
+      if (first) sink.markReady();
+    };
+    return { collection, write };
+  };
+  const tables = {
+    families: makeTable("families"),
+    members: makeTable("members"),
+    rooms: makeTable("rooms"),
+    messages: makeTable("messages"),
+    reads: makeTable("reads"),
   };
   const collections = {
-    families: collection("families"),
-    members: collection("members"),
-    rooms: collection("rooms"),
-    messages: collection("messages"),
-    reads: collection("reads"),
+    families: tables.families.collection,
+    members: tables.members.collection,
+    rooms: tables.rooms.collection,
+    messages: tables.messages.collection,
+    reads: tables.reads.collection,
   };
 
   async function pullOnce(): Promise<void> {
@@ -60,21 +88,14 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
     if (!res.ok) throw new Error(`sync ${res.status}`);
     const body = (await res.json()) as Pull;
     const first = cursor === 0;
-    for (const table of Object.keys(keys) as Table[]) {
-      const sink = sinks[table];
-      sink.begin();
-      for (const row of body[table]) {
-        const key = keys[table](row as never);
-        sink.write({ type: synced[table].has(key) ? "update" : "insert", value: row });
-        synced[table].add(key);
-      }
-      sink.commit();
-      if (first) sink.markReady();
-    }
+    tables.families.write(body.families, first);
+    tables.members.write(body.members, first);
+    tables.rooms.write(body.rooms, first);
+    tables.messages.write(body.messages, first);
+    tables.reads.write(body.reads, first);
     cursor = body.version;
   }
 
-  /** Coalesces pokes: one pull at a time, plus one more if a poke came in during it. */
   function pull(): Promise<void> {
     if (pulling) {
       again = true;
@@ -96,7 +117,7 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
     socket = ws;
     ws.onopen = () => {
       attempt = 0;
-      ping = setInterval(() => ws.send("ping"), 25_000);
+      ping = setInterval(() => ws.send("ping"), pingMs);
       void pull().catch(() => ws.close());
     };
     ws.onmessage = (event) => {
@@ -107,7 +128,7 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
     ws.onclose = () => {
       clearInterval(ping);
       if (stopped) return;
-      retry = setTimeout(() => void connect(), Math.min(15_000, 1_000 * 2 ** attempt++));
+      retry = setTimeout(() => void connect(), Math.min(retryMs, backoffMs * 2 ** attempt++));
     };
   }
 
@@ -120,7 +141,6 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
       clearTimeout(retry);
       clearInterval(ping);
       socket?.close();
-      // The provider unmounts before the screens' live queries do.
       for (const c of Object.values(collections)) void c.cleanup({ dependents: true });
     },
   };

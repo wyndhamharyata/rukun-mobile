@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiUrl, authClient } from "./auth";
-import { createFamilySync } from "./sync/engine";
+import { createFamilySync, type FamilySync } from "./sync/engine";
 
-type FamilySync = ReturnType<typeof createFamilySync>;
 const FamilyContext = createContext<FamilySync | undefined>(undefined);
 
 /** One sync engine per family, alive while a member of it is signed in. */

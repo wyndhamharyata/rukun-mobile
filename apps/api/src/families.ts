@@ -4,8 +4,7 @@ import * as v from "valibot";
 import { db } from "./db";
 import { families, members, rooms } from "./db/schema";
 import { signedIn, type AppEnv } from "./member";
-
-export const starterRooms = ["acara-keluarga", "orang-tua", "kucing"] as const;
+import { starterRooms } from "./starter-rooms";
 
 export const incomingSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(40)),
@@ -15,18 +14,18 @@ export const incomingSchema = v.object({
   ),
 });
 
-export type Outgoing =
-  { member: typeof members.$inferSelect | null } | { familyId: string } | { error: "already_in_family" };
+export type MeOutgoing = { member: typeof members.$inferSelect | null };
 
-// No 0/O or 1/I, so a code read aloud over the phone survives.
+export type CreateOutgoing = { familyId: string } | { error: "already_in_family" };
+
 const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const inviteCode = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => codeAlphabet[b % codeAlphabet.length]).join("");
 
 export const familiesApi = new Hono<AppEnv>()
-  .get("/me", signedIn, (c) => c.json({ member: c.get("member") ?? null } satisfies Outgoing))
+  .get("/me", signedIn, (c) => c.json({ member: c.get("member") ?? null } satisfies MeOutgoing))
   .post("/families", signedIn, vValidator("json", incomingSchema), async (c) => {
-    if (c.get("member")) return c.json({ error: "already_in_family" } satisfies Outgoing, 409);
+    if (c.get("member")) return c.json({ error: "already_in_family" } satisfies CreateOutgoing, 409);
     const { name, rooms: picked } = c.req.valid("json");
     const user = c.get("user");
     const familyId = crypto.randomUUID();
@@ -51,5 +50,5 @@ export const familiesApi = new Hono<AppEnv>()
           .values({ id: crypto.randomUUID(), familyId, name: room, color: starterRooms.indexOf(room), version: 1 }),
       ),
     ]);
-    return c.json({ familyId } satisfies Outgoing, 201);
+    return c.json({ familyId } satisfies CreateOutgoing, 201);
   });

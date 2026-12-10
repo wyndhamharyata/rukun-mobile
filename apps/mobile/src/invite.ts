@@ -9,7 +9,7 @@ export type Preview = {
 export type Refusal =
   { kind: "not_found" } | { kind: "other_family"; familyName: string } | { kind: "taken" } | { kind: "offline" };
 
-/** An invite opened before login waits here until the account has a name. */
+// shortcut: the held invite lives in memory, so closing the app before login drops it. Keep it in SecureStore if people hit this.
 let held: string | undefined;
 export const holdInvite = (code: string): void => {
   held = code;
@@ -37,7 +37,6 @@ export async function loadInvite(code: string): Promise<{ kind: "ready"; preview
   }
 }
 
-/** No memberId means "Nama saya belum ada": the API adds a new row under the account's name. */
 export async function claimInvite(code: string, memberId: string | undefined): Promise<{ kind: "joined" } | Refusal> {
   try {
     const res = await api(`/api/invite/${code}/claim`, { method: "POST", body: memberId ? { memberId } : {} });

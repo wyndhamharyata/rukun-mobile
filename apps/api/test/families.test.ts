@@ -76,7 +76,7 @@ test("given an account already in a family, a second family answers 409", async 
 });
 
 test("given a bad name or room, the family is refused with 400", async () => {
-  const bodys = [
+  const bodies = [
     { name: "   ", rooms: ["kucing"] },
     { name: "a".repeat(41), rooms: ["kucing"] },
     { name: "Keluarga Anindita", rooms: ["arisan"] },
@@ -85,7 +85,7 @@ test("given a bad name or room, the family is refused with 400", async () => {
   const phones = ["+62812000000305", "+62812000000306", "+62812000000307", "+62812000000308"];
 
   const res = await Promise.all(
-    bodys.map(async (body, i) => {
+    bodies.map(async (body, i) => {
       const caller = await signIn(phones[i]);
       return create(caller.cookie, body);
     }),

@@ -14,6 +14,23 @@ import { color, type } from "@/ui/theme";
 const NO_APP_NOTE = "Anggota tanpa aplikasi tetap menerima reminder lewat WhatsApp atau SMS.";
 const LINK = "https://rukun.mwyndham.dev/j/";
 
+function memberLine(noApp: boolean, display: "standar" | "sederhana"): string | undefined {
+  if (noApp) return "Reminder lewat WhatsApp";
+  if (display === "sederhana") return "Tampilan Sederhana";
+  return undefined;
+}
+
+function chipStatus(
+  role: "admin" | "member",
+  noApp: boolean,
+  joined: boolean,
+): "admin" | "noApp" | "joined" | "invited" {
+  if (role === "admin") return "admin";
+  if (noApp) return "noApp";
+  if (joined) return "joined";
+  return "invited";
+}
+
 export default function Undang() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
@@ -38,11 +55,7 @@ export default function Undang() {
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {
-            const line = member.noApp
-              ? "Reminder lewat WhatsApp"
-              : member.display === "sederhana"
-                ? "Tampilan Sederhana"
-                : undefined;
+            const line = memberLine(member.noApp, member.display);
             return (
               <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Avatar initials={member.initials} color={member.color} size={40} />
@@ -53,15 +66,7 @@ export default function Undang() {
                   </Text>
                   {line ? <Text style={styles.line}>{line}</Text> : null}
                 </View>
-                {member.role === "admin" ? (
-                  <Chip status="admin" />
-                ) : member.noApp ? (
-                  <Chip status="noApp" />
-                ) : member.userId ? (
-                  <Chip status="joined" />
-                ) : (
-                  <Chip status="invited" />
-                )}
+                <Chip status={chipStatus(member.role, member.noApp, member.userId !== null)} />
               </View>
             );
           })}
@@ -85,7 +90,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   column: { flex: 1 },
-  line: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
-  note: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
+  line: type.small,
+  note: type.small,
   bottom: { paddingHorizontal: 16, gap: 10 },
 });

@@ -33,7 +33,6 @@ export function initialsFor(name: string, taken: string[]): string {
   return taken.includes(one) ? one + consonant.toLowerCase() : one;
 }
 
-/** Adds a member row (DIUNDANG, or TANPA APLIKASI with a WhatsApp number). Colour is the next in the palette. */
 export async function addMember(
   familyId: string,
   row: { name: string; display: "standar" | "sederhana"; noApp: boolean; whatsapp?: string; userId?: string },

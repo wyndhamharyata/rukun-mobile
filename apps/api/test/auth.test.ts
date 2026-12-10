@@ -20,8 +20,10 @@ test("given an Indonesian number, send-otp prints a login link with the code aft
   const res = await sendOTP("+62812000000201");
 
   expect(res.status).toBe(200);
-  const line = log.mock.calls.map((c) => String(c[0])).find((s) => s.startsWith("login link: "));
-  expect(line).toMatch(/^login link: https:\/\/rukun\.mwyndham\.dev\/m#62812000000201-(\d{6}) \(kode \1\)$/);
+  const code = codeFrom(log);
+  expect(String(log.mock.calls[0][0])).toBe(
+    `login link: https://rukun.mwyndham.dev/m#62812000000201-${code} (kode ${code})`,
+  );
   log.mockRestore();
 });
 

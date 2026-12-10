@@ -29,7 +29,6 @@ export async function signIn(phoneNumber: string): Promise<{ cookie: string; use
   return { cookie, userId: body.user.id };
 }
 
-/** Until 1.2a adds the create-family route, tests insert a family and its admin member straight into D1. */
 export async function seedFamily(
   userId: string,
   familyId = crypto.randomUUID(),

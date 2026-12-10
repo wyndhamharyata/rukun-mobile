@@ -9,7 +9,6 @@ export type AppEnv = {
   Variables: { user: { id: string; name: string }; member: typeof members.$inferSelect | undefined };
 };
 
-/** 401 without a session. Sets the caller's member row, which is undefined before they join a family. */
 export const signedIn = createMiddleware<AppEnv>(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) return c.json({ error: "unauthorized" }, 401);
@@ -19,7 +18,7 @@ export const signedIn = createMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
-/** For /api/f/:familyId/*. Another family's id, or no family, answers 404: the family always comes from the session. */
+/** For /api/f/:familyId/*. The family comes from the session, so another family's id answers 404. */
 export const inFamily = createMiddleware<AppEnv & { Variables: { member: typeof members.$inferSelect } }>(
   async (c, next) => {
     const member = c.get("member");

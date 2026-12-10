@@ -12,7 +12,7 @@ type Link = { phoneNumber: string; code: string };
 type Screen =
   { kind: "verifying" } | { kind: "error"; title: string; line: string; action: string; onAction: () => void };
 
-/** The App Link target: https://rukun.mwyndham.dev/m#6281234567890-481902 verifies the code without typing. */
+/** The App Link https://rukun.mwyndham.dev/m#6281234567890-481902 verifies the code without typing. */
 export default function LoginLink() {
   const url = Linking.useLinkingURL();
   const [screen, setScreen] = useState<Screen>({ kind: "verifying" });
@@ -56,7 +56,6 @@ export default function LoginLink() {
         router.replace("/masuk"),
       );
     else verify(link);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
   if (screen.kind === "error") {

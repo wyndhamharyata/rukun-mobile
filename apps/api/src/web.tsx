@@ -3,7 +3,6 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import { findFamilyByCode, preview } from "./invite";
 
-// Same order as palette in apps/mobile/src/ui/theme.ts; members.color is the index.
 const palette = ["#FF5A1F", "#5D6B7A", "#1F8A83", "#8E5BC4", "#2F6FC9", "#D9453B", "#3FA650", "#6B4A00"];
 
 // Debug key only. shortcut: add the release key's SHA-256 here once a release build is signed.
@@ -51,7 +50,6 @@ function Page(props: { title: string; children: Child }) {
   );
 }
 
-/** W1: where an invite link lands when the app isn't installed or App Links aren't verified. */
 export const web = new Hono()
   .get("/.well-known/assetlinks.json", (c) =>
     c.json([

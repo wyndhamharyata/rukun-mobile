@@ -5,13 +5,13 @@ import { loadMe, useMe, wasCreated } from "@/me";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { Header } from "@/ui/Header";
 
-/** Where the guards in _layout.tsx send everyone: the first screen the account may see. */
+/** The first screen _layout.tsx lets this account see. */
 export default function Index() {
   const { data } = authClient.useSession();
   const me = useMe();
   if (!data) return <Redirect href="/masuk" />;
   if (!isNamed(data.user)) return <Redirect href="/nama" />;
-  if (me === undefined) return null;
+  if (me === "loading") return null;
   if (me === "offline") {
     return (
       <FullScreenError

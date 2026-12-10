@@ -56,7 +56,6 @@ async function otherFamilyName(member: AppEnv["Variables"]["member"], familyId: 
   return own.name;
 }
 
-/** J1 and J2. The code is the secret: anyone holding it may see the family's names and join. */
 export const inviteApi = new Hono<AppEnv>()
   .use(signedIn)
   .get("/:code", async (c) => {

@@ -62,6 +62,7 @@ export function GlossButton(props: {
       disabled={props.disabled}
       accessibilityRole="button"
       accessibilityLabel={props.label}
+      hitSlop={sm ? { top: 6, bottom: 6 } : undefined}
       style={sm ? styles.smWrap : undefined}
     >
       {({ pressed }) => (

@@ -32,7 +32,6 @@ export default function Siapa() {
 
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
   const pick = (value: string) => {
@@ -136,7 +135,7 @@ export default function Siapa() {
           accessibilityState={{ selected: picked === "new" }}
           style={[styles.dashed, picked === "new" && styles.picked]}
         >
-          <Text style={[type.title, styles.dashedText]}>+ NAMA SAYA BELUM ADA</Text>
+          <Text style={[type.caption, styles.dashedText]}>+ NAMA SAYA BELUM ADA</Text>
         </Pressable>
         {error ? <InlineError message={error} /> : null}
       </ScrollView>
@@ -166,6 +165,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dashedText: { fontSize: 13, textAlign: "center" },
+  dashedText: { textAlign: "center" },
   bottom: { paddingHorizontal: 16 },
 });
