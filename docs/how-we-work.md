@@ -9,7 +9,7 @@
 >   - an emulator run on the local backend
 >   - an evidence table, a hi-fi vs emulator collage, and a video
 >   - a ponytail self-review
-> - **You make the call:** read the diff and the evidence, walk "Cara mencoba" on the emulator, then approve and merge on GitHub.
+> - **You make the call:** read the diff and the evidence, walk "Cara mencoba" on the emulator, then comment "Approved" on the PR and merge it. GitHub does not let you approve your own PR. Merge from the bottom of the stack, and delete each merged branch so GitHub moves the next PR onto `main`.
 > - **After a merge,** I deploy the dev stage and write the day's log.
 > - **Subagents write most of the code.** Executors run DeepSeek V4.1 Flash at low effort and work in parallel. An Opus 5.5 subagent or I verify each result. See §1b.
 
@@ -31,7 +31,7 @@
 | Open the PR                                                                  | ✅                                   |                                             |
 | Read the diff and the evidence                                               |                                      | ✅                                          |
 | Walk "Cara mencoba" on the emulator                                          |                                      | ✅                                          |
-| Approve and merge                                                            |                                      | ✅ (merge commit, so the task commits stay) |
+| Comment "Approved" and merge                                                 |                                      | ✅ (merge commit, so the task commits stay) |
 | Deploy the dev stage, smoke check, `log.md`                                  | ✅                                   |                                             |
 | Deploy production                                                            | only at sprint end, after you say go | ✅ go                                       |
 
