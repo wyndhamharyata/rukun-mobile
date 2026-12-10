@@ -3,6 +3,7 @@
 > [!abstract] At a glance
 >
 > - **One PR per user story, one commit per 1-SP task.** Each task is a GitHub issue, and the PR closes them.
+> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done) and its sprint.
 > - **I make the proof:**
 >   - types and API tests, also run by GitHub Actions
 >   - an emulator run on the local backend
