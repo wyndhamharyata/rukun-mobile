@@ -47,7 +47,22 @@ export function Header(props: {
   );
 }
 
+/** A search control that later stories switch on. */
+export function LaterSearch() {
+  return (
+    <Feather
+      name="search"
+      size={22}
+      color={color.ink}
+      style={styles.later}
+      accessibilityLabel="Cari"
+      accessibilityState={{ disabled: true }}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  later: { opacity: 0.35 },
   outer: {
     flexDirection: "row",
     alignItems: "center",

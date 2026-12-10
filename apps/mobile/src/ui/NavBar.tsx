@@ -6,10 +6,10 @@ import type { IconName } from "./Gloss";
 
 export type Tab = "today" | "rooms" | "me";
 
-const items: { tab: Tab; label: string; icon: IconName }[] = [
-  { tab: "today", label: "HARI INI", icon: "sun" },
-  { tab: "rooms", label: "RUANG", icon: "hash" },
-  { tab: "me", label: "SAYA", icon: "user" },
+const items: { tab: Tab; label: string; icon: IconName; tint: string }[] = [
+  { tab: "today", label: "HARI INI", icon: "sun", tint: color.acc },
+  { tab: "rooms", label: "RUANG", icon: "hash", tint: color.blue },
+  { tab: "me", label: "SAYA", icon: "user", tint: color.purple },
 ];
 
 export function NavBar(props: { active: Tab; onChange: (tab: Tab) => void }) {
@@ -17,7 +17,7 @@ export function NavBar(props: { active: Tab; onChange: (tab: Tab) => void }) {
 
   return (
     <View style={[styles.outer, { paddingBottom: insets.bottom + 6 }]}>
-      {items.map(({ tab, label, icon }) => {
+      {items.map(({ tab, label, icon, tint }) => {
         const selected = props.active === tab;
 
         return (
@@ -29,7 +29,7 @@ export function NavBar(props: { active: Tab; onChange: (tab: Tab) => void }) {
             accessibilityLabel={label}
             style={[styles.item, selected && styles.itemActive]}
           >
-            <Feather name={icon} size={20} color={color.acc} style={selected ? undefined : styles.iconIdle} />
+            <Feather name={icon} size={20} color={tint} style={selected ? undefined : styles.iconIdle} />
             <Text style={[styles.label, selected ? styles.labelActive : styles.labelIdle]}>{label}</Text>
           </Pressable>
         );

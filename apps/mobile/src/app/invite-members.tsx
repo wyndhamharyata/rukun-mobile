@@ -1,9 +1,10 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
+import { useState } from "react";
 import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFamily } from "@/family";
-import { setCreated, useMe } from "@/me";
+import { setCreated, useMe, wasCreated } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
 import { GlossButton } from "@/ui/Gloss";
@@ -35,6 +36,7 @@ export default function InviteMembers() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
   const me = useMe();
+  const [creating] = useState(wasCreated);
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }).orderBy(({ m }) => m.createdAt));
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const family = families[0];
@@ -52,7 +54,11 @@ export default function InviteMembers() {
 
   return (
     <View style={styles.screen}>
-      <Header title="Undang anggota" step="LANGKAH 2/2" />
+      {creating ? (
+        <Header title="Undang anggota" step="LANGKAH 2/2" />
+      ) : (
+        <Header title="Undang anggota" onBack={() => router.back()} />
+      )}
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {
@@ -78,7 +84,7 @@ export default function InviteMembers() {
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="BAGIKAN LINK" icon="share-2" onPress={share} disabled={!family} />
-        <GlossButton label="SELESAI" tone="light" onPress={finish} />
+        {creating ? <GlossButton label="SELESAI" tone="light" onPress={finish} /> : null}
       </View>
     </View>
   );

@@ -3,7 +3,7 @@
 > [!abstract] At a glance
 >
 > - **One PR per user story, one commit per 1-SP task.** Each task is a GitHub issue, and the PR closes them.
-> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done) and its sprint. An issue moves to In Progress when work on it starts. Opening its PR moves it to In review, and merging moves it to Done.
+> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done) and its sprint. An issue moves to In Progress when work on it starts, and to In review when its PR opens. Each move sets both the issue's own status and its board card. Merging closes the issue, which sets both to Done.
 > - **I make the proof:**
 >   - types and API tests, also run by GitHub Actions
 >   - an emulator run on the local backend
