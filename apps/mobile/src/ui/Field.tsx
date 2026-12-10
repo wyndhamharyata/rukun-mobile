@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { color, font, type } from "./theme";
 
@@ -11,6 +11,7 @@ export function Field(props: {
   keyboardType?: TextInputProps["keyboardType"];
   autoFocus?: boolean;
   maxLength?: number;
+  leading?: ReactNode;
 }) {
   const [focused, setFocused] = useState(false);
   let borderColor: string = color.line;
@@ -18,22 +19,35 @@ export function Field(props: {
   if (props.error) borderColor = color.red;
   else if (focused) borderColor = color.acc;
 
+  const frame = { borderWidth: props.error || focused ? 1.5 : 1, borderColor };
+  const inputStyle = props.leading ? styles.groupInput : [styles.input, frame];
+  const input = (
+    <TextInput
+      value={props.value}
+      onChangeText={props.onChangeText}
+      placeholder={props.placeholder}
+      placeholderTextColor={color.mute}
+      keyboardType={props.keyboardType}
+      autoFocus={props.autoFocus}
+      maxLength={props.maxLength}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      accessibilityLabel={props.label}
+      style={[type.body, inputStyle]}
+    />
+  );
+
   return (
     <View style={styles.field}>
       <Text style={type.label}>{props.label}</Text>
-      <TextInput
-        value={props.value}
-        onChangeText={props.onChangeText}
-        placeholder={props.placeholder}
-        placeholderTextColor={color.mute}
-        keyboardType={props.keyboardType}
-        autoFocus={props.autoFocus}
-        maxLength={props.maxLength}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        accessibilityLabel={props.label}
-        style={[type.body, styles.input, { borderWidth: props.error || focused ? 1.5 : 1, borderColor }]}
-      />
+      {props.leading ? (
+        <View style={[styles.group, frame]}>
+          {props.leading}
+          {input}
+        </View>
+      ) : (
+        input
+      )}
       {props.error ? <InlineError message={props.error} /> : null}
     </View>
   );
@@ -52,6 +66,8 @@ export function InlineError(props: { message: string }) {
 
 const styles = StyleSheet.create({
   field: { flexDirection: "column", gap: 8 },
+  group: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: color.white, paddingLeft: 14 },
+  groupInput: { flex: 1, height: 50, fontSize: 16, paddingHorizontal: 0 },
   input: { backgroundColor: color.white, borderRadius: 0, paddingHorizontal: 14, height: 50, fontSize: 16 },
   error: {
     flexDirection: "row",

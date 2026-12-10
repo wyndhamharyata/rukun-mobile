@@ -37,6 +37,7 @@ export default function Kit() {
       <Header title="Keluarga baru" step="LANGKAH 1/2" />
       <ScrollView contentContainerStyle={styles.body}>
         <Field label="Nama keluarga" value={name} onChangeText={setName} />
+        <Field label="Nama ruang" value="arisan" onChangeText={() => {}} leading={<RoomTag color={3} />} />
         <View style={styles.card}>
           {STARTER_ROOMS.map((room, i) => (
             <View key={room.name} style={[styles.row, i > 0 && styles.divider]}>

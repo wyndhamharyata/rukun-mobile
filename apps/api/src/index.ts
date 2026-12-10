@@ -6,6 +6,7 @@ import { inviteApi } from "./invite";
 import { inviteLimit, loginLimit } from "./limits";
 import { membersApi } from "./members";
 import { inFamily, signedIn, type AppEnv } from "./member";
+import { roomsApi } from "./rooms";
 import { sync } from "./sync";
 import { web } from "./web";
 
@@ -23,6 +24,7 @@ app.route("/api", familiesApi);
 app.use("/api/f/:familyId/*", signedIn, inFamily);
 app.route("/api/f/:familyId/sync", sync);
 app.route("/api/f/:familyId/members", membersApi);
+app.route("/api/f/:familyId/rooms", roomsApi);
 app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));
