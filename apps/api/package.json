@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "CI=1 wrangler d1 migrations apply DB --local && wrangler dev --ip 0.0.0.0",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "typegen": "wrangler types --include-runtime=false"
+  },
+  "dependencies": {
+    "@better-auth/expo": "^1.7.30",
+    "@hono/valibot-validator": "^0.6.2",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.1",
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@cloudflare/workers-types": "5.20261208.1",
+    "drizzle-kit": "0.31.11",
+    "vitest": "~4.1.0",
+    "wrangler": "4.172.1"
+  }
+}
