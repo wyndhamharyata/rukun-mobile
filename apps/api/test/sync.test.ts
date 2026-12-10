@@ -3,7 +3,7 @@ import { call, createFamily, signIn } from "./support";
 
 test("given a member of the family, sync returns the family at its version", async () => {
   const laras = await signIn("+6281200000001");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
 
   const res = await call(`/api/f/${familyId}/sync?since=0`, { cookie: laras.cookie });
 
@@ -15,9 +15,9 @@ test("given a member of the family, sync returns the family at its version", asy
 
 test("given another family's id, sync answers 404", async () => {
   const laras = await signIn("+6281200000002");
-  await createFamily(laras.userId);
+  await createFamily(laras);
   const other = await signIn("+6281200000003");
-  const { familyId: otherFamily } = await createFamily(other.userId);
+  const { familyId: otherFamily } = await createFamily(other);
 
   const res = await call(`/api/f/${otherFamily}/sync?since=0`, { cookie: laras.cookie });
 

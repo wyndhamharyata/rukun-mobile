@@ -34,21 +34,28 @@ export async function signIn(phoneNumber: string): Promise<{ cookie: string; use
   return { cookie, userId: body.user.id };
 }
 
+/** Names the account, then makes its family through `POST /api/families`, the way the phone does. */
 export async function createFamily(
-  userId: string,
-  familyId = crypto.randomUUID(),
+  user: { cookie: string },
+  name = "Laras",
 ): Promise<{ familyId: string; memberId: string }> {
-  const memberId = crypto.randomUUID();
+  const { cookie } = user;
 
-  await env.DB.batch([
-    env.DB.prepare("insert into families (id, name, invite_code) values (?, 'Anindita', ?)").bind(
-      familyId,
-      familyId.slice(0, 8),
-    ),
-    env.DB.prepare(
-      "insert into members (id, family_id, user_id, name, initials, color, role, display, version) values (?, ?, ?, 'Laras', 'L', 0, 'admin', 'standard', 1)",
-    ).bind(memberId, familyId, userId),
-  ]);
+  await call("/api/auth/update-user", {
+    method: "POST",
+    cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name }),
+  });
 
-  return { familyId, memberId };
+  const created = await call("/api/families", {
+    method: "POST",
+    cookie,
+    body: JSON.stringify({ name: "Anindita family", rooms: [] }),
+  });
+  const { familyId } = await created.json<{ familyId: string }>();
+  const me = await call("/api/me", { cookie });
+  const { member } = await me.json<{ member: { id: string } }>();
+
+  return { familyId, memberId: member.id };
 }

@@ -5,7 +5,7 @@ import { call, createFamily, signIn } from "./support";
 
 test("given one writeFamily, the family version goes up by one and the row carries it", async () => {
   const laras = await signIn("+6281200000111");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
 
   const version = await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "family", color: 0, version: v }),
@@ -22,7 +22,7 @@ test("given one writeFamily, the family version goes up by one and the row carri
 
 test("given twenty concurrent writes, versions are unique and consecutive", async () => {
   const laras = await signIn("+6281200000112");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
 
   const versions = await Promise.all(
     Array.from({ length: 20 }, (_, i) =>
@@ -41,7 +41,7 @@ test("given twenty concurrent writes, versions are unique and consecutive", asyn
 
 test("given a since cursor, sync returns only rows changed after it", async () => {
   const laras = await signIn("+6281200000113");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
   await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "A", color: 0, version: v }),
   ]);
@@ -58,7 +58,7 @@ test("given a since cursor, sync returns only rows changed after it", async () =
 
 test("given a negative or non-numeric since, sync answers 400", async () => {
   const laras = await signIn("+6281200000114");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
 
   const negative = await call(`/api/f/${familyId}/sync?since=-1`, { cookie: laras.cookie });
   const text = await call(`/api/f/${familyId}/sync?since=abc`, { cookie: laras.cookie });
@@ -69,7 +69,7 @@ test("given a negative or non-numeric since, sync answers 400", async () => {
 
 test("given no session, sync answers 401", async () => {
   const laras = await signIn("+6281200000115");
-  const { familyId } = await createFamily(laras.userId);
+  const { familyId } = await createFamily(laras);
 
   const res = await call(`/api/f/${familyId}/sync?since=0`);
 

@@ -560,9 +560,7 @@ no reference file · goui 9, onlymuse 10
 
 ## Where the code today breaks these rules
 
-| Where                      | Rule | What                                                                         |
-| -------------------------- | ---- | ---------------------------------------------------------------------------- |
-| `apps/api/test/support.ts` | 57   | `createFamily` writes raw SQL. Story 2.1 switches it to `POST /api/families` |
+Nothing today.
 
 > [!success] The standards PR fixed the rest
 >
