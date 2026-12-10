@@ -6,7 +6,7 @@ import * as schema from "./schema";
 
 export const db = drizzle(env.DB, { schema });
 
-export async function familyWrite(familyId: string, writes: (version: SQL) => BatchItem<"sqlite">[]): Promise<number> {
+export async function writeFamily(familyId: string, writes: (version: SQL) => BatchItem<"sqlite">[]): Promise<number> {
   const version = sql`(select ${schema.families.version} from ${schema.families} where ${schema.families.id} = ${familyId})`;
   const bump = db
     .update(schema.families)

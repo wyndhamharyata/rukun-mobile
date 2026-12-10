@@ -13,7 +13,7 @@ export const authClient = createAuthClient({
 export type LoginError =
   "INVALID_OTP" | "OTP_EXPIRED" | "TOO_MANY_ATTEMPTS" | "OTP_NOT_FOUND" | "INVALID_PHONE_NUMBER" | "NETWORK";
 
-export async function attempt(
+export async function callAuth(
   call: () => Promise<{ error: { code?: string } | null }>,
 ): Promise<LoginError | undefined> {
   try {
@@ -24,7 +24,7 @@ export async function attempt(
   }
 }
 
-export const refreshSession = (): Promise<void> => authClient.$store.atoms.session.get().refetch();
+export const loadSession = (): Promise<void> => authClient.$store.atoms.session.get().refetch();
 
 /** Better Auth names a new phone account after its number. isNamed finds that case. */
 export const isNamed = (user: { name: string; phoneNumber?: string | null }): boolean => user.name !== user.phoneNumber;

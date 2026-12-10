@@ -10,12 +10,12 @@ These rules cover every change in this repo. They adapt the rules of five earlie
 > - A rule can make the code worse. Then keep the better code. Give the reason under **Catatan review** in the PR.
 > - Never drop a rule silently.
 > - A brief for an executor names the rule numbers it must follow.
-> - Rule numbers never change. A new rule takes the next free number. Inside a section, numbers can run out of order.
+> - Rule numbers never change. A new rule takes the next free number. Inside a section, numbers can run out of order. Section 0 holds the Words table and the Function verbs table.
 
-> [!tip] At a glance: the ten that matter most
+> [!tip] At a glance: the twelve that matter most
 >
 > 1. **The session decides the family.** Another family's id answers 404. (rule 19)
-> 2. **Every family write goes through `familyWrite`.** (rule 27)
+> 2. **Every family write goes through `writeFamily`.** (rule 27)
 > 3. **A handler declares `incomingSchema`, `Incoming` and `Outgoing`.** (rule 17)
 > 4. **Screens read family data through live queries,** never through a fetch. (rule 35)
 > 5. **Only `theme.ts` and `Gloss.tsx` hold raw colours.** (rule 47)
@@ -24,6 +24,70 @@ These rules cover every change in this repo. They adapt the rules of five earlie
 > 8. **Every error uses one of the four patterns.** (rule 53)
 > 9. **Tests drive the real worker.** A test name reads "given …, …". (rules 56, 58)
 > 10. **Plain words, active voice, one fact per sentence.** (rules 2, 72, 73)
+> 11. **A function name starts with a verb from the table. Each verb has one meaning.** (rule 83)
+> 12. **Blank lines show the blocks: around control flow, after declarations, above the last return.** (rules 84 to 86)
+
+---
+
+## 0. Words and verbs
+
+**82. One thing has one name everywhere. The table below lists the names.**
+A second name for one thing makes the reader check whether it is the same thing. Code uses the English word. The UI uses the Indonesian word.
+`apps/mobile/src/invite.ts` · goui Words, onlymuse Words
+
+| Word          | Means                                                                                | UI             |
+| ------------- | ------------------------------------------------------------------------------------ | -------------- |
+| Family        | One family. An account belongs to at most one.                                       | Keluarga       |
+| Member        | One person's row in a family. A member may have no account yet.                      | Anggota        |
+| Admin         | The member who created the family.                                                   | ADMIN          |
+| Account       | A Better Auth user. Code calls it `user`.                                            |                |
+| Joined        | A member with an account.                                                            | BERGABUNG      |
+| Invited       | A member with no account yet.                                                        | DIUNDANG       |
+| No app        | A member who gets reminders over WhatsApp. Code calls it `noApp`.                    | TANPA APLIKASI |
+| Display       | How big the app draws for a member: `standar` or `sederhana`.                        | Tampilan       |
+| Room          | One chat room of a family.                                                           | Ruang          |
+| Starter rooms | The three rooms a new family can start with.                                         |                |
+| Invite code   | The six characters that let an account join a family.                                | Kode undangan  |
+| Invite link   | `https://rukun.mwyndham.dev/j/<invite code>`                                         | Link undangan  |
+| Claim         | An account takes a member row, or adds a new one, through an invite code.            | INI SAYA       |
+| Held invite   | An invite code that the phone keeps while the person logs in.                        |                |
+| Login code    | The six digits that Better Auth makes. Better Auth calls it OTP. Our names never do. | Kode           |
+| Login link    | `https://rukun.mwyndham.dev/m#<number>-<login code>`                                 | Link masuk     |
+| Version       | The change counter of a family. Each family write raises it and stamps its rows.     |                |
+| Cursor        | The last version that a phone pulled.                                                |                |
+| Poke          | The `{ v }` message that the hub sends after a write.                                |                |
+| Pull          | One `GET /sync?since=<cursor>` from the phone.                                       |                |
+| Hub           | The Durable Object of a family. It holds the sockets and stores nothing.             |                |
+| Sync engine   | The phone code that pulls after each poke and fills the collections.                 | Menghubungkan… |
+
+In a file that handles both an invite code and a login code, name each one in full. Inside a file that handles one kind, `code` is fine.
+
+**83. A function name starts with a verb. Each verb has one meaning.**
+The verb tells the reader what the call costs and what it changes. The table lists the verbs.
+`apps/mobile/src/invite.ts` · goui Function verbs, onlymuse Function verbs, mhwilds 2
+
+| Verb               | Means                                                                    | Examples                                       |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| `read`             | Reads a value from state, a store, D1, a request or a response.          | `readPreview`, `readHeldInvite`, `readRefusal` |
+| `fetch`            | Gets data over the network and returns it.                               | `fetchInvite`, `fetchSync`                     |
+| `load`             | Gets data over the network and keeps it in a store.                      | `loadMe`, `loadSession`                        |
+| `call`             | Sends one request to our API or to Better Auth and returns the answer.   | `callApi`, `callAuth`                          |
+| `find`             | Looks up one item that may be missing.                                   | `findFamilyByCode`, `findOtherFamilyName`      |
+| `to`               | Converts one value into another and reads nothing else.                  | `toE164`, `toInitials`, `toLoginLink`          |
+| `parse`            | Reads a value from text. It returns `undefined` for text it cannot read. | `parseLoginLink`                               |
+| `create`           | Makes a new object, row or value that the caller owns.                   | `createFamilySync`, `createInviteCode`         |
+| `write`            | Writes rows to D1 in one batch.                                          | `writeFamily`                                  |
+| `add`              | Puts one item into a list.                                               | `addMember`                                    |
+| `set`              | Changes one value.                                                       | `setCreated`                                   |
+| `hold`, `forget`   | Keeps a value for a later screen, or drops a value that a store keeps.   | `holdInvite`, `forgetInvite`, `forgetMe`       |
+| `show`             | Puts one state of a screen on display.                                   | `showError`, `showOffline`                     |
+| `wait`             | Resolves after a time or an event.                                       | `waitForPulls`                                 |
+| `is`, `has`, `was` | Answers yes or no.                                                       | `isNamed`, `wasCreated`                        |
+
+- A verb from the Words table names that action: `claim`, `poke`, `pull`.
+- Better Auth's verbs keep their names: `signIn`, `signOut`, `verify`.
+- A screen's event handler is named for what the person does: `pick`, `share`, `resend`, `typeName`.
+- React components, hooks (`use…`) and Hono middleware keep their own forms. A middleware is named for the condition it checks: `signedIn`, `inFamily`.
 
 ---
 
@@ -34,7 +98,7 @@ Judge code by the time another person needs to understand it. A reader holds abo
 no reference file · goui 1, reader-hero 1, onlymuse 1
 
 **2. Use plain words in code, names, comments, docs and commits.**
-A metaphor makes the reader translate. Never write these words or their other forms: `bail`, `absent`, `no-op`, `falls through`, `survives`, `lands`, `leaves`, `invariant`, `gap`, `sits` (for placement), `minted`, `guard`, `adds`, `call site`, `gate`, `cut` (for a branch), `shape`, `spike`, `freeze`, `outrank`, `seam`, `surface` (as a noun), `load-bearing`, `carries the weight`, `honest` or `lie` (about code), `earns its place`, `holds the contract`. A name never holds one of them. A name that a library owns keeps its spelling. "Add" as a button label or an action name is fine.
+A metaphor makes the reader translate. Never write these words or their other forms: `bail`, `absent`, `no-op`, `falls through`, `survives`, `lands`, `leaves`, `invariant`, `gap`, `sits` (for placement), `minted`, `guard`, `adds`, `call site`, `gate`, `cut` (for a branch), `shape`, `spike`, `freeze`, `outrank`, `seam`, `surface` (as a noun), `load-bearing`, `carries the weight`, `honest` or `lie` (about code), `earns its place`, `holds the contract`, `clearing`, `landed`, `read better`, `frozen`, `the heart of the change` and the opener "Worth …ing?". A name never holds one of them. Name a thing by what it does: `isMissing`, never `isAbsent`. A name that a library owns keeps its spelling. "Add" as a button label or an action name is fine.
 `apps/api/src/db/index.ts:34` · ulem 10, goui 2.1 and 2.2, onlymuse 2.1 and 2.2
 
 **70. No em dashes, no en dashes and no semicolons in prose. A colon only opens a list or an example.**
@@ -84,7 +148,7 @@ no reference file · goui 2.8, onlymuse 2.8
 > - UI copy follows the hi-fi (rule 52).
 
 **3. A name is a full word. A boolean reads as a question.**
-`isNamed` needs no comment. `n` does. Hono's `c` and a loop's `i` keep their short names.
+`isNamed` needs no comment. `n` does. A long name is fine. Use `min` and `max` for limits. Use `first` and `last` for a range that includes both ends. Hono's `c` and a loop's `i` keep their short names.
 `apps/mobile/src/auth.ts:31` · goui 4, reader-hero 4
 
 **81. A module-level copy string uses `UPPER_SNAKE`. Every other value uses camelCase.**
@@ -92,7 +156,7 @@ The capitals mark the strings to check against the hi-fi. Components and types u
 `apps/mobile/src/app/cek.tsx:12` · safetyper AGENTS.md
 
 **4. A number carries its unit in its name.**
-`retryMs = 15_000` reads at once. A bare `25_000` makes the reader count zeros and guess the unit. An option that a library names keeps that name, such as `expiresIn`.
+`retryMs = 15_000` reads at once. A bare `25_000` makes the reader count zeros and guess the unit. An option that a library names keeps that name, such as `expiresIn`. Put parentheses around mixed operators when the order is not obvious.
 no reference file · goui 5, reader-hero 5
 
 **5. Declare the narrowest parameter type. Check a value once, where it enters.**
@@ -111,8 +175,8 @@ A copied type drifts from its source. Use `$inferSelect`, `InferOutput<typeof in
 The reader then learns the result from the signature. React components and one-line pass-throughs need none.
 `apps/api/src/db/index.ts:13` · ulem 2
 
-**9. Return early. The main path comes last. Keep each `if` one level deep.**
-Each refusal returns at the top. The reader then finds the main work at the bottom.
+**9. A function runs in three parts. It sets up its values, checks them with early returns, then does its main work.**
+The main path comes last, never inside an `if`. Never nest an `if` inside an `if` when an early return, a named condition or an `else if` can say the same.
 `apps/api/src/member.ts:13` · ulem 3, goui 6
 
 **10. A blank line groups a block of about five statements.**
@@ -123,12 +187,48 @@ Whitespace is the cheapest structure a file has. Count statements, not lines.
 A wrapped or nested ternary hides the decision. The compiler checks the keys of a named map.
 `apps/mobile/src/ui/Chip.tsx:6` · ulem 24, 25 and 26, goui 6
 
+**84. Control flow is its own block.**
+An `if`, a loop, a `switch` or a `try` of more than one line has a blank line above and below it. The exception is a block that opens or closes its parent block. A run of one-line early returns stays together.
+`apps/api/src/invite.ts` · goui 6, onlymuse 7, thor 7, mhwilds 4
+
+**85. Declare, then use.**
+A run of declarations has a blank line between it and the statements around it. Inside the run, the inputs come first. The values worked out from them come next.
+`apps/mobile/src/app/kode.tsx` · goui 6, onlymuse 7, mhwilds 4
+
+**86. A function of more than three lines has a blank line above its last `return`.**
+The reader then finds the result at once. A run of early returns keeps its own blank line above the run.
+`apps/api/src/members.ts` · goui 6, onlymuse 7, mhwilds 4
+
+**87. Name a compound condition before you test it.**
+`const canJoin = code.length === 6 && !saving` reads as one fact. The bare `&&` inside the `if` makes the reader work it out.
+no reference file · goui 6, onlymuse 7, mhwilds 4
+
+**88. One statement per line.**
+Two statements on one line hide the second one.
+no reference file · mhwilds 4
+
+**89. A helper inside a function that two places call moves to the top level, with its inputs as parameters.**
+A nested helper hides what it reads. A screen's event handler stays in the component. It reads the screen's state.
+no reference file · goui 7, onlymuse 8
+
+**90. A parameter changes a detail of the same job. It never swaps the job.**
+A flag that swaps the job hides two functions in one. Split the function. Give no default to a value that a caller must choose.
+no reference file · thor form of the code, mhwilds 5
+
+**91. Use `startsWith`, `indexOf`, `slice` and `split` before a regex.**
+A regex makes the reader decode it. Keep a regex for a real pattern, such as the phone number rule.
+`apps/mobile/src/phone.ts` · goui 6, onlymuse 7
+
+**92. A file holds at most 350 lines.**
+A longer file holds more than one job. Split it by job.
+no reference file · onlymuse Format, thor Format
+
 **12. Keep a function under 15 branch points.**
 Each branch is one more path for a test to reach. Count `if`, `else if`, `for`, `while`, `case`, `catch`, `?:`, `&&`, `||` and `??`. Lower the count by removing work. Never move branches into a helper to lower it.
 `apps/mobile/src/sync/engine.ts:27` (about 12) · ulem 19
 
 **13. A comment is one line and gives a reason the code cannot show. Comment lines stay at most 1% of a file's code lines.**
-Names and types say what the code does. A file may hold one comment line for each full 100 lines of code. A file under 100 lines may hold one. Code lines are the lines that are neither blank nor a comment. Each line of a doc comment (`/** */`) counts. A `// shortcut: <limit>, <when to upgrade>` line marks a known limit. It counts too. When a task touches a file, shorten its multi-line comments in the same task. Never write step narration, a banner or history.
+Names and types say what the code does. A file may hold one comment line for each full 100 lines of code. A file under 100 lines may hold one. Code lines are the lines that are neither blank nor a comment. Each line of a doc comment (`/** */`) counts. A `// shortcut: <limit>, <when to upgrade>` line marks a known limit. It counts too. When a task touches a file, shorten its multi-line comments in the same task. Never write step narration, a banner or history. A comment never excuses a patch. "In case", "just to be safe" and "works around" mean the cause is still unfound. Fix the value where it goes wrong. A known bug is never a `shortcut:`.
 `apps/api/src/hub.ts:3` · goui 3, reader-hero 3, onlymuse 3 (the 1% limit)
 
 **14. Pull shared work into one function once two places do it.**
@@ -207,7 +307,7 @@ A reader who sees only the log must know where to look.
 The sync route reads `version > since` for one family. Without the index, D1 scans the whole table.
 `apps/api/src/db/schema.ts:41` · new (plan §5)
 
-**27. Every family write goes through `familyWrite`. It runs one D1 batch that bumps the family version and stamps each row.**
+**27. Every family write goes through `writeFamily`. It runs one D1 batch that bumps the family version and stamps each row.**
 A batch is one transaction. The version orders every change. A lost poke then cannot drop a row.
 `apps/api/src/db/index.ts:13` · new (plan §5)
 
@@ -264,7 +364,7 @@ expo-router treats every file there as a screen. Links show the path. The path s
 `apps/mobile/src/app/keluarga-baru.tsx` · `apps/mobile/AGENTS.md`
 
 **39. The `Stack.Protected` screens in `_layout.tsx` decide who sees which screen. After a login, a screen refreshes state and never navigates.**
-One file decides access. `refreshSession()` and `loadMe()` change the values that `Stack.Protected` reads.
+One file decides access. `loadSession()` and `loadMe()` change the values that `Stack.Protected` reads.
 `apps/mobile/src/app/_layout.tsx:50`, `apps/mobile/src/auth.ts:28` · new
 
 **40. A module store read with `useSyncExternalStore` holds app-wide state. Context holds only a value that lives as long as one subtree.**
@@ -399,7 +499,7 @@ Wide blocks scroll sideways in the reading pane. Prefer inline code.
 `docs/how-we-work.md` · new
 
 **65. A comment or a doc describes the code as it is now.**
-Words such as "no longer", "used to" and "until 1.2a" go stale on the day the change merges.
+Words such as "no longer", "used to" and "until 1.2a" go stale on the day the change merges. A comment never names a PR, an issue or a conversation.
 no reference file · reader-hero 3, onlymuse 3
 
 ---
@@ -428,7 +528,7 @@ no reference file · goui 9, onlymuse 10
 
 > [!note] These stay on purpose
 >
-> - `POST /api/families` writes without `familyWrite`. A new family starts at version 1. Nobody listens to it yet. `apps/api/src/families.ts:33`
+> - `POST /api/families` writes without `writeFamily`. A new family starts at version 1. Nobody listens to it yet. `apps/api/src/families.ts:33`
 > - React components declare no return type (rule 8). Their type is always a JSX element.
 > - `apps/mobile/src/sync/engine.test.ts` fakes `WebSocket` and `fetch` (rule 56). The engine has no server inside `node:test`. No other test may use a fake.
 > - `app/kit.tsx` is a dev route with sample copy. Rule 52 does not cover it.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { attempt, authClient, refreshSession } from "@/auth";
+import { callAuth, authClient, loadSession } from "@/auth";
 import { Avatar } from "@/ui/Avatar";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -25,9 +25,9 @@ export default function Nama() {
 
   const save = async () => {
     setSaving(true);
-    const code = await attempt(() => authClient.updateUser({ name: name }));
+    const code = await callAuth(() => authClient.updateUser({ name: name }));
     setSaving(false);
-    if (code === undefined) await refreshSession();
+    if (code === undefined) await loadSession();
     else setError(FAILED);
   };
 

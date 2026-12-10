@@ -45,7 +45,7 @@ export function createFamilySync(opts: {
   let attempt = 0;
   let stopped = false;
 
-  const makeTable = <K extends Table>(table: K) => {
+  const createTable = <K extends Table>(table: K) => {
     const synced = new Set<string>();
     let sink: Sink<K> | undefined;
     const collection = createCollection<Rows[K], string>({
@@ -69,11 +69,11 @@ export function createFamilySync(opts: {
     return { collection, write };
   };
   const tables = {
-    families: makeTable("families"),
-    members: makeTable("members"),
-    rooms: makeTable("rooms"),
-    messages: makeTable("messages"),
-    reads: makeTable("reads"),
+    families: createTable("families"),
+    members: createTable("members"),
+    rooms: createTable("rooms"),
+    messages: createTable("messages"),
+    reads: createTable("reads"),
   };
   const collections = {
     families: tables.families.collection,

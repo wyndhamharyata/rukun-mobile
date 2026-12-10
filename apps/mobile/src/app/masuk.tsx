@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { attempt, authClient } from "@/auth";
+import { callAuth, authClient } from "@/auth";
 import { toE164 } from "@/phone";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -30,7 +30,7 @@ export default function Masuk() {
       return;
     }
     setSending(true);
-    const code = await attempt(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
+    const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
     setSending(false);
     if (code === undefined) router.push({ pathname: "/cek", params: { phone } });
     else setError(code === "INVALID_PHONE_NUMBER" ? UNKNOWN : FAILED);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { callApi } from "@/api";
 import { loadMe, setCreated } from "@/me";
 import { STARTER_ROOMS } from "@/rooms";
 import { RoomTag } from "@/ui/Avatar";
@@ -34,7 +34,7 @@ export default function KeluargaBaru() {
     }
     setSaving(true);
     try {
-      const res = await api("/api/families", {
+      const res = await callApi("/api/families", {
         method: "POST",
         body: { name: trimmed, rooms: STARTER_ROOMS.filter((_, index) => on[index]).map((room) => room.name) },
       });

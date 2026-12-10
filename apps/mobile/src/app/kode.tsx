@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { attempt, authClient, refreshSession } from "@/auth";
+import { callAuth, authClient, loadSession } from "@/auth";
 import { toLocal } from "@/phone";
 import { InlineError } from "@/ui/Field";
 import { FullScreenError } from "@/ui/FullScreenError";
@@ -16,7 +16,7 @@ const EXPIRED = { title: "Kode sudah kedaluwarsa", line: "Minta kode baru, lalu 
 
 const attempts = 3;
 
-function boxBorder(failed: boolean, active: boolean): { borderWidth: number; borderColor: string } {
+function toBoxBorder(failed: boolean, active: boolean): { borderWidth: number; borderColor: string } {
   if (failed) return { borderWidth: 1.5, borderColor: color.red };
   if (active) return { borderWidth: 1.5, borderColor: color.acc };
   return { borderWidth: 1, borderColor: color.line };
@@ -39,7 +39,7 @@ export default function Kode() {
   };
 
   const resend = async () => {
-    if ((await attempt(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }))) !== undefined) return;
+    if ((await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }))) !== undefined) return;
     setCode("");
     setWrong(0);
     setError(undefined);
@@ -48,10 +48,10 @@ export default function Kode() {
 
   const submit = async () => {
     setVerifying(true);
-    const result = await attempt(() => authClient.phoneNumber.verify({ phoneNumber: phone, code }));
+    const result = await callAuth(() => authClient.phoneNumber.verify({ phoneNumber: phone, code }));
     setVerifying(false);
     if (result === undefined) {
-      await refreshSession();
+      await loadSession();
       return;
     }
     const left = attempts - (wrong + 1);
@@ -90,7 +90,7 @@ export default function Kode() {
         <Text style={type.label}>{`Kode untuk ${toLocal(phone)}`}</Text>
         <View style={styles.row}>
           {Array.from({ length: 6 }, (_, i) => (
-            <View key={i} style={[styles.box, boxBorder(Boolean(error), i === code.length)]}>
+            <View key={i} style={[styles.box, toBoxBorder(Boolean(error), i === code.length)]}>
               <Text style={styles.digit}>{code[i] ?? ""}</Text>
             </View>
           ))}

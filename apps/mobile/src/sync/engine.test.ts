@@ -21,12 +21,19 @@ class FakeSocket {
 }
 
 const empty = { families: [], members: [], rooms: [], messages: [], reads: [] };
-const room = (name: string, version: number) => ({ id: "r1", familyId: "f1", name, color: 0, version, createdAt: 0 });
+const createRoom = (name: string, version: number) => ({
+  id: "r1",
+  familyId: "f1",
+  name,
+  color: 0,
+  version,
+  createdAt: 0,
+});
 const pulls: string[] = [];
 const answers: Record<string, object> = {
   "0": { ...empty, version: 1, members: [{ id: "m1", familyId: "f1", name: "Laras", version: 1 }] },
-  "1": { ...empty, version: 2, rooms: [room("keluarga", 2)] },
-  "2": { ...empty, version: 3, rooms: [room("keluarga-besar", 3)] },
+  "1": { ...empty, version: 2, rooms: [createRoom("keluarga", 2)] },
+  "2": { ...empty, version: 3, rooms: [createRoom("keluarga-besar", 3)] },
 };
 Object.assign(globalThis, {
   WebSocket: FakeSocket,
@@ -36,14 +43,14 @@ Object.assign(globalThis, {
     return new Response(JSON.stringify(answers[since]));
   },
 });
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+const waitForPulls = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 test("given pokes from the hub, the engine pulls after its cursor and keeps rows current", async () => {
   const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
-  await settle();
+  await waitForPulls();
   const socket = FakeSocket.last;
   socket.onopen!();
-  await settle();
+  await waitForPulls();
 
   assert.equal(socket.url, "ws://api.test/api/f/f1/socket");
   assert.equal(socket.init.headers.cookie, "s=1");
@@ -51,17 +58,17 @@ test("given pokes from the hub, the engine pulls after its cursor and keeps rows
   assert.equal(sync.collections.rooms.status, "ready");
 
   socket.onmessage!({ data: '{"v":2}' });
-  await settle();
+  await waitForPulls();
   assert.equal(sync.collections.rooms.get("r1")?.name, "keluarga");
 
   socket.onmessage!({ data: '{"v":3}' });
-  await settle();
+  await waitForPulls();
   assert.equal(sync.collections.rooms.get("r1")?.name, "keluarga-besar");
   assert.equal(sync.collections.rooms.size, 1);
 
   socket.onmessage!({ data: '{"v":3}' });
   socket.onmessage!({ data: "pong" });
-  await settle();
+  await waitForPulls();
   assert.deepEqual(pulls, ["0", "1", "2"]);
 
   sync.stop();

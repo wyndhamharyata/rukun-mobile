@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { claimInvite, loadInvite, type Preview, type Refusal } from "@/invite";
+import { claimInvite, fetchInvite, type Preview, type Refusal } from "@/invite";
 import { loadMe } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
@@ -27,7 +27,7 @@ export default function Siapa() {
 
   const load = async () => {
     setScreen({ kind: "loading" });
-    setScreen(await loadInvite(code.toUpperCase()));
+    setScreen(await fetchInvite(code.toUpperCase()));
   };
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function Siapa() {
     if (result.kind === "taken") {
       setError(TAKEN);
       setPicked(undefined);
-      const again = await loadInvite(code.toUpperCase());
+      const again = await fetchInvite(code.toUpperCase());
       if (again.kind === "ready") setScreen(again);
     } else if (result.kind === "offline") {
       setError(FAILED);

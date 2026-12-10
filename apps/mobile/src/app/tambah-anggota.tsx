@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { callApi } from "@/api";
 import { useMe } from "@/me";
 import { toE164 } from "@/phone";
 import { Field } from "@/ui/Field";
@@ -56,7 +56,7 @@ export default function TambahAnggota() {
     if (!member) return;
     setSaving(true);
     try {
-      const res = await api(`/api/f/${member.familyId}/members`, {
+      const res = await callApi(`/api/f/${member.familyId}/members`, {
         method: "POST",
         body: noApp ? { name: trimmed, display, noApp: true, whatsapp } : { name: trimmed, display, noApp: false },
       });

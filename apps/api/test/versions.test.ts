@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { db, familyWrite } from "../src/db";
+import { db, writeFamily } from "../src/db";
 import { rooms } from "../src/db/schema";
 import { call, seedFamily, signIn } from "./support";
 
-test("given one familyWrite, the family version goes up by one and the row carries it", async () => {
+test("given one writeFamily, the family version goes up by one and the row carries it", async () => {
   const laras = await signIn("+6281200000111");
   const { familyId } = await seedFamily(laras.userId);
 
-  const version = await familyWrite(familyId, (v) => [
+  const version = await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "keluarga", color: 0, version: v }),
   ]);
 
@@ -26,7 +26,7 @@ test("given twenty concurrent writes, versions are unique and consecutive", asyn
 
   const versions = await Promise.all(
     Array.from({ length: 20 }, (_, i) =>
-      familyWrite(familyId, (v) => [
+      writeFamily(familyId, (v) => [
         db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: `kamar ${i}`, color: 0, version: v }),
       ]),
     ),
@@ -42,10 +42,10 @@ test("given twenty concurrent writes, versions are unique and consecutive", asyn
 test("given a since cursor, sync returns only rows changed after it", async () => {
   const laras = await signIn("+6281200000113");
   const { familyId } = await seedFamily(laras.userId);
-  await familyWrite(familyId, (v) => [
+  await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "A", color: 0, version: v }),
   ]);
-  await familyWrite(familyId, (v) => [
+  await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "B", color: 0, version: v }),
   ]);
 

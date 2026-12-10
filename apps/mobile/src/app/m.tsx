@@ -2,7 +2,7 @@ import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { attempt, authClient, refreshSession } from "@/auth";
+import { callAuth, authClient, loadSession } from "@/auth";
 import { parseLoginLink } from "@/phone";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { Header } from "@/ui/Header";
@@ -18,33 +18,33 @@ export default function LoginLink() {
   const [screen, setScreen] = useState<Screen>({ kind: "verifying" });
   const seen = useRef<string | undefined>(undefined);
 
-  const fail = (title: string, line: string, action: string, onAction: () => void) =>
+  const showError = (title: string, line: string, action: string, onAction: () => void) =>
     setScreen({ kind: "error", title, line, action, onAction });
-  const offline = (onAction: () => void) =>
-    fail("Belum tersambung", "Periksa internet, lalu coba lagi.", "COBA LAGI", onAction);
+  const showOffline = (onAction: () => void) =>
+    showError("Belum tersambung", "Periksa internet, lalu coba lagi.", "COBA LAGI", onAction);
 
   const verify = async (link: Link) => {
     setScreen({ kind: "verifying" });
-    const result = await attempt(() =>
+    const result = await callAuth(() =>
       authClient.phoneNumber.verify({ phoneNumber: link.phoneNumber, code: link.code }),
     );
-    if (result === undefined) await refreshSession();
+    if (result === undefined) await loadSession();
     else if (result === "OTP_EXPIRED")
-      fail("Link masuk sudah kedaluwarsa", "Minta link baru, lalu ketuk dalam 15 menit.", "KIRIM LINK BARU", () =>
+      showError("Link masuk sudah kedaluwarsa", "Minta link baru, lalu ketuk dalam 15 menit.", "KIRIM LINK BARU", () =>
         resend(link),
       );
     else if (result === "INVALID_OTP" || result === "OTP_NOT_FOUND" || result === "TOO_MANY_ATTEMPTS")
-      fail("Link masuk sudah dipakai", "Minta link baru, lalu ketuk sekali saja.", "KIRIM LINK BARU", () =>
+      showError("Link masuk sudah dipakai", "Minta link baru, lalu ketuk sekali saja.", "KIRIM LINK BARU", () =>
         resend(link),
       );
-    else offline(() => verify(link));
+    else showOffline(() => verify(link));
   };
 
   const resend = async (link: Link) => {
     setScreen({ kind: "verifying" });
-    const result = await attempt(() => authClient.phoneNumber.sendOtp({ phoneNumber: link.phoneNumber }));
+    const result = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: link.phoneNumber }));
     if (result === undefined) router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
-    else offline(() => resend(link));
+    else showOffline(() => resend(link));
   };
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function LoginLink() {
     seen.current = url;
     const link = parseLoginLink(url);
     if (link === undefined)
-      fail("Link masuk tidak lengkap", "Minta link baru dari layar Masuk.", "KE LAYAR MASUK", () =>
+      showError("Link masuk tidak lengkap", "Minta link baru dari layar Masuk.", "KE LAYAR MASUK", () =>
         router.replace("/masuk"),
       );
     else verify(link);

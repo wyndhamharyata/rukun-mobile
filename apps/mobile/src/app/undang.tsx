@@ -14,13 +14,13 @@ import { color, type } from "@/ui/theme";
 const NO_APP_NOTE = "Anggota tanpa aplikasi tetap menerima reminder lewat WhatsApp atau SMS.";
 const LINK = "https://rukun.mwyndham.dev/j/";
 
-function memberLine(noApp: boolean, display: "standar" | "sederhana"): string | undefined {
+function toMemberLine(noApp: boolean, display: "standar" | "sederhana"): string | undefined {
   if (noApp) return "Reminder lewat WhatsApp";
   if (display === "sederhana") return "Tampilan Sederhana";
   return undefined;
 }
 
-function chipStatus(
+function toChipStatus(
   role: "admin" | "member",
   noApp: boolean,
   joined: boolean,
@@ -55,7 +55,7 @@ export default function Undang() {
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {
-            const line = memberLine(member.noApp, member.display);
+            const line = toMemberLine(member.noApp, member.display);
             return (
               <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Avatar initials={member.initials} color={member.color} size={40} />
@@ -66,7 +66,7 @@ export default function Undang() {
                   </Text>
                   {line ? <Text style={styles.line}>{line}</Text> : null}
                 </View>
-                <Chip status={chipStatus(member.role, member.noApp, member.userId !== null)} />
+                <Chip status={toChipStatus(member.role, member.noApp, member.userId !== null)} />
               </View>
             );
           })}

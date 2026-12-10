@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
-import { findFamilyByCode, preview } from "./invite";
+import { findFamilyByCode, readPreview } from "./invite";
 
 const palette = ["#FF5A1F", "#5D6B7A", "#1F8A83", "#8E5BC4", "#2F6FC9", "#D9453B", "#3FA650", "#6B4A00"];
 
@@ -73,7 +73,7 @@ export const web = new Hono()
         </Page>,
       );
     }
-    const { members } = await preview(family);
+    const { members } = await readPreview(family);
     return c.html(
       <Page title={family.name}>
         <h1>{family.name}</h1>

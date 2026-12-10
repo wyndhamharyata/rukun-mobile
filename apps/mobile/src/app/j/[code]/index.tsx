@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authClient, isNamed } from "@/auth";
-import { holdInvite, loadInvite, releaseInvite, type Preview, type Refusal } from "@/invite";
+import { holdInvite, fetchInvite, forgetInvite, type Preview, type Refusal } from "@/invite";
 import { useMe } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { FullScreenError } from "@/ui/FullScreenError";
@@ -25,12 +25,12 @@ export default function Gabung() {
 
   const load = async () => {
     setScreen({ kind: "loading" });
-    setScreen(await loadInvite(code.toUpperCase()));
+    setScreen(await fetchInvite(code.toUpperCase()));
   };
 
   useEffect(() => {
     if (!named) return;
-    releaseInvite();
+    forgetInvite();
     void load();
   }, [named, code]);
 

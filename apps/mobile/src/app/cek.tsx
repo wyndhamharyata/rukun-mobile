@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { attempt, authClient } from "@/auth";
+import { callAuth, authClient } from "@/auth";
 import { toLocal } from "@/phone";
 import { InlineError } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -24,7 +24,7 @@ export default function Cek() {
   const resend = async () => {
     setSending(true);
     setFailed(false);
-    const code = await attempt(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
+    const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
     setSending(false);
     if (code !== undefined) {
       setFailed(true);

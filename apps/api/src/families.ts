@@ -19,7 +19,7 @@ export type MeOutgoing = { member: typeof members.$inferSelect | null };
 export type CreateOutgoing = { familyId: string } | { error: "already_in_family" };
 
 const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const inviteCode = (): string =>
+const createInviteCode = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => codeAlphabet[b % codeAlphabet.length]).join("");
 
 export const familiesApi = new Hono<AppEnv>()
@@ -30,9 +30,9 @@ export const familiesApi = new Hono<AppEnv>()
     const user = c.get("user");
     const familyId = crypto.randomUUID();
 
-    // A new family starts at version 1 and nobody listens yet, so it needs no familyWrite and no poke.
+    // A new family starts at version 1 and nobody listens yet, so it needs no writeFamily and no poke.
     await db.batch([
-      db.insert(families).values({ id: familyId, name, inviteCode: inviteCode() }),
+      db.insert(families).values({ id: familyId, name, inviteCode: createInviteCode() }),
       db.insert(members).values({
         id: crypto.randomUUID(),
         familyId,

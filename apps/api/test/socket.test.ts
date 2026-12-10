@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { db, familyWrite } from "../src/db";
+import { db, writeFamily } from "../src/db";
 import { rooms } from "../src/db/schema";
 import { call, seedFamily, signIn } from "./support";
 
@@ -13,7 +13,7 @@ test("given a member, the socket receives the new version after a write", async 
     ws.addEventListener("message", (e) => resolve(e.data as string), { once: true }),
   );
 
-  await familyWrite(familyId, (v) => [
+  await writeFamily(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "keluarga", color: 0, version: v }),
   ]);
 
