@@ -22,7 +22,7 @@
 | Issues, branch, shared contract | ✅ | |
 | Code and API tests | through executor subagents (§1b) | |
 | `npm run check`, max 3 rounds | ✅ | |
-| Start the emulator, Metro and `sst dev`, each in a Rex pane next to mine | ✅ | watch them |
+| Start the emulator, Metro and the local API, each in a Rex pane next to mine | ✅ | watch them |
 | Wipe app data or uninstall the app | only after you say so | ✅ say so |
 | Evidence: table, collage, video | ✅ | |
 | ponytail-review, then fix | ✅ | |
@@ -36,7 +36,7 @@
 > [!danger] Things I never do
 > - Push to `main`. The one exception is the first commit, which holds these docs.
 > - Merge a PR.
-> - Run the emulator, Metro or `sst dev` anywhere except a visible Rex pane.
+> - Run the emulator, Metro or the local API anywhere except a visible Rex pane.
 > - Stop one of those panes while you're using it.
 > - Wipe app data or uninstall the app without asking.
 > - Commit a temporary demo edit.
@@ -112,8 +112,8 @@
 > | Rex pane | Runs |
 > |---|---|
 > | **emulator** | `emulator -avd Pixel_Lite_API35`: Android 15, Google APIs, keyboard on. I don't touch your other AVDs. |
-> | **api** | `sst dev`: the local Worker, D1 and the family hubs. Login links print here. |
-> | **metro** | `npx expo start`: Metro for the Rukun dev build. |
+> | **api** | `npm run dev:api` (wrangler dev on port 8787): the local Worker, D1 and the family hubs. Login links print here. SST is for deploys only. |
+> | **metro** | `npm run android -w mobile` (build + Metro) or `npm run start -w mobile`. Metro always runs on **port 8090**: 8081 belongs to another project's session. |
 >
 > I open them with `rex split … --focus=false`, so your focus stays where it is, and read their output with `rex capture`. Before I stop one, I check that the pane is mine and that you're done with it.
 
@@ -121,11 +121,11 @@
 > | Command | What it does |
 > |---|---|
 > | `npm run check` | Types + API tests, the same as Actions. |
-> | `npm run sms -- '<link>'` | Sends a link to the emulator as an SMS. You open Messages and tap it, so it goes through the real App Link path, unlike `am start`, which skips it. |
+> | `npm run link -- '<link>'` | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. Messages is only a stub on this emulator image, so tapping an SMS isn't possible. |
 > | `npm run seed` | Creates the Anindita family on the backend you're on. |
 > | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari. |
 >
-> **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run sms`.
+> **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run link`.
 
 > [!note] Debug builds and App Links
 > A debug build isn't signed with the key listed in `assetlinks.json`, so Android won't open our links in it by itself. I approve the domain for the test with `pm set-app-links`. That proves the app handles the link. It doesn't prove the release-key check, and every PR says so under Belum dicek.
@@ -134,7 +134,7 @@
 
 | Stage | Where | When | Login links |
 |---|---|---|---|
-| **local** | `sst dev` in the **api** Rex pane | while building and testing a PR | printed in the pane |
+| **local** | `npm run dev:api` in the **api** Rex pane | while building and testing a PR | printed in the pane |
 | **dev** | workers.dev | deployed by me after each merge | `npx sst logs --stage dev` |
 | **production** | `rukun.mwyndham.dev` | once, at sprint end, after your go | same, `--stage production` |
 

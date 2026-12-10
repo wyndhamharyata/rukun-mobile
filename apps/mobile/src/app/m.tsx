@@ -1,0 +1,63 @@
+import * as Linking from "expo-linking";
+import { router } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { attempt, authClient, refreshSession } from "@/auth";
+import { parseLoginLink } from "@/phone";
+import { FullScreenError } from "@/ui/FullScreenError";
+import { Header } from "@/ui/Header";
+import { color, type } from "@/ui/theme";
+
+type Link = { phoneNumber: string; code: string };
+type Screen = { kind: "verifying" } | { kind: "error"; title: string; line: string; action: string; onAction: () => void };
+
+/** The App Link target: https://rukun.mwyndham.dev/m#6281234567890-481902 verifies the code without typing. */
+export default function LoginLink() {
+  const url = Linking.useLinkingURL();
+  const [screen, setScreen] = useState<Screen>({ kind: "verifying" });
+  const seen = useRef<string | undefined>(undefined);
+
+  const fail = (title: string, line: string, action: string, onAction: () => void) => setScreen({ kind: "error", title, line, action, onAction });
+  const offline = (onAction: () => void) => fail("Belum tersambung", "Periksa internet, lalu coba lagi.", "COBA LAGI", onAction);
+
+  const verify = async (link: Link) => {
+    setScreen({ kind: "verifying" });
+    const result = await attempt(() => authClient.phoneNumber.verify({ phoneNumber: link.phoneNumber, code: link.code }));
+    if (result === undefined) await refreshSession();
+    else if (result === "OTP_EXPIRED")
+      fail("Link masuk sudah kedaluwarsa", "Minta link baru, lalu ketuk dalam 15 menit.", "KIRIM LINK BARU", () => resend(link));
+    else if (result === "INVALID_OTP" || result === "OTP_NOT_FOUND" || result === "TOO_MANY_ATTEMPTS")
+      fail("Link masuk sudah dipakai", "Minta link baru, lalu ketuk sekali saja.", "KIRIM LINK BARU", () => resend(link));
+    else offline(() => verify(link));
+  };
+
+  const resend = async (link: Link) => {
+    setScreen({ kind: "verifying" });
+    const result = await attempt(() => authClient.phoneNumber.sendOtp({ phoneNumber: link.phoneNumber }));
+    if (result === undefined) router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
+    else offline(() => resend(link));
+  };
+
+  useEffect(() => {
+    if (url === null || seen.current === url) return;
+    seen.current = url;
+    const link = parseLoginLink(url);
+    if (link === undefined) fail("Link masuk tidak lengkap", "Minta link baru dari layar Masuk.", "KE LAYAR MASUK", () => router.replace("/masuk"));
+    else verify(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url]);
+
+  if (screen.kind === "error") {
+    return <FullScreenError header={<Header title="Masuk" />} title={screen.title} line={screen.line} action={screen.action} onAction={screen.onAction} />;
+  }
+  return (
+    <View style={styles.verifying}>
+      <ActivityIndicator size="large" color={color.acc} />
+      <Text style={type.title}>Masuk…</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  verifying: { flex: 1, backgroundColor: color.bg, alignItems: "center", justifyContent: "center", gap: 16 },
+});

@@ -1,0 +1,15 @@
+// Local dev and tests only. Deploys go through sst.config.ts, which sets the same binding names.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rukun-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{ "binding": "DB", "database_name": "rukun", "database_id": "local", "migrations_dir": "drizzle" }],
+  "durable_objects": { "bindings": [{ "name": "FamilyHub", "class_name": "FamilyHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyHub"] }],
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:8787",
+    "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret"
+  }
+}

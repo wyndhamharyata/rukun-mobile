@@ -1,0 +1,87 @@
+import { useLiveQuery } from "@tanstack/react-db";
+import { router } from "expo-router";
+import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFamily } from "@/family";
+import { setCreated, useMe } from "@/me";
+import { Avatar } from "@/ui/Avatar";
+import { Chip } from "@/ui/Chip";
+import { GlossButton } from "@/ui/Gloss";
+import { Header } from "@/ui/Header";
+import { LineButton } from "@/ui/LineButton";
+import { color, type } from "@/ui/theme";
+
+const NO_APP_NOTE = "Anggota tanpa aplikasi tetap menerima reminder lewat WhatsApp atau SMS.";
+const LINK = "https://rukun.mwyndham.dev/j/";
+
+export default function Undang() {
+  const insets = useSafeAreaInsets();
+  const { collections } = useFamily();
+  const me = useMe();
+  const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }).orderBy(({ m }) => m.createdAt));
+  const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
+  const family = families[0];
+
+  const share = () => {
+    if (!family) return;
+    void Share.share({ message: `${family.name} di Rukun: ${LINK}${family.inviteCode}` });
+  };
+
+  const finish = () => {
+    setCreated(false);
+    router.replace("/ruang");
+  };
+
+  return (
+    <View style={styles.screen}>
+      <Header title="Undang anggota" step="LANGKAH 2/2" />
+      <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
+        <View style={styles.card}>
+          {members.map((member, index) => {
+            const line = member.noApp ? "Reminder lewat WhatsApp" : member.display === "sederhana" ? "Tampilan Sederhana" : undefined;
+            return (
+              <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
+                <Avatar initials={member.initials} color={member.color} size={40} />
+                <View style={styles.column}>
+                  <Text style={type.title}>
+                    {member.name}
+                    {member.id === (typeof me === "object" && me !== null ? me.id : undefined) ? " (Anda)" : ""}
+                  </Text>
+                  {line ? <Text style={styles.line}>{line}</Text> : null}
+                </View>
+                {member.role === "admin" ? (
+                  <Chip status="admin" />
+                ) : member.noApp ? (
+                  <Chip status="noApp" />
+                ) : member.userId ? (
+                  <Chip status="joined" />
+                ) : (
+                  <Chip status="invited" />
+                )}
+              </View>
+            );
+          })}
+        </View>
+        <LineButton label="TAMBAH ANGGOTA" icon="plus" onPress={() => router.push("/tambah-anggota")} />
+        <Text style={styles.note}>{NO_APP_NOTE}</Text>
+      </ScrollView>
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
+        <GlossButton label="BAGIKAN LINK" icon="share-2" onPress={share} disabled={!family} />
+        <GlossButton label="SELESAI" tone="light" onPress={finish} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.bg },
+  grow: { flex: 1 },
+  body: { padding: 16, gap: 16 },
+  card: { backgroundColor: color.card, borderWidth: 1, borderColor: color.line },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  rowLine: { borderTopWidth: 1, borderTopColor: color.line },
+  column: { flex: 1 },
+  line: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
+  note: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
+  bottom: { paddingHorizontal: 16, gap: 10 },
+});

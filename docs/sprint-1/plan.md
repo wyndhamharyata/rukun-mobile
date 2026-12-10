@@ -250,7 +250,7 @@ Each task is one issue and one commit. Each story is one PR. Stories are built t
 > [!note]- All decisions so far (click to open)
 > | Topic | Decision |
 > |---|---|
-> | Repo | Monorepo in `~/side_project/rukun-mobile`, public `wyndhamharyata/rukun`, noreply email in this repo only. |
+> | Repo | Monorepo in `~/side_project/rukun-mobile`, public `wyndhamharyata/rukun-mobile`, noreply email in this repo only. |
 > | Mobile | Expo + expo-router, dev build, Android emulator only, no web build. |
 > | API home | One Worker, `rukun.mwyndham.dev` on production, workers.dev on dev stages. |
 > | Data | One D1 (`apac`) for all tables. One Durable Object per family, for sockets only. |

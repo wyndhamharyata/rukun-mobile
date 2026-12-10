@@ -1,0 +1,8 @@
+node_modules/
+.sst/
+.wrangler/
+.env
+.env*.local
+.DS_Store
+*.tsbuildinfo
+.android-emulator.json
