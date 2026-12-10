@@ -42,12 +42,20 @@ export async function preview(family: typeof families.$inferSelect): Promise<Pre
   };
 }
 
+async function otherFamilyName(member: AppEnv["Variables"]["member"], familyId: string): Promise<string | undefined> {
+  if (!member || member.familyId === familyId) return undefined;
+  const [own] = await db.select({ name: families.name }).from(families).where(eq(families.id, member.familyId));
+  return own.name;
+}
+
 /** J1 and J2. The code is the secret: anyone holding it may see the family's names and join. */
 export const inviteApi = new Hono<AppEnv>()
   .use(signedIn)
   .get("/:code", async (c) => {
     const family = await findFamilyByCode(c.req.param("code"));
     if (!family) return c.json({ error: "not_found" } satisfies Outgoing, 404);
+    const familyName = await otherFamilyName(c.get("member"), family.id);
+    if (familyName !== undefined) return c.json({ error: "other_family", familyName } satisfies Outgoing, 409);
     return c.json((await preview(family)) satisfies Outgoing);
   })
   .post("/:code/claim", vValidator("json", incomingSchema), async (c) => {
@@ -55,10 +63,8 @@ export const inviteApi = new Hono<AppEnv>()
     if (!family) return c.json({ error: "not_found" } satisfies Outgoing, 404);
     const member = c.get("member");
     if (member?.familyId === family.id) return c.json({ familyId: family.id } satisfies Outgoing);
-    if (member) {
-      const [own] = await db.select({ name: families.name }).from(families).where(eq(families.id, member.familyId));
-      return c.json({ error: "other_family", familyName: own.name } satisfies Outgoing, 409);
-    }
+    const familyName = await otherFamilyName(member, family.id);
+    if (familyName !== undefined) return c.json({ error: "other_family", familyName } satisfies Outgoing, 409);
 
     const user = c.get("user");
     const { memberId } = c.req.valid("json");

@@ -120,7 +120,8 @@ export function createFamilySync(opts: { baseUrl: string; familyId: string; cook
       clearTimeout(retry);
       clearInterval(ping);
       socket?.close();
-      for (const c of Object.values(collections)) void c.cleanup();
+      // The provider unmounts before the screens' live queries do.
+      for (const c of Object.values(collections)) void c.cleanup({ dependents: true });
     },
   };
 }

@@ -47,6 +47,8 @@ export default function RootLayout() {
   const stack = (
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="j/[code]/index" />
+        <Stack.Screen name="j/[code]/siapa" />
         <Stack.Protected guard={!data}>
           <Stack.Screen name="masuk" />
           <Stack.Screen name="cek" />
@@ -62,6 +64,8 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={!!member}>
           <Stack.Screen name="ruang" />
+          <Stack.Screen name="undang" />
+          <Stack.Screen name="tambah-anggota" />
         </Stack.Protected>
       </Stack>
   );

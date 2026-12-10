@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
 import { authClient, isNamed } from "@/auth";
-import { loadMe, useMe } from "@/me";
+import { heldInvite } from "@/invite";
+import { loadMe, useMe, wasCreated } from "@/me";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { Header } from "@/ui/Header";
 
@@ -22,6 +23,8 @@ export default function Index() {
       />
     );
   }
+  const code = heldInvite();
+  if (code) return <Redirect href={{ pathname: "/j/[code]", params: { code } }} />;
   if (me === null) return <Redirect href="/mulai" />;
-  return <Redirect href="/ruang" />;
+  return <Redirect href={wasCreated() ? "/undang" : "/ruang"} />;
 }

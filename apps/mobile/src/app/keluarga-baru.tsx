@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";
-import { loadMe } from "@/me";
+import { loadMe, setCreated } from "@/me";
 import { RoomTag } from "@/ui/Avatar";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -44,6 +44,7 @@ export default function KeluargaBaru() {
         body: { name: trimmed, rooms: ROOMS.filter((_, index) => on[index]).map((room) => room.name) },
       });
       if (res.status === 201 || res.status === 409) {
+        setCreated(true);
         await loadMe();
         return;
       }

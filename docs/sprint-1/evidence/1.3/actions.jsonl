@@ -1,0 +1,73 @@
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796894810.649363}
+{"text": "0817 1300 0001", "kind": "type", "t": 1796894810.7436721}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796894811.056392}
+{"label": "open login link", "kind": "mark", "t": 1796894813.1720152}
+{"x": 540, "y": 782, "label": "name field", "kind": "tap", "t": 1796894822.6534479}
+{"text": "Laras", "kind": "type", "t": 1796894822.812248}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796894823.088939}
+{"x": 540, "y": 424, "label": "start a family", "kind": "tap", "t": 1796894834.011287}
+{"x": 540, "y": 478, "label": "family name", "kind": "tap", "t": 1796894844.3872461}
+{"text": "Keluarga Anindita", "kind": "type", "t": 1796894844.600074}
+{"x": 540, "y": 2229, "label": "create family", "kind": "tap", "t": 1796894854.004729}
+{"x": 540, "y": 619, "label": "add member", "kind": "tap", "t": 1796894869.712113}
+{"x": 540, "y": 2229, "label": "save empty", "kind": "tap", "t": 1796894880.0804539}
+{"x": 540, "y": 478, "label": "name field", "kind": "tap", "t": 1796894881.914494}
+{"text": "Mama", "kind": "type", "t": 1796894882.376526}
+{"x": 540, "y": 834, "label": "sederhana", "kind": "tap", "t": 1796894883.60031}
+{"x": 540, "y": 2229, "label": "save mama", "kind": "tap", "t": 1796894885.4711092}
+{"x": 540, "y": 790, "label": "add member", "kind": "tap", "t": 1796894897.8069499}
+{"x": 540, "y": 478, "label": "name field", "kind": "tap", "t": 1796894900.183431}
+{"text": "Bapak", "kind": "type", "t": 1796894900.270591}
+{"x": 917, "y": 1019, "label": "no app toggle", "kind": "tap", "t": 1796894900.571985}
+{"x": 540, "y": 1267, "label": "whatsapp field", "kind": "tap", "t": 1796894909.757393}
+{"text": "0813 2222 1111", "kind": "type", "t": 1796894909.911031}
+{"x": 540, "y": 2229, "label": "save bapak", "kind": "tap", "t": 1796894911.788359}
+{"x": 540, "y": 2229, "label": "noop", "kind": "tap", "t": 1796894913.9741068}
+{"label": "drop_prev_1_taps", "kind": "mark", "t": 1796894914.037795}
+{"label": "the tap logged as noop pressed SELESAI on 02; reopen 02 by rukun://undang", "kind": "mark", "t": 1796894936.489286}
+{"x": 540, "y": 962, "label": "add member", "kind": "tap", "t": 1796894948.63972}
+{"x": 540, "y": 478, "label": "name field", "kind": "tap", "t": 1796894950.981438}
+{"text": "Sari", "kind": "type", "t": 1796894951.071272}
+{"x": 540, "y": 2229, "label": "save sari", "kind": "tap", "t": 1796894951.31058}
+{"x": 540, "y": 2072, "label": "share link", "kind": "tap", "t": 1796894955.863856}
+{"label": "back", "kind": "key", "t": 1796894973.359915}
+{"x": 540, "y": 2229, "label": "done", "kind": "tap", "t": 1796894974.4808}
+{"label": "sign out: sessions deleted in local D1, app restarted", "kind": "mark", "t": 1796894979.9622772}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796894985.594347}
+{"text": "0817 1300 0002", "kind": "type", "t": 1796894985.686429}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796894986.0243342}
+{"label": "open login link", "kind": "mark", "t": 1796894988.209357}
+{"x": 540, "y": 782, "label": "name field", "kind": "tap", "t": 1796894990.728226}
+{"text": "Sari", "kind": "type", "t": 1796894990.793853}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796894990.906997}
+{"x": 540, "y": 745, "label": "code field", "kind": "tap", "t": 1796894993.108496}
+{"text": "lf4jyj", "kind": "type", "t": 1796894993.17679}
+{"x": 540, "y": 907, "label": "join by code", "kind": "tap", "t": 1796895001.460572}
+{"x": 540, "y": 2229, "label": "join", "kind": "tap", "t": 1796895013.109798}
+{"x": 540, "y": 708, "label": "pick Sari", "kind": "tap", "t": 1796895026.24224}
+{"x": 540, "y": 2229, "label": "this is me", "kind": "tap", "t": 1796895027.662163}
+{"label": "sign out: sessions deleted in local D1", "kind": "mark", "t": 1796895046.8179798}
+{"label": "open invite link while signed out", "kind": "mark", "t": 1796895046.937072}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796895088.512628}
+{"text": "0817 1300 0003", "kind": "type", "t": 1796895088.593812}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796895088.801192}
+{"label": "open login link", "kind": "mark", "t": 1796895091.1240509}
+{"x": 540, "y": 782, "label": "name field", "kind": "tap", "t": 1796895112.484276}
+{"text": "Dimas", "kind": "type", "t": 1796895112.547575}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796895112.6298199}
+{"x": 241, "y": 1770, "label": "open Rukun from dev launcher", "kind": "tap", "t": 1796895184.196168}
+{"label": "open invite link while signed out", "kind": "mark", "t": 1796895187.829484}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796895200.764382}
+{"text": "0817 1300 0003", "kind": "type", "t": 1796895200.847926}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796895201.150194}
+{"label": "open login link", "kind": "mark", "t": 1796895203.252778}
+{"x": 540, "y": 782, "label": "name field", "kind": "tap", "t": 1796895205.763325}
+{"text": "Dimas", "kind": "type", "t": 1796895205.82054}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796895205.948231}
+{"x": 540, "y": 2229, "label": "join", "kind": "tap", "t": 1796895217.990072}
+{"x": 540, "y": 734, "label": "my name is not there", "kind": "tap", "t": 1796895225.104477}
+{"x": 540, "y": 2229, "label": "this is me", "kind": "tap", "t": 1796895226.404267}
+{"label": "open another family's invite link", "kind": "mark", "t": 1796895239.905868}
+{"x": 540, "y": 2229, "label": "back", "kind": "tap", "t": 1796895247.887516}
+{"label": "open a code that does not exist", "kind": "mark", "t": 1796895251.973463}
+{"x": 540, "y": 2229, "label": "back", "kind": "tap", "t": 1796895257.366077}

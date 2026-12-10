@@ -212,6 +212,10 @@ test("given a user already in another family, the code is refused with that fami
 
   expect(res.status).toBe(409);
   expect(await res.json()).toEqual({ error: "other_family", familyName: "Keluarga Anindita" });
+
+  const opened = await call(`/api/invite/${second.inviteCode}`, { cookie: laras.cookie });
+  expect(opened.status).toBe(409);
+  expect(await opened.json()).toEqual({ error: "other_family", familyName: "Keluarga Anindita" });
 });
 
 test("given a user already in the family claims its code again, nothing changes", async () => {

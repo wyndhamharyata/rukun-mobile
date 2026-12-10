@@ -20,7 +20,16 @@ export async function loadMe(): Promise<void> {
   }
 }
 
-export const forgetMe = (): void => set(undefined);
+let created = false;
+export const setCreated = (value: boolean): void => {
+  created = value;
+};
+export const wasCreated = (): boolean => created;
+
+export const forgetMe = (): void => {
+  created = false;
+  set(undefined);
+};
 
 export const useMe = (): typeof me =>
   useSyncExternalStore(
