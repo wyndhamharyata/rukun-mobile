@@ -3,7 +3,7 @@
 > [!abstract] At a glance
 >
 > - **One PR per user story, one commit per 1-SP task.** Each task is a GitHub issue, and the PR closes them.
-> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done) and its sprint.
+> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done), its sprint and its story points. It shows issues only; a PR shows as the linked PR on its issue's card. Every PR closes at least one issue, so work outside the backlog gets a `T` issue labelled `teknis` first. An issue moves to In Progress when work on it starts, and to In review when its PR opens. Each move sets both the issue's own status and its board card. Merging closes the issue, which sets both to Done.
 > - **I make the proof:**
 >   - types and API tests, also run by GitHub Actions
 >   - an emulator run on the local backend
@@ -149,13 +149,13 @@
 
 ## 6. Names and formats
 
-| Thing  | Format                                                                                 | Example                                          |
-| ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Issue  | `<task>: <title>`, milestone **Sprint 1**, label with the story                        | `1.3a: API undangan dan status anggota` · `US01` |
-| Branch | `s1/<story>-<slug>`                                                                    | `s1/1.3-undangan`                                |
-| Commit | `<task>: <what>`, in English, `Refs #n`                                                | `1.3a: join and claim a member row`              |
-| PR     | `<story> · <story title>`, in Indonesian                                               | `1.3 · Link undangan dan status anggota`         |
-| Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links | `docs/sprint-1/log.md`                           |
+| Thing  | Format                                                                                       | Example                                          |
+| ------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Issue  | `<task>: <title>`, milestone **Sprint 1**, label with the story, Story points 1 on the board | `1.3a: API undangan dan status anggota` · `US01` |
+| Branch | `s1/<story>-<slug>`                                                                          | `s1/1.3-undangan`                                |
+| Commit | `<task>: <what>`, in English, `Refs #n`                                                      | `1.3a: join and claim a member row`              |
+| PR     | `<story> · <story title>`, in Indonesian, the story's points under **Tugas**                 | `1.3 · Link undangan dan status anggota`         |
+| Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links       | `docs/sprint-1/log.md`                           |
 
 > [!question] Language choice
 > PRs, issues and the log are in Indonesian, because the lecturer reads them and the report reuses them. Code, comments and commits are in English. Tell me if you want it the other way.
