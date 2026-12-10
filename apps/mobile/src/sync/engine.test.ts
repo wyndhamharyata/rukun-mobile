@@ -30,6 +30,8 @@ const createRoom = (name: string, version: number) => ({
   createdAt: 0,
 });
 const pulls: string[] = [];
+const sent: { id: string; body: string }[] = [];
+let sendFails = false;
 let hold = false;
 let release = () => {};
 const answers: Record<string, object> = {
@@ -40,7 +42,15 @@ const answers: Record<string, object> = {
 
 Object.assign(globalThis, {
   WebSocket: FakeSocket,
-  fetch: async (url: string) => {
+  fetch: async (url: string, init?: { method?: string; body?: string }) => {
+    if (init?.method === "POST") {
+      const { id, body } = JSON.parse(init.body ?? "{}") as { id: string; body: string };
+
+      sent.push({ id, body });
+
+      return new Response(JSON.stringify({ id }), { status: sendFails ? 500 : 201 });
+    }
+
     const since = new URL(url).searchParams.get("since")!;
 
     pulls.push(since);
@@ -55,6 +65,16 @@ Object.assign(globalThis, {
 });
 
 const waitForPulls = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+const createMessage = (id: string, body: string, createdAt: number) => ({
+  id,
+  familyId: "f1",
+  roomId: "r1",
+  memberId: "m1",
+  body,
+  version: 3,
+  createdAt,
+});
 
 test("given pokes from the hub, the engine pulls after its cursor and keeps rows current", async () => {
   const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
@@ -99,6 +119,59 @@ test("given a poke during a pull, the engine pulls once more after it", async ()
   await waitForPulls();
 
   assert.deepEqual(pulls, ["0", "1"]);
+
+  sync.stop();
+});
+
+test("given a send, the message waits in the outbox until a pull brings it", async () => {
+  pulls.length = 0;
+  sent.length = 0;
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
+  await waitForPulls();
+  const socket = FakeSocket.last;
+
+  socket.onopen!();
+  await waitForPulls();
+  await sync.send("r1", "m1", "Halo");
+  await waitForPulls();
+
+  assert.equal(sync.outbox.size, 1);
+  assert.equal(sync.outbox.get(sent[0].id)?.body, "Halo");
+  assert.equal(sync.collections.messages.size, 0);
+
+  answers["2"] = { ...empty, version: 3, messages: [createMessage(sent[0].id, "Halo", 100)] };
+  socket.onmessage!({ data: '{"v":3}' });
+  await waitForPulls();
+
+  assert.equal(sync.outbox.size, 0);
+  assert.equal(sync.collections.messages.get(sent[0].id)?.body, "Halo");
+
+  sync.stop();
+});
+
+test("given a failed send, the message stays as failed and a retry sends the same id", async () => {
+  pulls.length = 0;
+  sent.length = 0;
+  sendFails = true;
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
+  await waitForPulls();
+  const socket = FakeSocket.last;
+
+  socket.onopen!();
+  await waitForPulls();
+  await sync.send("r1", "m1", "Halo");
+  await waitForPulls();
+
+  assert.equal(sync.outbox.get(sent[0].id)?.failed, true);
+  assert.equal(sync.collections.messages.size, 0);
+
+  sendFails = false;
+  await sync.retry(sent[0].id);
+  await waitForPulls();
+
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].id, sent[0].id);
+  assert.equal(sync.outbox.get(sent[0].id)?.failed, false);
 
   sync.stop();
 });
