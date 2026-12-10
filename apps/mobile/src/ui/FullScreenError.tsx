@@ -13,6 +13,7 @@ export function FullScreenError(props: {
   header?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+
   return (
     <View style={styles.outer}>
       {props.header}

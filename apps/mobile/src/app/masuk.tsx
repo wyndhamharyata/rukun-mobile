@@ -25,13 +25,18 @@ export default function Masuk() {
 
   const send = async () => {
     const phone = toE164(value);
+
     if (phone === undefined) {
       setError(UNKNOWN);
       return;
     }
+
     setSending(true);
+
     const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
+
     setSending(false);
+
     if (code === undefined) router.push({ pathname: "/cek", params: { phone } });
     else setError(code === "INVALID_PHONE_NUMBER" ? UNKNOWN : FAILED);
   };

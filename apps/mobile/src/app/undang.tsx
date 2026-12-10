@@ -41,6 +41,7 @@ export default function Undang() {
 
   const share = () => {
     if (!family) return;
+
     void Share.share({ message: `${family.name} di Rukun: ${LINK}${family.inviteCode}` });
   };
 
@@ -56,6 +57,7 @@ export default function Undang() {
         <View style={styles.card}>
           {members.map((member, index) => {
             const line = toMemberLine(member.noApp, member.display);
+
             return (
               <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Avatar initials={member.initials} color={member.color} size={40} />

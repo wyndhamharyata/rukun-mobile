@@ -15,7 +15,9 @@ export async function writeFamily(familyId: string, writes: (version: SQL) => Ba
   const read = db.select({ v: schema.families.version }).from(schema.families).where(eq(schema.families.id, familyId));
   const results = await db.batch([bump, ...writes(version), read] as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
   const [row] = results.at(-1) as { v: number }[];
+
   await pokeHub(familyId, row.v);
+
   return row.v;
 }
 

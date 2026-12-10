@@ -19,8 +19,8 @@ export default function Gabung() {
   const me = useMe();
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
-
   const named = !!data && isNamed(data.user);
+
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   const load = async () => {
@@ -30,6 +30,7 @@ export default function Gabung() {
 
   useEffect(() => {
     if (!named) return;
+
     forgetInvite();
     void load();
   }, [named, code]);
@@ -51,6 +52,7 @@ export default function Gabung() {
       </View>
     );
   }
+
   if (screen.kind === "not_found") {
     return (
       <FullScreenError
@@ -63,6 +65,7 @@ export default function Gabung() {
       />
     );
   }
+
   if (screen.kind === "other_family") {
     return (
       <FullScreenError
@@ -75,7 +78,10 @@ export default function Gabung() {
       />
     );
   }
-  if (screen.kind === "offline" || screen.kind === "taken") {
+
+  const canRetry = screen.kind === "offline" || screen.kind === "taken";
+
+  if (canRetry) {
     return (
       <FullScreenError
         header={header}
@@ -88,7 +94,9 @@ export default function Gabung() {
   }
 
   const { preview } = screen;
-  if (typeof me === "object" && me !== null && me.familyId === preview.family.id) return <Redirect href="/ruang" />;
+  const isInThisFamily = typeof me === "object" && me !== null && me.familyId === preview.family.id;
+
+  if (isInThisFamily) return <Redirect href="/ruang" />;
 
   return (
     <View style={styles.screen}>

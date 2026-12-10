@@ -65,6 +65,7 @@ export const web = new Hono()
   )
   .get("/j/:code", async (c) => {
     const family = await findFamilyByCode(c.req.param("code"));
+
     if (!family) {
       c.status(404);
       return c.html(
@@ -73,7 +74,9 @@ export const web = new Hono()
         </Page>,
       );
     }
+
     const { members } = await readPreview(family);
+
     return c.html(
       <Page title={family.name}>
         <h1>{family.name}</h1>

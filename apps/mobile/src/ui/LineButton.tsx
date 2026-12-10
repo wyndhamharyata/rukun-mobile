@@ -11,6 +11,7 @@ export function LineButton(props: {
   disabled?: boolean;
 }) {
   const tint = props.dashed ? color.mute : color.ink;
+
   return (
     <Pressable
       onPress={props.onPress}

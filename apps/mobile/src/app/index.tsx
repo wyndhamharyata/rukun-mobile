@@ -9,9 +9,11 @@ import { Header } from "@/ui/Header";
 export default function Index() {
   const { data } = authClient.useSession();
   const me = useMe();
+
   if (!data) return <Redirect href="/masuk" />;
   if (!isNamed(data.user)) return <Redirect href="/nama" />;
   if (me === "loading") return null;
+
   if (me === "offline") {
     return (
       <FullScreenError
@@ -23,8 +25,11 @@ export default function Index() {
       />
     );
   }
+
   const code = readHeldInvite();
+
   if (code) return <Redirect href={{ pathname: "/j/[code]", params: { code } }} />;
   if (me === null) return <Redirect href="/mulai" />;
+
   return <Redirect href={wasCreated() ? "/undang" : "/ruang"} />;
 }

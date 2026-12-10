@@ -35,14 +35,18 @@ const answers: Record<string, object> = {
   "1": { ...empty, version: 2, rooms: [createRoom("keluarga", 2)] },
   "2": { ...empty, version: 3, rooms: [createRoom("keluarga-besar", 3)] },
 };
+
 Object.assign(globalThis, {
   WebSocket: FakeSocket,
   fetch: async (url: string) => {
     const since = new URL(url).searchParams.get("since")!;
+
     pulls.push(since);
+
     return new Response(JSON.stringify(answers[since]));
   },
 });
+
 const waitForPulls = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 test("given pokes from the hub, the engine pulls after its cursor and keeps rows current", async () => {

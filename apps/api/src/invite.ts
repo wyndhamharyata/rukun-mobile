@@ -36,6 +36,7 @@ export async function findFamilyByCode(code: string): Promise<typeof families.$i
 
 export async function readPreview(family: typeof families.$inferSelect): Promise<Preview> {
   const rows = await db.select().from(members).where(eq(members.familyId, family.id)).orderBy(members.createdAt);
+
   return {
     family: { id: family.id, name: family.name },
     members: rows.map((m) => ({
@@ -54,8 +55,11 @@ async function findOtherFamilyName(
   member: AppEnv["Variables"]["member"],
   familyId: string,
 ): Promise<string | undefined> {
-  if (!member || member.familyId === familyId) return undefined;
+  if (!member) return undefined;
+  if (member.familyId === familyId) return undefined;
+
   const [own] = await db.select({ name: families.name }).from(families).where(eq(families.id, member.familyId));
+
   return own.name;
 }
 
@@ -63,23 +67,34 @@ export const inviteApi = new Hono<AppEnv>()
   .use(signedIn)
   .get("/:code", async (c) => {
     const family = await findFamilyByCode(c.req.param("code"));
+
     if (!family) return c.json({ error: "not_found" } satisfies Outgoing, 404);
+
     const familyName = await findOtherFamilyName(c.get("member"), family.id);
+
     if (familyName !== undefined) return c.json({ error: "other_family", familyName } satisfies Outgoing, 409);
+
     return c.json((await readPreview(family)) satisfies Outgoing);
   })
   .post("/:code/claim", vValidator("json", incomingSchema), async (c) => {
     const family = await findFamilyByCode(c.req.param("code"));
+
     if (!family) return c.json({ error: "not_found" } satisfies Outgoing, 404);
+
     const member = c.get("member");
+
     if (member?.familyId === family.id) return c.json({ familyId: family.id } satisfies Outgoing);
+
     const familyName = await findOtherFamilyName(member, family.id);
+
     if (familyName !== undefined) return c.json({ error: "other_family", familyName } satisfies Outgoing, 409);
 
     const user = c.get("user");
     const { memberId } = c.req.valid("json");
+
     if (!memberId) {
       await addMember(family.id, { name: user.name, display: "standar", noApp: false, userId: user.id });
+
       return c.json({ familyId: family.id } satisfies Outgoing);
     }
 
@@ -90,7 +105,10 @@ export const inviteApi = new Hono<AppEnv>()
         .set({ userId: user.id, noApp: false, whatsapp: null, version })
         .where(and(eq(members.id, memberId), eq(members.familyId, family.id), isNull(members.userId))),
     ]);
+
     const [row] = await db.select({ userId: members.userId }).from(members).where(eq(members.id, memberId));
+
     if (row?.userId !== user.id) return c.json({ error: "taken" } satisfies Outgoing, 409);
+
     return c.json({ familyId: family.id } satisfies Outgoing);
   });

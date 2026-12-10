@@ -9,13 +9,17 @@ export class FamilyHub extends DurableObject<Env> {
 
   async fetch(request: Request): Promise<Response> {
     if (request.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
+
     const [client, server] = Object.values(new WebSocketPair());
+
     this.ctx.acceptWebSocket(server);
+
     return new Response(null, { status: 101, webSocket: client });
   }
 
   poke(version: number): void {
     const message = JSON.stringify({ v: version });
+
     for (const socket of this.ctx.getWebSockets()) {
       try {
         socket.send(message);

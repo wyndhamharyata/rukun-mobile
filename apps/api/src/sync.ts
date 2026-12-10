@@ -42,6 +42,7 @@ export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSche
       .from(roomReads)
       .where(and(eq(roomReads.familyId, familyId), gt(roomReads.version, since))),
   ]);
+
   return c.json({
     version: family[0].version,
     families: family,

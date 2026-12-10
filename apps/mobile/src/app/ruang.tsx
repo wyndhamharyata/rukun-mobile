@@ -10,6 +10,7 @@ export default function Ruang() {
   const { collections } = useFamily();
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }).orderBy(({ r }) => r.color));
+
   return (
     <View style={styles.screen}>
       <Header title="Ruang" sub={families[0]?.name} />

@@ -44,9 +44,11 @@ export async function addMember(
     row.name,
     existing.map((m) => m.initials),
   );
+
   await writeFamily(familyId, (version) => [
     db.insert(members).values({ id, familyId, ...row, initials, color: n % palette, role: "member", version }),
   ]);
+
   return id;
 }
 

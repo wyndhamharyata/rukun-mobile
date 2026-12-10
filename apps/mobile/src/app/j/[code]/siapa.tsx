@@ -41,22 +41,27 @@ export default function Siapa() {
 
   const claim = async () => {
     setSaving(true);
+
     const result = await claimInvite(code.toUpperCase(), picked === "new" ? undefined : picked);
+
     if (result.kind === "joined") {
       await loadMe();
       router.replace("/");
       return;
     }
+
     if (result.kind === "taken") {
       setError(TAKEN);
       setPicked(undefined);
       const again = await fetchInvite(code.toUpperCase());
+
       if (again.kind === "ready") setScreen(again);
     } else if (result.kind === "offline") {
       setError(FAILED);
     } else {
       setScreen(result);
     }
+
     setSaving(false);
   };
 
@@ -72,6 +77,7 @@ export default function Siapa() {
       </View>
     );
   }
+
   if (screen.kind === "not_found") {
     return (
       <FullScreenError
@@ -84,6 +90,7 @@ export default function Siapa() {
       />
     );
   }
+
   if (screen.kind === "other_family") {
     return (
       <FullScreenError
@@ -96,7 +103,10 @@ export default function Siapa() {
       />
     );
   }
-  if (screen.kind === "offline" || screen.kind === "taken") {
+
+  const canRetry = screen.kind === "offline" || screen.kind === "taken";
+
+  if (canRetry) {
     return (
       <FullScreenError
         header={header}

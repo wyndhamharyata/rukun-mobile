@@ -15,18 +15,20 @@ export default function Nama() {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-
   const name = value.trim();
 
-  const type = (text: string) => {
+  const typeName = (text: string) => {
     setValue(text);
     setError(undefined);
   };
 
   const save = async () => {
     setSaving(true);
+
     const code = await callAuth(() => authClient.updateUser({ name: name }));
+
     setSaving(false);
+
     if (code === undefined) await loadSession();
     else setError(FAILED);
   };
@@ -38,7 +40,7 @@ export default function Nama() {
         <View style={styles.avatar}>
           <Avatar initials={name ? name[0].toUpperCase() : "?"} color={0} size={80} />
         </View>
-        <Field label="Nama" autoFocus maxLength={40} value={value} onChangeText={type} error={error} />
+        <Field label="Nama" autoFocus maxLength={40} value={value} onChangeText={typeName} error={error} />
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="LANJUT" onPress={save} disabled={!name || saving} />

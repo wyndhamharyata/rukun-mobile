@@ -66,23 +66,24 @@ In a file that handles both an invite code and a login code, name each one in fu
 The verb tells the reader what the call costs and what it changes. The table lists the verbs.
 `apps/mobile/src/invite.ts` · goui Function verbs, onlymuse Function verbs, mhwilds 2
 
-| Verb               | Means                                                                    | Examples                                       |
-| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
-| `read`             | Reads a value from state, a store, D1, a request or a response.          | `readPreview`, `readHeldInvite`, `readRefusal` |
-| `fetch`            | Gets data over the network and returns it.                               | `fetchInvite`, `fetchSync`                     |
-| `load`             | Gets data over the network and keeps it in a store.                      | `loadMe`, `loadSession`                        |
-| `call`             | Sends one request to our API or to Better Auth and returns the answer.   | `callApi`, `callAuth`                          |
-| `find`             | Looks up one item that may be missing.                                   | `findFamilyByCode`, `findOtherFamilyName`      |
-| `to`               | Converts one value into another and reads nothing else.                  | `toE164`, `toInitials`, `toLoginLink`          |
-| `parse`            | Reads a value from text. It returns `undefined` for text it cannot read. | `parseLoginLink`                               |
-| `create`           | Makes a new object, row or value that the caller owns.                   | `createFamilySync`, `createInviteCode`         |
-| `write`            | Writes rows to D1 in one batch.                                          | `writeFamily`                                  |
-| `add`              | Puts one item into a list.                                               | `addMember`                                    |
-| `set`              | Changes one value.                                                       | `setCreated`                                   |
-| `hold`, `forget`   | Keeps a value for a later screen, or drops a value that a store keeps.   | `holdInvite`, `forgetInvite`, `forgetMe`       |
-| `show`             | Puts one state of a screen on display.                                   | `showError`, `showOffline`                     |
-| `wait`             | Resolves after a time or an event.                                       | `waitForPulls`                                 |
-| `is`, `has`, `was` | Answers yes or no.                                                       | `isNamed`, `wasCreated`                        |
+| Verb               | Means                                                                     | Examples                                       |
+| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- |
+| `read`             | Reads a value from state, a store, D1, a request or a response.           | `readPreview`, `readHeldInvite`, `readRefusal` |
+| `fetch`            | Gets data over the network and returns it.                                | `fetchInvite`, `fetchSync`                     |
+| `load`             | Gets data over the network and keeps it in a store.                       | `loadMe`, `loadSession`                        |
+| `call`             | Sends one request to our API or to Better Auth and returns the answer.    | `callApi`, `callAuth`                          |
+| `find`             | Looks up one item that may be missing.                                    | `findFamilyByCode`, `findOtherFamilyName`      |
+| `to`               | Converts one value into another and reads nothing else.                   | `toE164`, `toInitials`, `toLoginLink`          |
+| `parse`            | Reads a value from text. It returns `undefined` for text it cannot read.  | `parseLoginLink`                               |
+| `create`           | Makes a new object, row or value that the caller owns.                    | `createFamilySync`, `createInviteCode`         |
+| `write`            | Writes rows in one batch: to D1 on the API, to a collection on the phone. | `writeFamily`, `write` in `createTable`        |
+| `add`              | Puts one item into a list.                                                | `addMember`                                    |
+| `set`              | Changes one value.                                                        | `setCreated`                                   |
+| `hold`, `forget`   | Keeps a value for a later screen, or drops a value that a store keeps.    | `holdInvite`, `forgetInvite`, `forgetMe`       |
+| `show`             | Puts one state of a screen on display.                                    | `showError`, `showOffline`                     |
+| `wait`             | Resolves after a time or an event.                                        | `waitForPulls`                                 |
+| `send`             | Asks another service to deliver a message.                                | `sendLoginCode`, Better Auth's `sendOtp`       |
+| `is`, `has`, `was` | Answers yes or no.                                                        | `isNamed`, `wasCreated`                        |
 
 - A verb from the Words table names that action: `claim`, `poke`, `pull`.
 - Better Auth's verbs keep their names: `signIn`, `signOut`, `verify`.
@@ -192,7 +193,7 @@ An `if`, a loop, a `switch` or a `try` of more than one line has a blank line ab
 `apps/api/src/invite.ts` · goui 6, onlymuse 7, thor 7, mhwilds 4
 
 **85. Declare, then use.**
-A run of declarations has a blank line between it and the statements around it. Inside the run, the inputs come first. The values worked out from them come next.
+A run of declarations has a blank line between it and the statements around it. Inside the run, the inputs come first. The values worked out from them come next. Inside a test, rule 59 sets the blocks instead: set up, act, assert.
 `apps/mobile/src/app/kode.tsx` · goui 6, onlymuse 7, mhwilds 4
 
 **86. A function of more than three lines has a blank line above its last `return`.**
@@ -208,7 +209,7 @@ Two statements on one line hide the second one.
 no reference file · mhwilds 4
 
 **89. A helper inside a function that two places call moves to the top level, with its inputs as parameters.**
-A nested helper hides what it reads. A screen's event handler stays in the component. It reads the screen's state.
+A nested helper hides what it reads. A screen's event handler stays in the component. So does a helper that reads the screen's state or its setters.
 no reference file · goui 7, onlymuse 8
 
 **90. A parameter changes a detail of the same job. It never swaps the job.**
@@ -463,7 +464,7 @@ A test proves a contract, not a unit. Never put a flag, a branch or a header in 
 `apps/api/test/support.ts:4` · ulem 14, goui 8
 
 **57. Build a fixture by driving the real endpoints.**
-The fixture then tests the endpoint too. `signIn` walks the real OTP flow. Story 2.1 switches `seedFamily` to `POST /api/families`.
+The fixture then tests the endpoint too. `signIn` walks the real OTP flow. Story 2.1 switches `createFamily` to `POST /api/families`.
 `apps/api/test/support.ts:12` · ulem 14
 
 **58. A test name reads `given <situation>, <result>` in about 15 words or fewer.**
@@ -534,6 +535,7 @@ no reference file · goui 9, onlymuse 10
 > - `app/kit.tsx` is a dev route with sample copy. Rule 52 does not cover it.
 > - Hono's `c` and drizzle's `t` keep their short names (rule 3).
 > - The `guard` prop of `Stack.Protected` keeps its name (rule 2).
+> - The column helpers in `apps/api/src/db/schema.ts` take the name of the column they make, such as `createdAt()`, the way drizzle's own `text()` and `integer()` do (rule 83).
 > - Hi-fi copy wins over rule 51. The room lines and the note on 01 stay. The member lines and the note on 02 stay.
 > - `docs/illustrations` stays out of Prettier. Prettier would reflow the hand-set HTML that `render.sh` turns into PNG files.
 
@@ -552,15 +554,15 @@ no reference file · goui 9, onlymuse 10
 > 7. Module-level copy strings use `UPPER_SNAKE` (rule 81).
 > 8. `apps/api/src/starter-rooms.ts` holds the shared starter-room list (rule 36).
 > 9. No lint scripts this sprint. The verifier checks the rules by hand.
-> 10. `seedFamily` switches to `POST /api/families` in story 2.1 (rule 57).
+> 10. `createFamily` switches to `POST /api/families` in story 2.1 (rule 57).
 
 ---
 
 ## Where the code today breaks these rules
 
-| Where                      | Rule | What                                                                       |
-| -------------------------- | ---- | -------------------------------------------------------------------------- |
-| `apps/api/test/support.ts` | 57   | `seedFamily` writes raw SQL. Story 2.1 switches it to `POST /api/families` |
+| Where                      | Rule | What                                                                         |
+| -------------------------- | ---- | ---------------------------------------------------------------------------- |
+| `apps/api/test/support.ts` | 57   | `createFamily` writes raw SQL. Story 2.1 switches it to `POST /api/families` |
 
 > [!success] The standards PR fixed the rest
 >

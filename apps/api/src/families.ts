@@ -26,6 +26,7 @@ export const familiesApi = new Hono<AppEnv>()
   .get("/me", signedIn, (c) => c.json({ member: c.get("member") ?? null } satisfies MeOutgoing))
   .post("/families", signedIn, vValidator("json", incomingSchema), async (c) => {
     if (c.get("member")) return c.json({ error: "already_in_family" } satisfies CreateOutgoing, 409);
+
     const { name, rooms: picked } = c.req.valid("json");
     const user = c.get("user");
     const familyId = crypto.randomUUID();

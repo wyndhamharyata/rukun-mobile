@@ -12,6 +12,7 @@ export default function Mulai() {
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState("");
   const signOut = () => void authClient.signOut();
+
   return (
     <View style={styles.screen}>
       <Header title="Mulai" />

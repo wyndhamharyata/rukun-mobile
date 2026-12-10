@@ -12,6 +12,7 @@ const looks: Record<Status, { text: string; label: string; background: string; b
 
 export function Chip(props: { status: Status }) {
   const look = looks[props.status];
+
   return (
     <View
       style={[

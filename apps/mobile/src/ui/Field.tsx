@@ -14,8 +14,10 @@ export function Field(props: {
 }) {
   const [focused, setFocused] = useState(false);
   let borderColor: string = color.line;
+
   if (props.error) borderColor = color.red;
   else if (focused) borderColor = color.acc;
+
   return (
     <View style={styles.field}>
       <Text style={type.label}>{props.label}</Text>

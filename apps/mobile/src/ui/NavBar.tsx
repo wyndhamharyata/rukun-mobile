@@ -14,10 +14,12 @@ const items: { tab: Tab; label: string; icon: IconName }[] = [
 
 export function NavBar(props: { active: Tab; onChange: (tab: Tab) => void }) {
   const insets = useSafeAreaInsets();
+
   return (
     <View style={[styles.outer, { paddingBottom: insets.bottom + 6 }]}>
       {items.map(({ tab, label, icon }) => {
         const selected = props.active === tab;
+
         return (
           <Pressable
             key={tab}

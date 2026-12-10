@@ -24,12 +24,16 @@ export default function Cek() {
   const resend = async () => {
     setSending(true);
     setFailed(false);
+
     const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
+
     setSending(false);
+
     if (code !== undefined) {
       setFailed(true);
       return;
     }
+
     setSent(true);
     timer.current = setTimeout(() => setSent(false), 4000);
   };

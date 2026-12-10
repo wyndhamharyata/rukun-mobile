@@ -23,7 +23,6 @@ const FAILED = "Anggota belum disimpan. Periksa internet, lalu coba lagi.";
 export default function TambahAnggota() {
   const insets = useSafeAreaInsets();
   const me = useMe();
-  const member = typeof me === "object" && me !== null ? me : undefined;
   const [name, setName] = useState("");
   const [display, setDisplay] = useState<"standar" | "sederhana">("standar");
   const [noApp, setNoApp] = useState(false);
@@ -31,6 +30,7 @@ export default function TambahAnggota() {
   const [nameError, setNameError] = useState<string>();
   const [phoneError, setPhoneError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const member = typeof me === "object" && me !== null ? me : undefined;
 
   const typeName = (text: string) => {
     setName(text);
@@ -44,30 +44,40 @@ export default function TambahAnggota() {
 
   const save = async () => {
     const trimmed = name.trim();
+
     if (!trimmed) {
       setNameError(NAME_EMPTY);
       return;
     }
+
     const whatsapp = noApp ? toE164(phone) : undefined;
-    if (noApp && !whatsapp) {
+    const isWhatsappMissing = noApp && !whatsapp;
+
+    if (isWhatsappMissing) {
       setPhoneError(PHONE_BAD);
       return;
     }
+
     if (!member) return;
+
     setSaving(true);
+
     try {
       const res = await callApi(`/api/f/${member.familyId}/members`, {
         method: "POST",
         body: noApp ? { name: trimmed, display, noApp: true, whatsapp } : { name: trimmed, display, noApp: false },
       });
+
       if (res.status === 201) {
         router.back();
         return;
       }
+
       setNameError(FAILED);
     } catch {
       setNameError(FAILED);
     }
+
     setSaving(false);
   };
 
@@ -88,6 +98,7 @@ export default function TambahAnggota() {
           <View style={styles.card}>
             {DISPLAYS.map((option, index) => {
               const checked = display === option.value;
+
               return (
                 <Pressable
                   key={option.value}

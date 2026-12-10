@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import { db, writeFamily } from "../src/db";
 import { rooms } from "../src/db/schema";
-import { call, seedFamily, signIn } from "./support";
+import { call, createFamily, signIn } from "./support";
 
 test("given a member, the socket receives the new version after a write", async () => {
   const laras = await signIn("+6281200000116");
-  const { familyId } = await seedFamily(laras.userId);
+  const { familyId } = await createFamily(laras.userId);
   const res = await call(`/api/f/${familyId}/socket`, { cookie: laras.cookie, headers: { upgrade: "websocket" } });
   const ws = res.webSocket!;
   ws.accept();
@@ -23,9 +23,9 @@ test("given a member, the socket receives the new version after a write", async 
 
 test("given another family's id, the socket answers 404", async () => {
   const laras = await signIn("+6281200000117");
-  await seedFamily(laras.userId);
+  await createFamily(laras.userId);
   const other = await signIn("+6281200000118");
-  const { familyId: otherFamily } = await seedFamily(other.userId);
+  const { familyId: otherFamily } = await createFamily(other.userId);
 
   const res = await call(`/api/f/${otherFamily}/socket`, { cookie: laras.cookie, headers: { upgrade: "websocket" } });
 
@@ -34,7 +34,7 @@ test("given another family's id, the socket answers 404", async () => {
 
 test("given no session, the socket answers 401", async () => {
   const laras = await signIn("+6281200000119");
-  const { familyId } = await seedFamily(laras.userId);
+  const { familyId } = await createFamily(laras.userId);
 
   const res = await call(`/api/f/${familyId}/socket`, { headers: { upgrade: "websocket" } });
 
@@ -43,7 +43,7 @@ test("given no session, the socket answers 401", async () => {
 
 test("given a ping, the hub answers pong", async () => {
   const laras = await signIn("+6281200000120");
-  const { familyId } = await seedFamily(laras.userId);
+  const { familyId } = await createFamily(laras.userId);
   const res = await call(`/api/f/${familyId}/socket`, { cookie: laras.cookie, headers: { upgrade: "websocket" } });
   const ws = res.webSocket!;
   ws.accept();

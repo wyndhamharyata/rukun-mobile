@@ -18,6 +18,7 @@ export async function callAuth(
 ): Promise<LoginError | undefined> {
   try {
     const { error } = await call();
+
     return error ? ((error.code as LoginError | undefined) ?? "NETWORK") : undefined;
   } catch {
     return "NETWORK";

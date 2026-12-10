@@ -13,7 +13,9 @@ const set = (value: typeof me) => {
 export async function loadMe(): Promise<void> {
   try {
     const res = await callApi("/api/me");
+
     if (!res.ok) throw new Error(`me ${res.status}`);
+
     set(((await res.json()) as { member: Rows["members"] | null }).member);
   } catch {
     set("offline");

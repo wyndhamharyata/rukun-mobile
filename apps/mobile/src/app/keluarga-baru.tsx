@@ -28,25 +28,33 @@ export default function KeluargaBaru() {
 
   const create = async () => {
     const trimmed = name.trim();
+
     if (!trimmed) {
       setError(EMPTY);
       return;
     }
+
     setSaving(true);
+
     try {
       const res = await callApi("/api/families", {
         method: "POST",
         body: { name: trimmed, rooms: STARTER_ROOMS.filter((_, index) => on[index]).map((room) => room.name) },
       });
-      if (res.status === 201 || res.status === 409) {
+
+      const wasSaved = res.status === 201 || res.status === 409;
+
+      if (wasSaved) {
         setCreated(true);
         await loadMe();
         return;
       }
+
       setError(FAILED);
     } catch {
       setError(FAILED);
     }
+
     setSaving(false);
   };
 

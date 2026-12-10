@@ -30,17 +30,21 @@ export default function RootLayout() {
   const { data, isPending } = authClient.useSession();
   const me = useMe();
   const named = !!data && isNamed(data.user);
+
   useEffect(() => {
     if (named) void loadMe();
     else forgetMe();
   }, [named, data?.user.id]);
+
   // Only the first session load holds the splash. A later refetch must not unmount the stack.
   const booted = useRef(false);
   if (!isPending) booted.current = true;
   const ready = loaded && booted.current;
+
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
   if (!ready) return null;
 
   const member = typeof me === "object" && me !== null ? me : undefined;
@@ -69,6 +73,7 @@ export default function RootLayout() {
       </Stack.Protected>
     </Stack>
   );
+
   return (
     <>
       <StatusBar style="dark" />

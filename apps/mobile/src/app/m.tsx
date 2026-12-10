@@ -25,37 +25,64 @@ export default function LoginLink() {
 
   const verify = async (link: Link) => {
     setScreen({ kind: "verifying" });
+
     const result = await callAuth(() =>
       authClient.phoneNumber.verify({ phoneNumber: link.phoneNumber, code: link.code }),
     );
-    if (result === undefined) await loadSession();
-    else if (result === "OTP_EXPIRED")
+
+    if (result === undefined) {
+      await loadSession();
+      return;
+    }
+
+    const isSpent = result === "INVALID_OTP" || result === "OTP_NOT_FOUND" || result === "TOO_MANY_ATTEMPTS";
+
+    if (result === "OTP_EXPIRED") {
       showError("Link masuk sudah kedaluwarsa", "Minta link baru, lalu ketuk dalam 15 menit.", "KIRIM LINK BARU", () =>
         resend(link),
       );
-    else if (result === "INVALID_OTP" || result === "OTP_NOT_FOUND" || result === "TOO_MANY_ATTEMPTS")
+      return;
+    }
+
+    if (isSpent) {
       showError("Link masuk sudah dipakai", "Minta link baru, lalu ketuk sekali saja.", "KIRIM LINK BARU", () =>
         resend(link),
       );
-    else showOffline(() => verify(link));
+      return;
+    }
+
+    showOffline(() => verify(link));
   };
 
   const resend = async (link: Link) => {
     setScreen({ kind: "verifying" });
+
     const result = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: link.phoneNumber }));
-    if (result === undefined) router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
-    else showOffline(() => resend(link));
+
+    if (result === undefined) {
+      router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
+      return;
+    }
+
+    showOffline(() => resend(link));
   };
 
   useEffect(() => {
-    if (url === null || seen.current === url) return;
+    if (url === null) return;
+    if (seen.current === url) return;
+
     seen.current = url;
+
     const link = parseLoginLink(url);
-    if (link === undefined)
+
+    if (link === undefined) {
       showError("Link masuk tidak lengkap", "Minta link baru dari layar Masuk.", "KE LAYAR MASUK", () =>
         router.replace("/masuk"),
       );
-    else verify(link);
+      return;
+    }
+
+    verify(link);
   }, [url]);
 
   if (screen.kind === "error") {
@@ -69,6 +96,7 @@ export default function LoginLink() {
       />
     );
   }
+
   return (
     <View style={styles.verifying}>
       <ActivityIndicator size="large" color={color.acc} />

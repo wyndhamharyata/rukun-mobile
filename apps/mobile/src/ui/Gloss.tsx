@@ -23,6 +23,7 @@ export function Gloss(props: {
 }) {
   const t = tones[props.tone];
   const radius = props.radius ?? 6;
+
   return (
     <View
       style={[
@@ -56,6 +57,7 @@ export function GlossButton(props: {
   size?: "md" | "sm";
 }) {
   const sm = props.size === "sm";
+
   return (
     <Pressable
       onPress={props.onPress}

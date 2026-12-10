@@ -5,6 +5,7 @@ import { parseLoginLink, toE164, toLocal } from "./phone.ts";
 test("given the ways people type a number, all become one +62 number", () => {
   for (const typed of ["0812 3456 7890", "081234567890", "6281234567890", "+62 812-3456-7890"])
     assert.equal(toE164(typed), "+6281234567890");
+
   for (const typed of ["", "0212345678", "+6591234567", "08123", "0812345678901234"])
     assert.equal(toE164(typed), undefined);
 });

@@ -36,6 +36,9 @@ const fetchSync = async (cookie: string, familyId: string): Promise<SyncBody> =>
   return res.json<SyncBody>();
 };
 
+const claim = (cookie: string, inviteCode: string, memberId: string) =>
+  call(`/api/invite/${inviteCode}/claim`, { method: "POST", cookie, body: JSON.stringify({ memberId }) });
+
 async function createAdmin(phone: string, name: string, familyName = name) {
   const user = await signIn(phone);
   await setName(user.cookie, name);
@@ -196,11 +199,9 @@ test("given two users claim the same row, the second is refused with taken", asy
   const { id } = await added.json<{ id: string }>();
   const first = await signIn("+62812000000415");
   const second = await signIn("+62812000000416");
-  const claim = (cookie: string) =>
-    call(`/api/invite/${laras.inviteCode}/claim`, { method: "POST", cookie, body: JSON.stringify({ memberId: id }) });
 
-  const won = await claim(first.cookie);
-  const lost = await claim(second.cookie);
+  const won = await claim(first.cookie, laras.inviteCode, id);
+  const lost = await claim(second.cookie, laras.inviteCode, id);
 
   expect(won.status).toBe(200);
   expect(lost.status).toBe(409);

@@ -57,15 +57,19 @@ export function createFamilySync(opts: {
     });
     const write = (rows: Rows[K][], first: boolean): void => {
       if (!sink) return;
+
       sink.begin();
+
       for (const row of rows) {
         const key = keys[table](row);
         sink.write({ type: synced.has(key) ? "update" : "insert", value: row });
         synced.add(key);
       }
+
       sink.commit();
       if (first) sink.markReady();
     };
+
     return { collection, write };
   };
   const tables = {
@@ -85,9 +89,12 @@ export function createFamilySync(opts: {
 
   async function pullOnce(): Promise<void> {
     const res = await fetch(`${base}/sync?since=${cursor}`, { headers: { cookie: await opts.cookie() } });
+
     if (!res.ok) throw new Error(`sync ${res.status}`);
+
     const body = (await res.json()) as Pull;
     const first = cursor === 0;
+
     tables.families.write(body.families, first);
     tables.members.write(body.members, first);
     tables.rooms.write(body.rooms, first);
@@ -101,19 +108,26 @@ export function createFamilySync(opts: {
       again = true;
       return pulling;
     }
+
     pulling = pullOnce().finally(() => {
       pulling = undefined;
-      if (!again || stopped) return;
+
+      const isPullQueued = again && !stopped;
+
+      if (!isPullQueued) return;
       again = false;
       void pull().catch(() => socket?.close());
     });
+
     return pulling;
   }
 
-  async function connect(): Promise<void> {
+  async function createSocket(): Promise<void> {
     const cookie = await opts.cookie();
+
     if (stopped) return;
-    const ws = new WebSocket(`${base.replace(/^http/, "ws")}/socket`, null, { headers: { cookie } });
+
+    const ws = new WebSocket(`${base.replace("http", "ws")}/socket`, null, { headers: { cookie } });
     socket = ws;
     ws.onopen = () => {
       attempt = 0;
@@ -122,17 +136,19 @@ export function createFamilySync(opts: {
     };
     ws.onmessage = (event) => {
       if (event.data === "pong") return;
+
       const { v } = JSON.parse(String(event.data)) as { v: number };
+
       if (v > cursor) void pull().catch(() => ws.close());
     };
     ws.onclose = () => {
       clearInterval(ping);
       if (stopped) return;
-      retry = setTimeout(() => void connect(), Math.min(retryMs, backoffMs * 2 ** attempt++));
+      retry = setTimeout(() => void createSocket(), Math.min(retryMs, backoffMs * 2 ** attempt++));
     };
   }
 
-  void connect();
+  void createSocket();
 
   return {
     collections,

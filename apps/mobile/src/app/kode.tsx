@@ -40,6 +40,7 @@ export default function Kode() {
 
   const resend = async () => {
     if ((await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }))) !== undefined) return;
+
     setCode("");
     setWrong(0);
     setError(undefined);
@@ -48,26 +49,35 @@ export default function Kode() {
 
   const submit = async () => {
     setVerifying(true);
+
     const result = await callAuth(() => authClient.phoneNumber.verify({ phoneNumber: phone, code }));
+
     setVerifying(false);
+
     if (result === undefined) {
       await loadSession();
       return;
     }
+
     const left = attempts - (wrong + 1);
-    if (result === "INVALID_OTP" && left <= 0) {
+    const isLastTry = result === "INVALID_OTP" && left <= 0;
+    const isExpired = result === "OTP_EXPIRED" || result === "OTP_NOT_FOUND";
+
+    if (isLastTry) {
       setWrong(wrong + 1);
       setStop(TOO_MANY);
       return;
     }
+
     if (result === "INVALID_OTP") {
       setWrong(wrong + 1);
       setError(`Kode salah. Coba lagi, sisa ${left} kali.`);
       setCode("");
       return;
     }
+
     if (result === "TOO_MANY_ATTEMPTS") setStop(TOO_MANY);
-    else if (result === "OTP_EXPIRED" || result === "OTP_NOT_FOUND") setStop(EXPIRED);
+    else if (isExpired) setStop(EXPIRED);
     else setError(FAILED);
   };
 
