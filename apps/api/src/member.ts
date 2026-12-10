@@ -6,7 +6,7 @@ import { members } from "./db/schema";
 
 export type AppEnv = {
   Bindings: Env;
-  Variables: { userId: string; member: typeof members.$inferSelect | undefined };
+  Variables: { user: { id: string; name: string }; member: typeof members.$inferSelect | undefined };
 };
 
 /** 401 without a session. Sets the caller's member row, which is undefined before they join a family. */
@@ -14,7 +14,7 @@ export const signedIn = createMiddleware<AppEnv>(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) return c.json({ error: "unauthorized" }, 401);
   const [member] = await db.select().from(members).where(eq(members.userId, session.user.id));
-  c.set("userId", session.user.id);
+  c.set("user", session.user);
   c.set("member", member);
   await next();
 });
