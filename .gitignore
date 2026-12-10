@@ -7,3 +7,4 @@ node_modules/
 *.tsbuildinfo
 .android-emulator.json
 scripts/.sessions.json
+sst-env.d.ts
