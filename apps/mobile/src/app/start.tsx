@@ -8,15 +8,16 @@ import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { color, font, type } from "@/ui/theme";
 
-export default function Mulai() {
+export default function Start() {
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState("");
   const signOut = () => void authClient.signOut();
+
   return (
     <View style={styles.screen}>
       <Header title="Mulai" />
       <View style={styles.body}>
-        <GlossButton label="BUAT KELUARGA BARU" onPress={() => router.push("/keluarga-baru")} />
+        <GlossButton label="BUAT KELUARGA BARU" onPress={() => router.push("/new-family")} />
         <Text style={styles.or}>atau</Text>
         <Field
           label="Kode undangan"
@@ -32,7 +33,11 @@ export default function Mulai() {
         />
       </View>
       <View style={styles.grow} />
-      <Pressable onPress={signOut} accessibilityRole="button" style={[styles.out, { marginBottom: insets.bottom + 16 }]}>
+      <Pressable
+        onPress={signOut}
+        accessibilityRole="button"
+        style={[styles.out, { marginBottom: insets.bottom + 16 }]}
+      >
         <Text style={type.button}>KELUAR</Text>
       </Pressable>
     </View>
@@ -42,7 +47,7 @@ export default function Mulai() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   body: { paddingHorizontal: 16, paddingTop: 24, gap: 12 },
-  or: { fontFamily: font.mono, fontSize: 13, color: color.mute, textAlign: "center", marginTop: 6 },
+  or: { ...type.caption, fontFamily: font.mono, color: color.mute, textAlign: "center", marginTop: 6 },
   grow: { flex: 1 },
   out: { height: 50, alignItems: "center", justifyContent: "center" },
 });

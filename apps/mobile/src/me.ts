@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { Rows } from "./sync/engine";
-import { api } from "./api";
+import { callApi } from "./api";
 
-/** The caller's member row: undefined while loading, null before they belong to a family, "offline" when the load failed. */
-let me: Rows["members"] | null | undefined | "offline";
+/** The caller's member row: "loading" before the load answers, null before they belong to a family, "offline" when it failed. */
+let me: Rows["members"] | null | "offline" | "loading" = "loading";
 const listeners = new Set<() => void>();
 const set = (value: typeof me) => {
   me = value;
@@ -12,8 +12,10 @@ const set = (value: typeof me) => {
 
 export async function loadMe(): Promise<void> {
   try {
-    const res = await api("/api/me");
+    const res = await callApi("/api/me");
+
     if (!res.ok) throw new Error(`me ${res.status}`);
+
     set(((await res.json()) as { member: Rows["members"] | null }).member);
   } catch {
     set("offline");
@@ -28,7 +30,7 @@ export const wasCreated = (): boolean => created;
 
 export const forgetMe = (): void => {
   created = false;
-  set(undefined);
+  set("loading");
 };
 
 export const useMe = (): typeof me =>

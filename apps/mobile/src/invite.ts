@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { callApi } from "./api";
 import type { Rows } from "./sync/engine";
 
 export type Preview = {
@@ -7,44 +7,47 @@ export type Preview = {
 };
 
 export type Refusal =
-  | { kind: "not_found" }
-  | { kind: "other_family"; familyName: string }
-  | { kind: "taken" }
-  | { kind: "offline" };
+  { kind: "not_found" } | { kind: "other_family"; familyName: string } | { kind: "taken" } | { kind: "offline" };
 
-/** An invite opened before login waits here until the account has a name. */
+// shortcut: the held invite lives in memory, so closing the app before login drops it. Keep it in SecureStore if people hit this.
 let held: string | undefined;
 export const holdInvite = (code: string): void => {
   held = code;
 };
-export const heldInvite = (): string | undefined => held;
-export const releaseInvite = (): void => {
+export const readHeldInvite = (): string | undefined => held;
+export const forgetInvite = (): void => {
   held = undefined;
 };
 
-async function refusal(res: Response): Promise<Refusal> {
+async function readRefusal(res: Response): Promise<Refusal> {
   if (res.status === 404) return { kind: "not_found" };
+
   const body = (await res.json().catch(() => ({}))) as { error?: string; familyName?: string };
+
   if (body.error === "other_family") return { kind: "other_family", familyName: body.familyName ?? "" };
   if (body.error === "taken") return { kind: "taken" };
+
   return { kind: "offline" };
 }
 
-export async function loadInvite(code: string): Promise<{ kind: "ready"; preview: Preview } | Refusal> {
+export async function fetchInvite(code: string): Promise<{ kind: "ready"; preview: Preview } | Refusal> {
   try {
-    const res = await api(`/api/invite/${code}`);
-    if (!res.ok) return refusal(res);
+    const res = await callApi(`/api/invite/${code}`);
+
+    if (!res.ok) return readRefusal(res);
+
     return { kind: "ready", preview: (await res.json()) as Preview };
   } catch {
     return { kind: "offline" };
   }
 }
 
-/** No memberId means "Nama saya belum ada": the API adds a new row under the account's name. */
 export async function claimInvite(code: string, memberId: string | undefined): Promise<{ kind: "joined" } | Refusal> {
   try {
-    const res = await api(`/api/invite/${code}/claim`, { method: "POST", body: memberId ? { memberId } : {} });
-    if (!res.ok) return refusal(res);
+    const res = await callApi(`/api/invite/${code}/claim`, { method: "POST", body: memberId ? { memberId } : {} });
+
+    if (!res.ok) return readRefusal(res);
+
     return { kind: "joined" };
   } catch {
     return { kind: "offline" };

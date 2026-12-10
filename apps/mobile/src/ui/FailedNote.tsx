@@ -18,7 +18,14 @@ export function FailedNote(props: { onRetry: () => void }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
-  mark: { width: 18, height: 18, borderRadius: 9, backgroundColor: color.red, alignItems: "center", justifyContent: "center" },
+  mark: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: color.red,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   markText: { fontFamily: font.textBold, fontSize: 12, color: color.white },
   text: { fontFamily: font.monoBold, fontSize: 13, color: color.redInk },
 });

@@ -13,7 +13,11 @@ export function Field(props: {
   maxLength?: number;
 }) {
   const [focused, setFocused] = useState(false);
-  const borderColor = props.error ? color.red : focused ? color.acc : color.line;
+  let borderColor: string = color.line;
+
+  if (props.error) borderColor = color.red;
+  else if (focused) borderColor = color.acc;
+
   return (
     <View style={styles.field}>
       <Text style={type.label}>{props.label}</Text>
@@ -49,8 +53,24 @@ export function InlineError(props: { message: string }) {
 const styles = StyleSheet.create({
   field: { flexDirection: "column", gap: 8 },
   input: { backgroundColor: color.white, borderRadius: 0, paddingHorizontal: 14, height: 50, fontSize: 16 },
-  error: { flexDirection: "row", backgroundColor: color.redTint, borderLeftWidth: 3, borderLeftColor: color.red, paddingVertical: 10, paddingHorizontal: 12, gap: 10, alignItems: "center" },
-  badge: { width: 20, height: 20, borderRadius: 10, backgroundColor: color.red, alignItems: "center", justifyContent: "center" },
+  error: {
+    flexDirection: "row",
+    backgroundColor: color.redTint,
+    borderLeftWidth: 3,
+    borderLeftColor: color.red,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 10,
+    alignItems: "center",
+  },
+  badge: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: color.red,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   badgeText: { fontFamily: font.textBold, fontSize: 13, color: color.white },
   errorText: { fontFamily: font.textSemi, fontSize: 15, lineHeight: 20, color: color.redInk, flexShrink: 1 },
 });

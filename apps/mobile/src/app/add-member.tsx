@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { callApi } from "@/api";
 import { useMe } from "@/me";
 import { toE164 } from "@/phone";
 import { Field } from "@/ui/Field";
@@ -13,24 +13,24 @@ import { color, type } from "@/ui/theme";
 import { Toggle } from "@/ui/Toggle";
 
 const DISPLAYS = [
-  { value: "standar", label: "Standar" },
-  { value: "sederhana", label: "Sederhana" },
+  { value: "standard", label: "Standar" },
+  { value: "simple", label: "Sederhana" },
 ] as const;
 const NAME_EMPTY = "Isi nama dulu.";
 const PHONE_BAD = "Nomor WhatsApp belum benar.";
 const FAILED = "Anggota belum disimpan. Periksa internet, lalu coba lagi.";
 
-export default function TambahAnggota() {
+export default function AddMember() {
   const insets = useSafeAreaInsets();
   const me = useMe();
-  const member = typeof me === "object" && me !== null ? me : undefined;
   const [name, setName] = useState("");
-  const [display, setDisplay] = useState<"standar" | "sederhana">("standar");
+  const [display, setDisplay] = useState<"standard" | "simple">("standard");
   const [noApp, setNoApp] = useState(false);
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState<string>();
   const [phoneError, setPhoneError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const member = typeof me === "object" && me !== null ? me : undefined;
 
   const typeName = (text: string) => {
     setName(text);
@@ -44,30 +44,40 @@ export default function TambahAnggota() {
 
   const save = async () => {
     const trimmed = name.trim();
+
     if (!trimmed) {
       setNameError(NAME_EMPTY);
       return;
     }
+
     const whatsapp = noApp ? toE164(phone) : undefined;
-    if (noApp && !whatsapp) {
+    const isWhatsappMissing = noApp && !whatsapp;
+
+    if (isWhatsappMissing) {
       setPhoneError(PHONE_BAD);
       return;
     }
+
     if (!member) return;
+
     setSaving(true);
+
     try {
-      const res = await api(`/api/f/${member.familyId}/members`, {
+      const res = await callApi(`/api/f/${member.familyId}/members`, {
         method: "POST",
         body: noApp ? { name: trimmed, display, noApp: true, whatsapp } : { name: trimmed, display, noApp: false },
       });
+
       if (res.status === 201) {
         router.back();
         return;
       }
+
       setNameError(FAILED);
     } catch {
       setNameError(FAILED);
     }
+
     setSaving(false);
   };
 
@@ -88,6 +98,7 @@ export default function TambahAnggota() {
           <View style={styles.card}>
             {DISPLAYS.map((option, index) => {
               const checked = display === option.value;
+
               return (
                 <Pressable
                   key={option.value}
@@ -110,7 +121,15 @@ export default function TambahAnggota() {
             <Toggle label="Tanpa aplikasi" value={noApp} onChange={setNoApp} />
           </View>
         </View>
-        {noApp ? <Field label="Nomor WhatsApp" keyboardType="phone-pad" value={phone} onChangeText={typePhone} error={phoneError} /> : null}
+        {noApp ? (
+          <Field
+            label="Nomor WhatsApp"
+            keyboardType="phone-pad"
+            value={phone}
+            onChangeText={typePhone}
+            error={phoneError}
+          />
+        ) : null}
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="SIMPAN" onPress={save} disabled={saving} />
@@ -128,7 +147,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   growText: { flex: 1 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.ink, alignItems: "center", justifyContent: "center" },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: color.ink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: color.acc },
   bottom: { paddingHorizontal: 16 },
 });

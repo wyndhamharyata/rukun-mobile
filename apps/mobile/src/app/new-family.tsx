@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { callApi } from "@/api";
 import { loadMe, setCreated } from "@/me";
+import { STARTER_ROOMS } from "@/rooms";
 import { RoomTag } from "@/ui/Avatar";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -10,16 +11,10 @@ import { Header } from "@/ui/Header";
 import { color, type } from "@/ui/theme";
 import { Toggle } from "@/ui/Toggle";
 
-const ROOMS = [
-  { name: "acara-keluarga", line: "Ulang tahun, Lebaran, kumpul" },
-  { name: "orang-tua", line: "Kontrol dokter, tagihan" },
-  { name: "kucing", line: "Dokter hewan, vaksin, penitipan" },
-];
-
 const EMPTY = "Isi nama keluarga dulu.";
 const FAILED = "Keluarga belum dibuat. Periksa internet, lalu coba lagi.";
 
-export default function KeluargaBaru() {
+export default function NewFamily() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [on, setOn] = useState([true, true, true]);
@@ -33,25 +28,33 @@ export default function KeluargaBaru() {
 
   const create = async () => {
     const trimmed = name.trim();
+
     if (!trimmed) {
       setError(EMPTY);
       return;
     }
+
     setSaving(true);
+
     try {
-      const res = await api("/api/families", {
+      const res = await callApi("/api/families", {
         method: "POST",
-        body: { name: trimmed, rooms: ROOMS.filter((_, index) => on[index]).map((room) => room.name) },
+        body: { name: trimmed, rooms: STARTER_ROOMS.filter((_, index) => on[index]).map((room) => room.name) },
       });
-      if (res.status === 201 || res.status === 409) {
+
+      const wasSaved = res.status === 201 || res.status === 409;
+
+      if (wasSaved) {
         setCreated(true);
         await loadMe();
         return;
       }
+
       setError(FAILED);
     } catch {
       setError(FAILED);
     }
+
     setSaving(false);
   };
 
@@ -61,11 +64,11 @@ export default function KeluargaBaru() {
       <ScrollView style={styles.grow} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Field label="Nama keluarga" value={name} onChangeText={typeName} error={error} maxLength={40} />
         <View style={styles.card}>
-          {ROOMS.map((room, index) => (
+          {STARTER_ROOMS.map((room, index) => (
             <View key={room.name} style={[styles.row, index > 0 && styles.rowLine]}>
               <RoomTag color={index} />
               <View style={styles.column}>
-                <Text style={[type.title, styles.roomName]}>{room.name}</Text>
+                <Text style={type.title}>{room.name}</Text>
                 <Text style={styles.roomLine}>{room.line}</Text>
               </View>
               <Toggle
@@ -93,8 +96,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   column: { flex: 1 },
-  roomName: { fontSize: 15 },
-  roomLine: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
-  hint: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
+  roomLine: type.small,
+  hint: type.small,
   bottom: { paddingHorizontal: 16 },
 });

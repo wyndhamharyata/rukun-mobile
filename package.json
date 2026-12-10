@@ -12,12 +12,14 @@
     "typecheck": "node_modules/tsc7/bin/tsc -p apps/api && node_modules/tsc7/bin/tsc -p apps/mobile",
     "deploy:dev": "sst deploy --stage dev && node --env-file-if-exists=.env scripts/d1-migrate.mjs",
     "deploy:prod": "sst deploy --stage production && node --env-file-if-exists=.env scripts/d1-migrate.mjs",
-    "link": "sh scripts/link.sh"
+    "link": "sh scripts/link.sh",
+    "format": "prettier --write ."
   },
   "devDependencies": {
+    "prettier": "3.10.2",
     "sst": "4.17.2",
-    "typescript": "~6.0.3",
-    "tsc7": "npm:typescript@7.0.2"
+    "tsc7": "npm:typescript@7.0.2",
+    "typescript": "~6.0.3"
   },
   "allowScripts": {
     "esbuild@0.18.20": true,

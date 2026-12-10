@@ -30,45 +30,50 @@ export default function RootLayout() {
   const { data, isPending } = authClient.useSession();
   const me = useMe();
   const named = !!data && isNamed(data.user);
+
   useEffect(() => {
     if (named) void loadMe();
     else forgetMe();
   }, [named, data?.user.id]);
-  // Only the first session load holds the splash; later refetches (app focus) must not unmount the stack.
+
+  // Only the first session load holds the splash. A later refetch must not unmount the stack.
   const booted = useRef(false);
   if (!isPending) booted.current = true;
   const ready = loaded && booted.current;
+
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
   if (!ready) return null;
 
   const member = typeof me === "object" && me !== null ? me : undefined;
   const stack = (
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="j/[code]/index" />
-        <Stack.Screen name="j/[code]/siapa" />
-        <Stack.Protected guard={!data}>
-          <Stack.Screen name="masuk" />
-          <Stack.Screen name="cek" />
-          <Stack.Screen name="kode" />
-          <Stack.Screen name="m" />
-        </Stack.Protected>
-        <Stack.Protected guard={!!data && !named}>
-          <Stack.Screen name="nama" />
-        </Stack.Protected>
-        <Stack.Protected guard={named && me === null}>
-          <Stack.Screen name="mulai" />
-          <Stack.Screen name="keluarga-baru" />
-        </Stack.Protected>
-        <Stack.Protected guard={!!member}>
-          <Stack.Screen name="ruang" />
-          <Stack.Screen name="undang" />
-          <Stack.Screen name="tambah-anggota" />
-        </Stack.Protected>
-      </Stack>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="j/[code]/index" />
+      <Stack.Screen name="j/[code]/pick-member" />
+      <Stack.Protected guard={!data}>
+        <Stack.Screen name="login" />
+        <Stack.Screen name="check-whatsapp" />
+        <Stack.Screen name="login-code" />
+        <Stack.Screen name="m" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!data && !named}>
+        <Stack.Screen name="name" />
+      </Stack.Protected>
+      <Stack.Protected guard={named && me === null}>
+        <Stack.Screen name="start" />
+        <Stack.Screen name="new-family" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!member}>
+        <Stack.Screen name="rooms" />
+        <Stack.Screen name="invite-members" />
+        <Stack.Screen name="add-member" />
+      </Stack.Protected>
+    </Stack>
   );
+
   return (
     <>
       <StatusBar style="dark" />

@@ -14,7 +14,24 @@ import { color, type } from "@/ui/theme";
 const NO_APP_NOTE = "Anggota tanpa aplikasi tetap menerima reminder lewat WhatsApp atau SMS.";
 const LINK = "https://rukun.mwyndham.dev/j/";
 
-export default function Undang() {
+function toMemberLine(noApp: boolean, display: "standard" | "simple"): string | undefined {
+  if (noApp) return "Reminder lewat WhatsApp";
+  if (display === "simple") return "Tampilan Sederhana";
+  return undefined;
+}
+
+function toChipStatus(
+  role: "admin" | "member",
+  noApp: boolean,
+  joined: boolean,
+): "admin" | "noApp" | "joined" | "invited" {
+  if (role === "admin") return "admin";
+  if (noApp) return "noApp";
+  if (joined) return "joined";
+  return "invited";
+}
+
+export default function InviteMembers() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
   const me = useMe();
@@ -24,12 +41,13 @@ export default function Undang() {
 
   const share = () => {
     if (!family) return;
+
     void Share.share({ message: `${family.name} di Rukun: ${LINK}${family.inviteCode}` });
   };
 
   const finish = () => {
     setCreated(false);
-    router.replace("/ruang");
+    router.replace("/rooms");
   };
 
   return (
@@ -38,7 +56,8 @@ export default function Undang() {
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {
-            const line = member.noApp ? "Reminder lewat WhatsApp" : member.display === "sederhana" ? "Tampilan Sederhana" : undefined;
+            const line = toMemberLine(member.noApp, member.display);
+
             return (
               <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Avatar initials={member.initials} color={member.color} size={40} />
@@ -49,20 +68,12 @@ export default function Undang() {
                   </Text>
                   {line ? <Text style={styles.line}>{line}</Text> : null}
                 </View>
-                {member.role === "admin" ? (
-                  <Chip status="admin" />
-                ) : member.noApp ? (
-                  <Chip status="noApp" />
-                ) : member.userId ? (
-                  <Chip status="joined" />
-                ) : (
-                  <Chip status="invited" />
-                )}
+                <Chip status={toChipStatus(member.role, member.noApp, member.userId !== null)} />
               </View>
             );
           })}
         </View>
-        <LineButton label="TAMBAH ANGGOTA" icon="plus" onPress={() => router.push("/tambah-anggota")} />
+        <LineButton label="TAMBAH ANGGOTA" icon="plus" onPress={() => router.push("/add-member")} />
         <Text style={styles.note}>{NO_APP_NOTE}</Text>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
@@ -81,7 +92,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   column: { flex: 1 },
-  line: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
-  note: { ...type.body, fontSize: 13, lineHeight: 18, color: color.mute },
+  line: type.small,
+  note: type.small,
   bottom: { paddingHorizontal: 16, gap: 10 },
 });

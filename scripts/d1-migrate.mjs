@@ -8,4 +8,6 @@ const config = {
   d1_databases: [{ binding: "DB", database_name: dbName, database_id: dbId, migrations_dir: "../apps/api/drizzle" }],
 };
 writeFileSync(".sst/d1-migrate.json", JSON.stringify(config));
-execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--remote", "-c", ".sst/d1-migrate.json"], { stdio: "inherit" });
+execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--remote", "-c", ".sst/d1-migrate.json"], {
+  stdio: "inherit",
+});

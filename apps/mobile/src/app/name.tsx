@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { attempt, authClient, refreshSession } from "@/auth";
+import { callAuth, authClient, loadSession } from "@/auth";
 import { Avatar } from "@/ui/Avatar";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -10,24 +10,26 @@ import { color } from "@/ui/theme";
 
 const FAILED = "Nama belum tersimpan. Periksa internet, lalu coba lagi.";
 
-export default function Nama() {
+export default function Name() {
   const insets = useSafeAreaInsets();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-
   const name = value.trim();
 
-  const type = (text: string) => {
+  const typeName = (text: string) => {
     setValue(text);
     setError(undefined);
   };
 
   const save = async () => {
     setSaving(true);
-    const code = await attempt(() => authClient.updateUser({ name: name }));
+
+    const code = await callAuth(() => authClient.updateUser({ name: name }));
+
     setSaving(false);
-    if (code === undefined) await refreshSession();
+
+    if (code === undefined) await loadSession();
     else setError(FAILED);
   };
 
@@ -38,7 +40,7 @@ export default function Nama() {
         <View style={styles.avatar}>
           <Avatar initials={name ? name[0].toUpperCase() : "?"} color={0} size={80} />
         </View>
-        <Field label="Nama" autoFocus maxLength={40} value={value} onChangeText={type} error={error} />
+        <Field label="Nama" autoFocus maxLength={40} value={value} onChangeText={typeName} error={error} />
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="LANJUT" onPress={save} disabled={!name || saving} />

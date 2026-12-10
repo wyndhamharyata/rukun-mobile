@@ -2,34 +2,36 @@ import { env } from "cloudflare:test";
 import { expect, test, vi } from "vitest";
 import { call } from "./support";
 
-const sendOTP = (phoneNumber: string) =>
+const sendLoginCode = (phoneNumber: string) =>
   call("/api/auth/phone-number/send-otp", { method: "POST", body: JSON.stringify({ phoneNumber }) });
 
 const verify = (phoneNumber: string, code: string) =>
   call("/api/auth/phone-number/verify", { method: "POST", body: JSON.stringify({ phoneNumber, code }) });
 
 /** The code the phone would read out of the printed link. */
-function codeFrom(log: { mock: { calls: unknown[][] } }): string {
+function readCode(log: { mock: { calls: unknown[][] } }): string {
   const line = log.mock.calls.map((c) => String(c[0])).find((s) => s.startsWith("login link: "));
-  return /-(\d{6}) \(kode \1\)$/.exec(line!)![1];
+  return /-(\d{6}) \(code \1\)$/.exec(line!)![1];
 }
 
 test("given an Indonesian number, send-otp prints a login link with the code after the #", async () => {
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
 
-  const res = await sendOTP("+62812000000201");
+  const res = await sendLoginCode("+62812000000201");
 
   expect(res.status).toBe(200);
-  const line = log.mock.calls.map((c) => String(c[0])).find((s) => s.startsWith("login link: "));
-  expect(line).toMatch(/^login link: https:\/\/rukun\.mwyndham\.dev\/m#62812000000201-(\d{6}) \(kode \1\)$/);
+  const code = readCode(log);
+  expect(String(log.mock.calls[0][0])).toBe(
+    `login link: https://rukun.mwyndham.dev/m#62812000000201-${code} (code ${code})`,
+  );
   log.mockRestore();
 });
 
 test("given the code from the link, verify signs in and returns a session cookie", async () => {
   const phone = "+62812000000202";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await sendOTP(phone);
-  const code = codeFrom(log);
+  await sendLoginCode(phone);
+  const code = readCode(log);
 
   const res = await verify(phone, code);
 
@@ -43,7 +45,7 @@ test("given the code from the link, verify signs in and returns a session cookie
 test("given a number that is not Indonesian, send-otp answers 400", async () => {
   const phones = ["+6591234567", "081234567890"];
 
-  const res = await Promise.all(phones.map(sendOTP));
+  const res = await Promise.all(phones.map(sendLoginCode));
 
   expect(res.map((r) => r.status)).toEqual([400, 400]);
 });
@@ -51,7 +53,7 @@ test("given a number that is not Indonesian, send-otp answers 400", async () => 
 test("given a wrong code, verify answers INVALID_OTP", async () => {
   const phone = "+62812000000204";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await sendOTP(phone);
+  await sendLoginCode(phone);
 
   const res = await verify(phone, "000000");
 
@@ -64,8 +66,8 @@ test("given a wrong code, verify answers INVALID_OTP", async () => {
 test("given three wrong codes, even the right code is refused", async () => {
   const phone = "+62812000000205";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await sendOTP(phone);
-  const real = codeFrom(log);
+  await sendLoginCode(phone);
+  const real = readCode(log);
   const wrong = real === "000000" ? "111111" : "000000";
 
   await verify(phone, wrong);
@@ -83,8 +85,8 @@ test("given three wrong codes, even the right code is refused", async () => {
 test("given an expired code, verify answers OTP_EXPIRED", async () => {
   const phone = "+62812000000206";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await sendOTP(phone);
-  const code = codeFrom(log);
+  await sendLoginCode(phone);
+  const code = readCode(log);
   await env.DB.prepare("update verification set expires_at = ? where identifier = ?")
     .bind(Date.now() - 1000, "phone-number-otp-" + phone)
     .run();
@@ -100,12 +102,23 @@ test("given an expired code, verify answers OTP_EXPIRED", async () => {
 test("given a second send-otp within 15 minutes, the same code is sent again", async () => {
   const phone = "+62812000000207";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await sendOTP(phone);
-  const first = codeFrom(log);
+  await sendLoginCode(phone);
+  const first = readCode(log);
 
-  await sendOTP(phone);
+  await sendLoginCode(phone);
 
-  const second = codeFrom(log);
+  const second = readCode(log);
   expect(second).toBe(first);
+  log.mockRestore();
+});
+
+test("given six login requests for one number within a minute, the sixth answers 429", async () => {
+  const phone = "+62812000000208";
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const responses: Response[] = [];
+  for (let i = 0; i < 6; i++) responses.push(await sendLoginCode(phone));
+
+  expect(responses[5].status).toBe(429);
+  expect(await responses[5].json()).toEqual({ code: "TOO_MANY_REQUESTS" });
   log.mockRestore();
 });

@@ -22,10 +22,15 @@ test("given a new account, me answers no member", async () => {
 
 test("given a name and three rooms, the family starts with its admin and rooms", async () => {
   const laras = await signIn("+62812000000302");
-  await call("/api/auth/update-user", { method: "POST", cookie: laras.cookie, headers: { origin: "rukun://" }, body: JSON.stringify({ name: "Laras" }) });
+  await call("/api/auth/update-user", {
+    method: "POST",
+    cookie: laras.cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name: "Laras" }),
+  });
 
   const res = await create(laras.cookie, {
-    name: "Keluarga Anindita",
+    name: "Anindita family",
     rooms: ["acara-keluarga", "orang-tua", "kucing"],
   });
 
@@ -36,7 +41,7 @@ test("given a name and three rooms, the family starts with its admin and rooms",
   const syncRes = await call(`/api/f/${familyId}/sync?since=0`, { cookie: laras.cookie });
   const sync = await syncRes.json<SyncBody>();
   expect(sync.version).toBe(1);
-  expect(sync.families[0].name).toBe("Keluarga Anindita");
+  expect(sync.families[0].name).toBe("Anindita family");
   expect(sync.families[0].inviteCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
   expect(sync.members.map((m) => ({ name: m.name, initials: m.initials, role: m.role }))).toEqual([
     { name: "Laras", initials: "L", role: "admin" },
@@ -51,7 +56,7 @@ test("given a name and three rooms, the family starts with its admin and rooms",
 test("given no rooms switched on, the family starts with none", async () => {
   const laras = await signIn("+62812000000303");
 
-  const res = await create(laras.cookie, { name: "Keluarga Anindita", rooms: [] });
+  const res = await create(laras.cookie, { name: "Anindita family", rooms: [] });
 
   expect(res.status).toBe(201);
   const { familyId } = await res.json<{ familyId: string }>();
@@ -62,25 +67,25 @@ test("given no rooms switched on, the family starts with none", async () => {
 
 test("given an account already in a family, a second family answers 409", async () => {
   const laras = await signIn("+62812000000304");
-  await create(laras.cookie, { name: "Keluarga Anindita", rooms: ["kucing"] });
+  await create(laras.cookie, { name: "Anindita family", rooms: ["kucing"] });
 
-  const res = await create(laras.cookie, { name: "Keluarga Kedua", rooms: ["kucing"] });
+  const res = await create(laras.cookie, { name: "Second family", rooms: ["kucing"] });
 
   expect(res.status).toBe(409);
   expect(await res.json()).toEqual({ error: "already_in_family" });
 });
 
 test("given a bad name or room, the family is refused with 400", async () => {
-  const bodys = [
+  const bodies = [
     { name: "   ", rooms: ["kucing"] },
     { name: "a".repeat(41), rooms: ["kucing"] },
-    { name: "Keluarga Anindita", rooms: ["arisan"] },
-    { name: "Keluarga Anindita", rooms: ["kucing", "kucing"] },
+    { name: "Anindita family", rooms: ["football"] },
+    { name: "Anindita family", rooms: ["kucing", "kucing"] },
   ];
   const phones = ["+62812000000305", "+62812000000306", "+62812000000307", "+62812000000308"];
 
   const res = await Promise.all(
-    bodys.map(async (body, i) => {
+    bodies.map(async (body, i) => {
       const caller = await signIn(phones[i]);
       return create(caller.cookie, body);
     }),
@@ -90,7 +95,7 @@ test("given a bad name or room, the family is refused with 400", async () => {
 });
 
 test("given no session, creating a family answers 401", async () => {
-  const res = await create("", { name: "Keluarga Anindita", rooms: ["kucing"] });
+  const res = await create("", { name: "Anindita family", rooms: ["kucing"] });
 
   expect(res.status).toBe(401);
 });

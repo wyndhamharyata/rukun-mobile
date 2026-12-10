@@ -14,6 +14,19 @@ export function Header(props: {
   leading?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  let sub: ReactNode = null;
+
+  if (props.connecting) {
+    sub = (
+      <View style={styles.connecting}>
+        <View style={styles.dot} />
+        <Text style={[type.sub, styles.connectingText]}>Menghubungkan…</Text>
+      </View>
+    );
+  } else if (props.sub) {
+    sub = <Text style={type.sub}>{props.sub}</Text>;
+  }
+
   return (
     <View style={[styles.outer, { paddingTop: insets.top + 10, minHeight: insets.top + 64 }]}>
       {props.onBack && (
@@ -26,14 +39,7 @@ export function Header(props: {
         <Text style={type.title} numberOfLines={1}>
           {props.title}
         </Text>
-        {props.connecting ? (
-          <View style={styles.connecting}>
-            <View style={styles.dot} />
-            <Text style={[type.sub, styles.connectingText]}>Menghubungkan…</Text>
-          </View>
-        ) : props.sub ? (
-          <Text style={type.sub}>{props.sub}</Text>
-        ) : null}
+        {sub}
       </View>
       {props.step ? <Text style={type.label}>{props.step}</Text> : null}
       {props.right}

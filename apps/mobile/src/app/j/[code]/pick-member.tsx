@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { claimInvite, loadInvite, type Preview, type Refusal } from "@/invite";
+import { claimInvite, fetchInvite, type Preview, type Refusal } from "@/invite";
 import { loadMe } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
@@ -17,7 +17,7 @@ const FAILED = "Belum bergabung. Periksa internet, lalu coba lagi.";
 
 type Screen = { kind: "loading" } | { kind: "ready"; preview: Preview } | Refusal;
 
-export default function Siapa() {
+export default function PickMember() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
@@ -27,12 +27,11 @@ export default function Siapa() {
 
   const load = async () => {
     setScreen({ kind: "loading" });
-    setScreen(await loadInvite(code.toUpperCase()));
+    setScreen(await fetchInvite(code.toUpperCase()));
   };
 
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
   const pick = (value: string) => {
@@ -42,22 +41,27 @@ export default function Siapa() {
 
   const claim = async () => {
     setSaving(true);
+
     const result = await claimInvite(code.toUpperCase(), picked === "new" ? undefined : picked);
+
     if (result.kind === "joined") {
       await loadMe();
       router.replace("/");
       return;
     }
+
     if (result.kind === "taken") {
       setError(TAKEN);
       setPicked(undefined);
-      const again = await loadInvite(code.toUpperCase());
+      const again = await fetchInvite(code.toUpperCase());
+
       if (again.kind === "ready") setScreen(again);
     } else if (result.kind === "offline") {
       setError(FAILED);
     } else {
       setScreen(result);
     }
+
     setSaving(false);
   };
 
@@ -73,11 +77,20 @@ export default function Siapa() {
       </View>
     );
   }
+
   if (screen.kind === "not_found") {
     return (
-      <FullScreenError header={header} title="Undangan tidak ditemukan" line="Minta link baru dari keluarga Anda." action="KEMBALI" tone="light" onAction={() => router.back()} />
+      <FullScreenError
+        header={header}
+        title="Undangan tidak ditemukan"
+        line="Minta link baru dari keluarga Anda."
+        action="KEMBALI"
+        tone="light"
+        onAction={() => router.back()}
+      />
     );
   }
+
   if (screen.kind === "other_family") {
     return (
       <FullScreenError
@@ -90,8 +103,19 @@ export default function Siapa() {
       />
     );
   }
-  if (screen.kind === "offline" || screen.kind === "taken") {
-    return <FullScreenError header={header} title="Belum tersambung" line="Periksa internet, lalu coba lagi." action="COBA LAGI" onAction={load} />;
+
+  const canRetry = screen.kind === "offline" || screen.kind === "taken";
+
+  if (canRetry) {
+    return (
+      <FullScreenError
+        header={header}
+        title="Belum tersambung"
+        line="Periksa internet, lalu coba lagi."
+        action="COBA LAGI"
+        onAction={load}
+      />
+    );
   }
 
   const open = screen.preview.members.filter((member) => member.joined === false);
@@ -121,7 +145,7 @@ export default function Siapa() {
           accessibilityState={{ selected: picked === "new" }}
           style={[styles.dashed, picked === "new" && styles.picked]}
         >
-          <Text style={[type.title, styles.dashedText]}>+ NAMA SAYA BELUM ADA</Text>
+          <Text style={[type.caption, styles.dashedText]}>+ NAMA SAYA BELUM ADA</Text>
         </Pressable>
         {error ? <InlineError message={error} /> : null}
       </ScrollView>
@@ -143,7 +167,14 @@ const styles = StyleSheet.create({
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   picked: { borderWidth: 2, borderColor: color.acc, borderStyle: "solid", backgroundColor: color.white },
   name: { flex: 1 },
-  dashed: { height: 50, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.mute, alignItems: "center", justifyContent: "center" },
-  dashedText: { fontSize: 13, textAlign: "center" },
+  dashed: {
+    height: 50,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: color.mute,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dashedText: { textAlign: "center" },
   bottom: { paddingHorizontal: 16 },
 });

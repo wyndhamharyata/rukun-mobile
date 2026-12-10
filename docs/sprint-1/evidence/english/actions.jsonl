@@ -1,0 +1,31 @@
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796899152.944638}
+{"text": "081713000010", "kind": "type", "t": 1796899153.042656}
+{"x": 540, "y": 2166, "label": "KIRIM LINK MASUK", "kind": "tap", "t": 1796899155.304255}
+{"x": 540, "y": 2077, "label": "MASUKKAN KODE", "kind": "tap", "t": 1796899159.55649}
+{"label": "back", "kind": "key", "t": 1796899161.8444202}
+{"label": "login link", "kind": "mark", "t": 1796899165.016991}
+{"text": "Rina", "kind": "type", "t": 1796899183.418667}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796899185.704979}
+{"x": 540, "y": 424, "label": "BUAT KELUARGA BARU", "kind": "tap", "t": 1796899190.2580638}
+{"x": 540, "y": 478, "label": "family name", "kind": "tap", "t": 1796899200.855018}
+{"text": "Keluarga Rina", "kind": "type", "t": 1796899200.9660742}
+{"label": "back", "kind": "key", "t": 1796899201.35373}
+{"label": "drop_prev_1_taps", "kind": "mark", "t": 1796899217.163237}
+{"x": 540, "y": 424, "label": "BUAT KELUARGA BARU", "kind": "tap", "t": 1796899219.185911}
+{"x": 540, "y": 478, "label": "family name", "kind": "tap", "t": 1796899221.283165}
+{"text": "Keluarga Rina", "kind": "type", "t": 1796899221.364785}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796899230.532659}
+{"x": 540, "y": 619, "label": "TAMBAH ANGGOTA", "kind": "tap", "t": 1796899234.9613051}
+{"x": 540, "y": 478, "label": "member name", "kind": "tap", "t": 1796899243.9727428}
+{"text": "Mama", "kind": "type", "t": 1796899244.0750039}
+{"x": 540, "y": 834, "label": "Sederhana", "kind": "tap", "t": 1796899244.239666}
+{"x": 540, "y": 2166, "label": "SIMPAN", "kind": "tap", "t": 1796899253.824026}
+{"x": 540, "y": 2229, "label": "SELESAI", "kind": "tap", "t": 1796899268.000285}
+{"label": "signed out", "kind": "mark", "t": 1796899271.591251}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796899275.960063}
+{"text": "081713000011", "kind": "type", "t": 1796899276.0643132}
+{"x": 540, "y": 2166, "label": "KIRIM LINK MASUK", "kind": "tap", "t": 1796899278.3487659}
+{"text": "Dodi", "kind": "type", "t": 1796899284.1061041}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796899286.2173948}
+{"label": "invite link", "kind": "mark", "t": 1796899288.616193}
+{"x": 540, "y": 2229, "label": "GABUNG", "kind": "tap", "t": 1796899300.107626}

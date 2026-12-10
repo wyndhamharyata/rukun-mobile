@@ -1,13 +1,15 @@
 # How we work
 
 > [!abstract] At a glance
+>
 > - **One PR per user story, one commit per 1-SP task.** Each task is a GitHub issue, and the PR closes them.
+> - **The board shows the sprint.** [Rukun](https://github.com/users/wyndhamharyata/projects/2) holds every issue with its status (Todo, In Progress, In review, Done) and its sprint.
 > - **I make the proof:**
 >   - types and API tests, also run by GitHub Actions
 >   - an emulator run on the local backend
 >   - an evidence table, a hi-fi vs emulator collage, and a video
 >   - a ponytail self-review
-> - **You make the call:** read the diff and the evidence, walk "Cara mencoba" on the emulator, then approve and merge on GitHub.
+> - **You make the call:** read the diff and the evidence, walk "Cara mencoba" on the emulator, then comment "Approved" on the PR and merge it. GitHub does not let you approve your own PR. Merge from the bottom of the stack, and delete each merged branch so GitHub moves the next PR onto `main`.
 > - **After a merge,** I deploy the dev stage and write the day's log.
 > - **Subagents write most of the code.** Executors run DeepSeek V4.1 Flash at low effort and work in parallel. An Opus 5.5 subagent or I verify each result. See §1b.
 
@@ -17,23 +19,24 @@
 
 ## 1. Who does what
 
-| Step | Me | You |
-|---|---|---|
-| Issues, branch, shared contract | ✅ | |
-| Code and API tests | through executor subagents (§1b) | |
-| `npm run check`, max 3 rounds | ✅ | |
-| Start the emulator, Metro and the local API, each in a Rex pane next to mine | ✅ | watch them |
-| Wipe app data or uninstall the app | only after you say so | ✅ say so |
-| Evidence: table, collage, video | ✅ | |
-| ponytail-review, then fix | ✅ | |
-| Open the PR | ✅ | |
-| Read the diff and the evidence | | ✅ |
-| Walk "Cara mencoba" on the emulator | | ✅ |
-| Approve and merge | | ✅ (merge commit, so the task commits stay) |
-| Deploy the dev stage, smoke check, `log.md` | ✅ | |
-| Deploy production | only at sprint end, after you say go | ✅ go |
+| Step                                                                         | Me                                   | You                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------- |
+| Issues, branch, shared contract                                              | ✅                                   |                                             |
+| Code and API tests                                                           | through executor subagents (§1b)     |                                             |
+| `npm run check`, max 3 rounds                                                | ✅                                   |                                             |
+| Start the emulator, Metro and the local API, each in a Rex pane next to mine | ✅                                   | watch them                                  |
+| Wipe app data or uninstall the app                                           | only after you say so                | ✅ say so                                   |
+| Evidence: table, collage, video                                              | ✅                                   |                                             |
+| ponytail-review, then fix                                                    | ✅                                   |                                             |
+| Open the PR                                                                  | ✅                                   |                                             |
+| Read the diff and the evidence                                               |                                      | ✅                                          |
+| Walk "Cara mencoba" on the emulator                                          |                                      | ✅                                          |
+| Comment "Approved" and merge                                                 |                                      | ✅ (merge commit, so the task commits stay) |
+| Deploy the dev stage, smoke check, `log.md`                                  | ✅                                   |                                             |
+| Deploy production                                                            | only at sprint end, after you say go | ✅ go                                       |
 
 > [!danger] Things I never do
+>
 > - Push to `main`. The one exception is the first commit, which holds these docs.
 > - Merge a PR.
 > - Run the emulator, Metro or the local API anywhere except a visible Rex pane.
@@ -47,13 +50,14 @@
 
 ![Agents](img/agents.png)
 
-| Role | Model | Does | Never does |
-|---|---|---|---|
-| **Orchestrator** (me) | Opus 5.5 Fast, this session | writes the contract and the briefs, integrates, commits, opens PRs, runs the Rex panes, talks to you | hands off git, Rex panes or anything that leaves this machine |
-| **Executor** | `opencode-go/deepseek-v4.1-flash`, effort `low`, the `executor` agent | builds one brief on exactly the files it names, and runs the check the brief names | commits, pushes, touches the emulator or Rex panes, edits files outside its brief |
-| **Verifier** | `anthropic/claude-opus-5-5` subagent, or me | checks the diff against the brief, runs `npm run check`, drives the emulator, and makes the evidence | rewrites the work; it sends back a fix list |
+| Role                  | Model                                                                 | Does                                                                                                 | Never does                                                                        |
+| --------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Orchestrator** (me) | Opus 5.5 Fast, this session                                           | writes the contract and the briefs, integrates, commits, opens PRs, runs the Rex panes, talks to you | hands off git, Rex panes or anything that leaves this machine                     |
+| **Executor**          | `opencode-go/deepseek-v4.1-flash`, effort `low`, the `executor` agent | builds one brief on exactly the files it names, and runs the check the brief names                   | commits, pushes, touches the emulator or Rex panes, edits files outside its brief |
+| **Verifier**          | `anthropic/claude-opus-5-5` subagent, or me                           | checks the diff against the brief, runs `npm run check`, drives the emulator, and makes the evidence | rewrites the work; it sends back a fix list                                       |
 
 > [!tip] Rules that make cheap executors safe
+>
 > - **Contract first.** Before fanning out, I write and commit the shared pieces myself: D1 schema, valibot schemas, route list, the UI kit API. Executors build against them.
 > - **No overlapping files.** Parallel briefs never share a file. Shared files such as `package.json`, the schema and the router index are mine.
 > - **Briefs are exact,** because effort is low. Each one gives:
@@ -68,16 +72,17 @@
 
 ## 2. Validation levels
 
-| Level | What it checks | Who runs it | When | Proof you see |
-|---|---|---|---|---|
-| **Types** | `tsc` for api, mobile and scripts | me + Actions | every commit and PR | green check |
-| **API tests** | every route: happy path, valibot rejects, 404 for another family, same id twice, sync cursor | me + Actions | every PR | green check + count in the PR |
-| **Screens** | emulator on the local backend, compared with the hi-fi or our mockups | me | every PR with screens | evidence table + collage + video |
-| **Your walk** | "Cara mencoba" steps | you | every PR | your approval |
-| **Dev stage** | deployed Worker answers, one smoke request | me | after each merge | line in `log.md` |
-| **Sprint review** | Laras's full path, Sari through the script, on production | you + me | Friday | demo video, report |
+| Level             | What it checks                                                                               | Who runs it  | When                  | Proof you see                    |
+| ----------------- | -------------------------------------------------------------------------------------------- | ------------ | --------------------- | -------------------------------- |
+| **Types**         | `tsc` for api, mobile and scripts                                                            | me + Actions | every commit and PR   | green check                      |
+| **API tests**     | every route: happy path, valibot rejects, 404 for another family, same id twice, sync cursor | me + Actions | every PR              | green check + count in the PR    |
+| **Screens**       | emulator on the local backend, compared with the hi-fi or our mockups                        | me           | every PR with screens | evidence table + collage + video |
+| **Your walk**     | "Cara mencoba" steps                                                                         | you          | every PR              | your approval                    |
+| **Dev stage**     | deployed Worker answers, one smoke request                                                   | me           | after each merge      | line in `log.md`                 |
+| **Sprint review** | Laras's full path, Sari through the script, on production                                    | you + me     | Friday                | demo video, report               |
 
 > [!warning] Rules for every check
+>
 > - **Three rounds at most.** After the third, I report the result as it stands and say what I didn't check.
 > - **One run, one collage.** All screenshots from a run go into one image before I read it.
 > - **Long runs stop at about 15 minutes.**
@@ -88,6 +93,7 @@
 ![What a PR contains](img/pr-anatomy.png)
 
 > [!example] PR sections, in Indonesian
+>
 > 1. **Ringkasan**: what changed, in two to four lines.
 > 2. **Tasks**: `Closes #…` for each task issue.
 > 3. **Bukti**: what proves it works.
@@ -99,6 +105,7 @@
 > 6. **Catatan review**: what ponytail-review found and what I left on purpose.
 
 > [!info] Where evidence lives
+>
 > - `docs/sprint-1/evidence/<story>/` holds:
 >   - `plan.md`: run plan and evidence table
 >   - `collage.png`
@@ -109,21 +116,23 @@
 ## 4. How you test a PR
 
 > [!tip] What runs where (I start all three, you watch)
-> | Rex pane | Runs |
-> |---|---|
-> | **emulator** | `emulator -avd Pixel_Lite_API35`: Android 15, Google APIs, keyboard on. I don't touch your other AVDs. |
-> | **api** | `npm run dev:api` (wrangler dev on port 8787): the local Worker, D1 and the family hubs. Login links print here. SST is for deploys only. |
-> | **metro** | `npm run android -w mobile` (build + Metro) or `npm run start -w mobile`. Metro always runs on **port 8090**: 8081 belongs to another project's session. |
+>
+> | Rex pane     | Runs                                                                                                                                                     |
+> | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | **emulator** | `emulator -avd Pixel_Lite_API35`: Android 15, Google APIs, keyboard on. I don't touch your other AVDs.                                                   |
+> | **api**      | `npm run dev:api` (wrangler dev on port 8787): the local Worker, D1 and the family hubs. Login links print here. SST is for deploys only.                |
+> | **metro**    | `npm run android -w mobile` (build + Metro) or `npm run start -w mobile`. Metro always runs on **port 8090**: 8081 belongs to another project's session. |
 >
 > I open them with `rex split … --focus=false`, so your focus stays where it is, and read their output with `rex capture`. Before I stop one, I check that the pane is mine and that you're done with it.
 
 > [!tip] Helpers you'll see in "Cara mencoba"
-> | Command | What it does |
-> |---|---|
-> | `npm run check` | Types + API tests, the same as Actions. |
-> | `npm run link -- '<link>'` | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. Messages is only a stub on this emulator image, so tapping an SMS isn't possible. |
-> | `npm run seed` | Creates the Anindita family on the backend you're on. |
-> | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari. |
+>
+> | Command                                        | What it does                                                                                                                                                                          |
+> | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | `npm run check`                                | Types + API tests, the same as Actions.                                                                                                                                               |
+> | `npm run link -- '<link>'`                     | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. Messages is only a stub on this emulator image, so tapping an SMS isn't possible. |
+> | `npm run seed`                                 | Creates the Anindita family on the backend you're on.                                                                                                                                 |
+> | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari.                                                                                                                                                              |
 >
 > **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run link`.
 
@@ -132,21 +141,21 @@
 
 ## 5. Environments
 
-| Stage | Where | When | Login links |
-|---|---|---|---|
-| **local** | `npm run dev:api` in the **api** Rex pane | while building and testing a PR | printed in the pane |
-| **dev** | workers.dev | deployed by me after each merge | `npx sst logs --stage dev` |
-| **production** | `rukun.mwyndham.dev` | once, at sprint end, after your go | same, `--stage production` |
+| Stage          | Where                                     | When                               | Login links                |
+| -------------- | ----------------------------------------- | ---------------------------------- | -------------------------- |
+| **local**      | `npm run dev:api` in the **api** Rex pane | while building and testing a PR    | printed in the pane        |
+| **dev**        | workers.dev                               | deployed by me after each merge    | `npx sst logs --stage dev` |
+| **production** | `rukun.mwyndham.dev`                      | once, at sprint end, after your go | same, `--stage production` |
 
 ## 6. Names and formats
 
-| Thing | Format | Example |
-|---|---|---|
-| Issue | `<task>: <title>`, milestone **Sprint 1**, label with the story | `1.3a: API undangan dan status anggota` · `US01` |
-| Branch | `s1/<story>-<slug>` | `s1/1.3-undangan` |
-| Commit | `<task>: <what>`, in English, `Refs #n` | `1.3a: join and claim a member row` |
-| PR | `<story> · <story title>`, in Indonesian | `1.3 · Link undangan dan status anggota` |
-| Log | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links | `docs/sprint-1/log.md` |
+| Thing  | Format                                                                                 | Example                                          |
+| ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Issue  | `<task>: <title>`, milestone **Sprint 1**, label with the story                        | `1.3a: API undangan dan status anggota` · `US01` |
+| Branch | `s1/<story>-<slug>`                                                                    | `s1/1.3-undangan`                                |
+| Commit | `<task>: <what>`, in English, `Refs #n`                                                | `1.3a: join and claim a member row`              |
+| PR     | `<story> · <story title>`, in Indonesian                                               | `1.3 · Link undangan dan status anggota`         |
+| Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links | `docs/sprint-1/log.md`                           |
 
 > [!question] Language choice
 > PRs, issues and the log are in Indonesian, because the lecturer reads them and the report reuses them. Code, comments and commits are in English. Tell me if you want it the other way.
