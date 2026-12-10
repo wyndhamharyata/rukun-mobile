@@ -6,6 +6,7 @@
     "@better-auth/expo": "^1.7.30",
     "@expo-google-fonts/atkinson-hyperlegible-mono": "^0.4.1",
     "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",
+    "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-db": "^1.0.0-rc.1.8",
     "better-auth": "^1.7.30",
     "expo": "~58.1.2",
