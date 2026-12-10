@@ -38,7 +38,11 @@ export default function Undang() {
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {
-            const line = member.noApp ? "Reminder lewat WhatsApp" : member.display === "sederhana" ? "Tampilan Sederhana" : undefined;
+            const line = member.noApp
+              ? "Reminder lewat WhatsApp"
+              : member.display === "sederhana"
+                ? "Tampilan Sederhana"
+                : undefined;
             return (
               <View key={member.id} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Avatar initials={member.initials} color={member.color} size={40} />

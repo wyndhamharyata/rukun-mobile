@@ -9,13 +9,14 @@ export const starterRooms = ["acara-keluarga", "orang-tua", "kucing"] as const;
 
 export const incomingSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(40)),
-  rooms: v.pipe(v.array(v.picklist(starterRooms)), v.checkItems((room, i, all) => all.indexOf(room) === i)),
+  rooms: v.pipe(
+    v.array(v.picklist(starterRooms)),
+    v.checkItems((room, i, all) => all.indexOf(room) === i),
+  ),
 });
 
 export type Outgoing =
-  | { member: typeof members.$inferSelect | null }
-  | { familyId: string }
-  | { error: "already_in_family" };
+  { member: typeof members.$inferSelect | null } | { familyId: string } | { error: "already_in_family" };
 
 // No 0/O or 1/I, so a code read aloud over the phone survives.
 const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -45,7 +46,9 @@ export const familiesApi = new Hono<AppEnv>()
         version: 1,
       }),
       ...picked.map((room) =>
-        db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: room, color: starterRooms.indexOf(room), version: 1 }),
+        db
+          .insert(rooms)
+          .values({ id: crypto.randomUUID(), familyId, name: room, color: starterRooms.indexOf(room), version: 1 }),
       ),
     ]);
     return c.json({ familyId } satisfies Outgoing, 201);

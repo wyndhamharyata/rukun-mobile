@@ -32,7 +32,11 @@ export default function Mulai() {
         />
       </View>
       <View style={styles.grow} />
-      <Pressable onPress={signOut} accessibilityRole="button" style={[styles.out, { marginBottom: insets.bottom + 16 }]}>
+      <Pressable
+        onPress={signOut}
+        accessibilityRole="button"
+        style={[styles.out, { marginBottom: insets.bottom + 16 }]}
+      >
         <Text style={type.button}>KELUAR</Text>
       </Pressable>
     </View>

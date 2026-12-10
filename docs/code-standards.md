@@ -3,6 +3,7 @@
 These rules cover every change in this repo. They adapt the rules of five earlier projects: ulem, goui, reader-hero, onlymuse and thor. This page drops the rules that only fit Astro, htmx or daisyUI. A rule with the source "new" comes from this stack.
 
 > [!info] How to use this page
+>
 > - Each rule has a number, a short reason and a last line.
 > - The last line names a file in this repo that shows the rule. Then it names the source rule.
 > - "ulem 7" means rule 7 of `ulem/CLAUDE.md`. "new" means no earlier project has the rule.
@@ -12,6 +13,7 @@ These rules cover every change in this repo. They adapt the rules of five earlie
 > - Rule numbers never change. A new rule takes the next free number. Inside a section, numbers can run out of order.
 
 > [!tip] At a glance: the ten that matter most
+>
 > 1. **The session decides the family.** Another family's id answers 404. (rule 19)
 > 2. **Every family write goes through `familyWrite`.** (rule 27)
 > 3. **A handler declares `incomingSchema`, `Incoming` and `Outgoing`.** (rule 17)
@@ -76,6 +78,7 @@ A person who explains the thing to a teammate would say it in plain words. If th
 no reference file · goui 2.8, onlymuse 2.8
 
 > [!note] Which text these rules cover
+>
 > - Rules 2 and 70 to 79 cover English text. That means code, names, comments, commits and docs.
 > - Indonesian text in PRs, issues and the log follows rules 70, 72 and 75.
 > - UI copy follows the hi-fi (rule 52).
@@ -317,6 +320,7 @@ The label, the control and the content tell the user what they need. Keep error 
 no reference file · the owner's UI rules
 
 > [!danger] Not allowed
+>
 > - A small uppercase label above a heading, such as "FOTO".
 > - A hint under a field, such as "opsional".
 > - A muted line under a toggle or a row that explains it.
@@ -329,12 +333,12 @@ The lecturer compares screens with the hi-fi. Copy at the top of the file is eas
 The person learns four looks once.
 see the table · new, from the hi-fi
 
-| Pattern | When | Component |
-|---|---|---|
-| Inline | a field or one action failed | `InlineError` in `ui/Field.tsx` |
-| Full screen | the flow cannot go on | `ui/FullScreenError.tsx` |
-| In place | one item failed to send | `ui/FailedNote.tsx`, ULANGI |
-| Status | the socket is down | `Header connecting`, amber "Menghubungkan…" |
+| Pattern     | When                         | Component                                   |
+| ----------- | ---------------------------- | ------------------------------------------- |
+| Inline      | a field or one action failed | `InlineError` in `ui/Field.tsx`             |
+| Full screen | the flow cannot go on        | `ui/FullScreenError.tsx`                    |
+| In place    | one item failed to send      | `ui/FailedNote.tsx`, ULANGI                 |
+| Status      | the socket is down           | `Header connecting`, amber "Menghubungkan…" |
 
 **54. Error copy says what did not happen, then what to do.**
 "Link belum terkirim. Periksa internet, lalu coba lagi." gives both facts in two short sentences.
@@ -348,11 +352,11 @@ TalkBack reads the label. Older family members need large targets. An error uses
 
 ## 7. Tests
 
-| Level | Tool | Runs |
-|---|---|---|
-| API | vitest in workerd (`@cloudflare/vitest-pool-workers`) | every route |
-| Phone logic | `node:test`, `*.test.ts` beside the file | pure functions, the sync engine |
-| Screens | the emulator, evidence in `docs/sprint-1/evidence/` | every PR with screens |
+| Level       | Tool                                                  | Runs                            |
+| ----------- | ----------------------------------------------------- | ------------------------------- |
+| API         | vitest in workerd (`@cloudflare/vitest-pool-workers`) | every route                     |
+| Phone logic | `node:test`, `*.test.ts` beside the file              | pure functions, the sync engine |
+| Screens     | the emulator, evidence in `docs/sprint-1/evidence/`   | every PR with screens           |
 
 **56. An API test drives the real worker through `exports.default.fetch`. It mocks nothing.**
 A test proves a contract, not a unit. Never put a flag, a branch or a header in `src/` for a test. The phone engine test is the one exception (see Accepted exceptions).
@@ -423,6 +427,7 @@ no reference file · goui 9, onlymuse 10
 ## Accepted exceptions
 
 > [!note] These stay on purpose
+>
 > - `POST /api/families` writes without `familyWrite`. A new family starts at version 1. Nobody listens to it yet. `apps/api/src/families.ts:33`
 > - React components declare no return type (rule 8). Their type is always a JSX element.
 > - `apps/mobile/src/sync/engine.test.ts` fakes `WebSocket` and `fetch` (rule 56). The engine has no server inside `node:test`. No other test may use a fake.
@@ -435,6 +440,7 @@ no reference file · goui 9, onlymuse 10
 ## Decided
 
 > [!success] Decided on Thu 10 Dec 2026
+>
 > 1. A comment holds one line with a reason, at most 1% of a file's code lines (rule 13).
 > 2. A helper starts at two places (rule 14).
 > 3. Line count only breaks a tie (rule 69).
@@ -453,34 +459,35 @@ no reference file · goui 9, onlymuse 10
 > [!warning] Findings, not fixes
 > Each row names the rule. This page changed no code. Line numbers can move while other agents work.
 
-| Where | Rule | What |
-|---|---|---|
-| `apps/mobile/src/app/keluarga-baru.tsx:68` | 51 | a muted line under each room. Check it against the M1 mock |
-| `apps/mobile/src/app/keluarga-baru.tsx:78` | 51 | helper text "Ruang bisa ditambah…" |
-| `apps/mobile/src/app/keluarga-baru.tsx:13` | 14, 36 | room list copied from `families.ts:8` and `kit.tsx:15` |
-| `apps/mobile/src/ui/Gloss.tsx:55` | 55 | small button is 32 px tall. `FailedNote.tsx:14` uses it |
-| `apps/mobile/src/app/kode.tsx:52` | 9 | an `if` inside an `if` |
-| `apps/mobile/src/app/kode.tsx:90` | 11, 49 | nested ternary inside the JSX |
-| `apps/mobile/src/ui/Field.tsx:16` | 11 | nested ternary |
-| `apps/mobile/src/ui/Header.tsx:29` | 11 | nested ternary in JSX |
-| `apps/mobile/src/app/cek.tsx:69` | 48 | raw font sizes, also `masuk.tsx:56` and `keluarga-baru.tsx:95` |
-| `apps/mobile/src/sync/engine.ts:99` | 4 | `25_000` with no unit name, also `:110` and `cek.tsx:34` |
-| `apps/mobile/src/sync/engine.ts:13` | 16 | `any` |
-| `apps/mobile/src/sync/engine.ts:27` | 8 | exported function with no return type |
-| `apps/mobile/src/me.ts:6` | 6 | `undefined` and `null` mean two states |
-| `apps/mobile/src/app/m.tsx:47` | 13 | `eslint-disable` with no ESLint and no reason |
-| `apps/mobile/src/app/_layout.tsx:48` | 80 | indentation off by two spaces. The format commit fixes it |
-| `apps/api/src/families.ts:15` | 17 | one `Outgoing` serves two handlers |
-| 14 files, listed below | 13 | more comment lines than the 1% limit allows |
-| `apps/api/src/families.ts:20` | 2 | `survives`, also `web.tsx:49` (`lands`) and `auth.ts:9` (`sits`) |
-| `apps/mobile/src/auth.ts:27` | 2, 70 | `guards` and a semicolon, also `app/index.tsx:7` (`guards`) |
-| `apps/api/test/support.ts:24` | 57, 65 | raw-SQL fixture and an old comment. Story 2.1 fixes it |
-| `apps/api/test/socket.test.ts:10` | 59 | `expect` in the setup block, also `:47` |
-| `apps/api/test/auth.test.ts:23` | 14 | repeats the search in `codeFrom` |
-| `apps/api/test/families.test.ts:74` | 3 | `bodys` |
+| Where                                      | Rule   | What                                                             |
+| ------------------------------------------ | ------ | ---------------------------------------------------------------- |
+| `apps/mobile/src/app/keluarga-baru.tsx:68` | 51     | a muted line under each room. Check it against the M1 mock       |
+| `apps/mobile/src/app/keluarga-baru.tsx:78` | 51     | helper text "Ruang bisa ditambah…"                               |
+| `apps/mobile/src/app/keluarga-baru.tsx:13` | 14, 36 | room list copied from `families.ts:8` and `kit.tsx:15`           |
+| `apps/mobile/src/ui/Gloss.tsx:55`          | 55     | small button is 32 px tall. `FailedNote.tsx:14` uses it          |
+| `apps/mobile/src/app/kode.tsx:52`          | 9      | an `if` inside an `if`                                           |
+| `apps/mobile/src/app/kode.tsx:90`          | 11, 49 | nested ternary inside the JSX                                    |
+| `apps/mobile/src/ui/Field.tsx:16`          | 11     | nested ternary                                                   |
+| `apps/mobile/src/ui/Header.tsx:29`         | 11     | nested ternary in JSX                                            |
+| `apps/mobile/src/app/cek.tsx:69`           | 48     | raw font sizes, also `masuk.tsx:56` and `keluarga-baru.tsx:95`   |
+| `apps/mobile/src/sync/engine.ts:99`        | 4      | `25_000` with no unit name, also `:110` and `cek.tsx:34`         |
+| `apps/mobile/src/sync/engine.ts:13`        | 16     | `any`                                                            |
+| `apps/mobile/src/sync/engine.ts:27`        | 8      | exported function with no return type                            |
+| `apps/mobile/src/me.ts:6`                  | 6      | `undefined` and `null` mean two states                           |
+| `apps/mobile/src/app/m.tsx:47`             | 13     | `eslint-disable` with no ESLint and no reason                    |
+| `apps/mobile/src/app/_layout.tsx:48`       | 80     | indentation off by two spaces. The format commit fixes it        |
+| `apps/api/src/families.ts:15`              | 17     | one `Outgoing` serves two handlers                               |
+| 14 files, listed below                     | 13     | more comment lines than the 1% limit allows                      |
+| `apps/api/src/families.ts:20`              | 2      | `survives`, also `web.tsx:49` (`lands`) and `auth.ts:9` (`sits`) |
+| `apps/mobile/src/auth.ts:27`               | 2, 70  | `guards` and a semicolon, also `app/index.tsx:7` (`guards`)      |
+| `apps/api/test/support.ts:24`              | 57, 65 | raw-SQL fixture and an old comment. Story 2.1 fixes it           |
+| `apps/api/test/socket.test.ts:10`          | 59     | `expect` in the setup block, also `:47`                          |
+| `apps/api/test/auth.test.ts:23`            | 14     | repeats the search in `codeFrom`                                 |
+| `apps/api/test/families.test.ts:74`        | 3      | `bodys`                                                          |
 
 > [!info] Files over the comment limit
 > Each of these files may hold one comment line.
+>
 > - API: `src/member.ts` (2), `src/families.ts` (2), `src/web.tsx` (3), `src/invite.ts` (2), `src/members.ts` (2)
 > - API: `src/db/index.ts` (5), `src/auth.ts` (2), `src/sync.ts` (2), `test/support.ts` (2)
 > - Phone: `ui/theme.ts` (3), `app/m.tsx` (2), `sync/engine.ts` (5), `auth.ts` (5), `phone.ts` (3)

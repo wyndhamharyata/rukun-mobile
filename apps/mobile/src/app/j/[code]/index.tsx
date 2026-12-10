@@ -54,7 +54,14 @@ export default function Gabung() {
   }
   if (screen.kind === "not_found") {
     return (
-      <FullScreenError header={header} title="Undangan tidak ditemukan" line="Minta link baru dari keluarga Anda." action="KEMBALI" tone="light" onAction={back} />
+      <FullScreenError
+        header={header}
+        title="Undangan tidak ditemukan"
+        line="Minta link baru dari keluarga Anda."
+        action="KEMBALI"
+        tone="light"
+        onAction={back}
+      />
     );
   }
   if (screen.kind === "other_family") {
@@ -70,7 +77,15 @@ export default function Gabung() {
     );
   }
   if (screen.kind === "offline" || screen.kind === "taken") {
-    return <FullScreenError header={header} title="Belum tersambung" line="Periksa internet, lalu coba lagi." action="COBA LAGI" onAction={load} />;
+    return (
+      <FullScreenError
+        header={header}
+        title="Belum tersambung"
+        line="Periksa internet, lalu coba lagi."
+        action="COBA LAGI"
+        onAction={load}
+      />
+    );
   }
 
   const { preview } = screen;

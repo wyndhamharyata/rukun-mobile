@@ -41,7 +41,10 @@ export async function addMember(
   const existing = await db.select({ initials: members.initials }).from(members).where(eq(members.familyId, familyId));
   const [{ n }] = await db.select({ n: count() }).from(members).where(eq(members.familyId, familyId));
   const id = crypto.randomUUID();
-  const initials = initialsFor(row.name, existing.map((m) => m.initials));
+  const initials = initialsFor(
+    row.name,
+    existing.map((m) => m.initials),
+  );
   await familyWrite(familyId, (version) => [
     db.insert(members).values({ id, familyId, ...row, initials, color: n % palette, role: "member", version }),
   ]);

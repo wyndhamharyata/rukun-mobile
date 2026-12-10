@@ -9,7 +9,11 @@ const FamilyContext = createContext<FamilySync | undefined>(undefined);
 export function FamilyProvider(props: { familyId: string; children: ReactNode }) {
   const [sync, setSync] = useState<FamilySync>();
   useEffect(() => {
-    const engine = createFamilySync({ baseUrl: apiUrl, familyId: props.familyId, cookie: () => authClient.getCookie() });
+    const engine = createFamilySync({
+      baseUrl: apiUrl,
+      familyId: props.familyId,
+      cookie: () => authClient.getCookie(),
+    });
     setSync(engine);
     return () => engine.stop();
   }, [props.familyId]);

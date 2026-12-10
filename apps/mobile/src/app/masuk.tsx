@@ -41,7 +41,14 @@ export default function Masuk() {
       <Header title="Masuk" />
       <View style={styles.body}>
         <Text style={styles.wordmark}>Rukun</Text>
-        <Field label="Nomor telepon" keyboardType="phone-pad" autoFocus value={value} onChangeText={type} error={error} />
+        <Field
+          label="Nomor telepon"
+          keyboardType="phone-pad"
+          autoFocus
+          value={value}
+          onChangeText={type}
+          error={error}
+        />
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="KIRIM LINK MASUK" onPress={send} disabled={sending} />

@@ -75,7 +75,14 @@ export default function Siapa() {
   }
   if (screen.kind === "not_found") {
     return (
-      <FullScreenError header={header} title="Undangan tidak ditemukan" line="Minta link baru dari keluarga Anda." action="KEMBALI" tone="light" onAction={() => router.back()} />
+      <FullScreenError
+        header={header}
+        title="Undangan tidak ditemukan"
+        line="Minta link baru dari keluarga Anda."
+        action="KEMBALI"
+        tone="light"
+        onAction={() => router.back()}
+      />
     );
   }
   if (screen.kind === "other_family") {
@@ -91,7 +98,15 @@ export default function Siapa() {
     );
   }
   if (screen.kind === "offline" || screen.kind === "taken") {
-    return <FullScreenError header={header} title="Belum tersambung" line="Periksa internet, lalu coba lagi." action="COBA LAGI" onAction={load} />;
+    return (
+      <FullScreenError
+        header={header}
+        title="Belum tersambung"
+        line="Periksa internet, lalu coba lagi."
+        action="COBA LAGI"
+        onAction={load}
+      />
+    );
   }
 
   const open = screen.preview.members.filter((member) => member.joined === false);
@@ -143,7 +158,14 @@ const styles = StyleSheet.create({
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   picked: { borderWidth: 2, borderColor: color.acc, borderStyle: "solid", backgroundColor: color.white },
   name: { flex: 1 },
-  dashed: { height: 50, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.mute, alignItems: "center", justifyContent: "center" },
+  dashed: {
+    height: 50,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: color.mute,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dashedText: { fontSize: 13, textAlign: "center" },
   bottom: { paddingHorizontal: 16 },
 });

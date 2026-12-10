@@ -29,7 +29,16 @@ export const color = {
 } as const;
 
 /** Member avatars and rooms take the next colour in order; the index is what D1 stores. */
-export const palette = [color.acc, color.slate, color.teal, color.purple, color.blue, color.red, color.ok, color.amberInk];
+export const palette = [
+  color.acc,
+  color.slate,
+  color.teal,
+  color.purple,
+  color.blue,
+  color.red,
+  color.ok,
+  color.amberInk,
+];
 export const roomPalette = [color.red, color.blue, color.ok, color.purple, color.teal, color.slate];
 
 export const font = {
@@ -47,7 +56,21 @@ export const type = {
   sender: { fontFamily: font.monoBold, fontSize: 12, lineHeight: 18, color: color.ink },
   title: { fontFamily: font.monoBold, fontSize: 16, lineHeight: 22, color: color.ink, letterSpacing: 0.5 },
   sub: { fontFamily: font.mono, fontSize: 11, lineHeight: 16, color: color.mute },
-  label: { fontFamily: font.mono, fontSize: 11, lineHeight: 16, color: color.mute, letterSpacing: 1.5, textTransform: "uppercase" },
-  button: { fontFamily: font.monoBold, fontSize: 14, lineHeight: 18, color: color.onGloss, letterSpacing: 1.5, textTransform: "uppercase" },
+  label: {
+    fontFamily: font.mono,
+    fontSize: 11,
+    lineHeight: 16,
+    color: color.mute,
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
+  button: {
+    fontFamily: font.monoBold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: color.onGloss,
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
   heading: { fontFamily: font.textBold, fontSize: 22, lineHeight: 28, color: color.ink },
 } satisfies Record<string, TextStyle>;

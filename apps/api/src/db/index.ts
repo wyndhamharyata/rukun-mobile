@@ -10,10 +10,7 @@ export const db = drizzle(env.DB, { schema });
  * One family write: bumps the family's version and runs `writes` in the same D1 batch (one transaction).
  * Each write stamps its row with `version`, which reads the bumped value. Returns the new version and pokes the hub.
  */
-export async function familyWrite(
-  familyId: string,
-  writes: (version: SQL) => BatchItem<"sqlite">[],
-): Promise<number> {
+export async function familyWrite(familyId: string, writes: (version: SQL) => BatchItem<"sqlite">[]): Promise<number> {
   const version = sql`(select ${schema.families.version} from ${schema.families} where ${schema.families.id} = ${familyId})`;
   const bump = db
     .update(schema.families)

@@ -110,7 +110,15 @@ export default function TambahAnggota() {
             <Toggle label="Tanpa aplikasi" value={noApp} onChange={setNoApp} />
           </View>
         </View>
-        {noApp ? <Field label="Nomor WhatsApp" keyboardType="phone-pad" value={phone} onChangeText={typePhone} error={phoneError} /> : null}
+        {noApp ? (
+          <Field
+            label="Nomor WhatsApp"
+            keyboardType="phone-pad"
+            value={phone}
+            onChangeText={typePhone}
+            error={phoneError}
+          />
+        ) : null}
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <GlossButton label="SIMPAN" onPress={save} disabled={saving} />
@@ -128,7 +136,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
   growText: { flex: 1 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.ink, alignItems: "center", justifyContent: "center" },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: color.ink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: color.acc },
   bottom: { paddingHorizontal: 16 },
 });

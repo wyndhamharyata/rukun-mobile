@@ -11,7 +11,15 @@ export const incomingSchema = v.object({ memberId: v.optional(v.string()) });
 
 type Preview = {
   family: { id: string; name: string };
-  members: { id: string; name: string; initials: string; color: number; role: "admin" | "member"; noApp: boolean; joined: boolean }[];
+  members: {
+    id: string;
+    name: string;
+    initials: string;
+    color: number;
+    role: "admin" | "member";
+    noApp: boolean;
+    joined: boolean;
+  }[];
 };
 
 export type Outgoing =

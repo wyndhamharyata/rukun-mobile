@@ -6,7 +6,9 @@ import { db } from "./db";
 import { families, members, messages, roomReads, rooms } from "./db/schema";
 import type { AppEnv } from "./member";
 
-export const incomingSchema = v.object({ since: v.optional(v.pipe(v.string(), v.toNumber(), v.integer(), v.minValue(0)), "0") });
+export const incomingSchema = v.object({
+  since: v.optional(v.pipe(v.string(), v.toNumber(), v.integer(), v.minValue(0)), "0"),
+});
 
 export type Outgoing = {
   version: number;
@@ -24,10 +26,22 @@ export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSche
   const { since } = c.req.valid("query");
   const [family, memberRows, roomRows, messageRows, readRows] = await db.batch([
     db.select().from(families).where(eq(families.id, familyId)),
-    db.select().from(members).where(and(eq(members.familyId, familyId), gt(members.version, since))),
-    db.select().from(rooms).where(and(eq(rooms.familyId, familyId), gt(rooms.version, since))),
-    db.select().from(messages).where(and(eq(messages.familyId, familyId), gt(messages.version, since))),
-    db.select().from(roomReads).where(and(eq(roomReads.familyId, familyId), gt(roomReads.version, since))),
+    db
+      .select()
+      .from(members)
+      .where(and(eq(members.familyId, familyId), gt(members.version, since))),
+    db
+      .select()
+      .from(rooms)
+      .where(and(eq(rooms.familyId, familyId), gt(rooms.version, since))),
+    db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.familyId, familyId), gt(messages.version, since))),
+    db
+      .select()
+      .from(roomReads)
+      .where(and(eq(roomReads.familyId, familyId), gt(roomReads.version, since))),
   ]);
   return c.json({
     version: family[0].version,

@@ -11,7 +11,9 @@ test("given a member, the socket receives the new version after a write", async 
   expect(res.webSocket).not.toBeNull();
   const ws = res.webSocket!;
   ws.accept();
-  const received = new Promise<string>((resolve) => ws.addEventListener("message", (e) => resolve(e.data as string), { once: true }));
+  const received = new Promise<string>((resolve) =>
+    ws.addEventListener("message", (e) => resolve(e.data as string), { once: true }),
+  );
 
   await familyWrite(familyId, (v) => [
     db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "keluarga", color: 0, version: v }),
@@ -47,7 +49,9 @@ test("given a ping, the hub answers pong", async () => {
   expect(res.status).toBe(101);
   const ws = res.webSocket!;
   ws.accept();
-  const received = new Promise<string>((resolve) => ws.addEventListener("message", (e) => resolve(e.data as string), { once: true }));
+  const received = new Promise<string>((resolve) =>
+    ws.addEventListener("message", (e) => resolve(e.data as string), { once: true }),
+  );
 
   ws.send("ping");
 

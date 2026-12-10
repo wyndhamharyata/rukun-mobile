@@ -7,10 +7,7 @@ export type Preview = {
 };
 
 export type Refusal =
-  | { kind: "not_found" }
-  | { kind: "other_family"; familyName: string }
-  | { kind: "taken" }
-  | { kind: "offline" };
+  { kind: "not_found" } | { kind: "other_family"; familyName: string } | { kind: "taken" } | { kind: "offline" };
 
 /** An invite opened before login waits here until the account has a name. */
 let held: string | undefined;

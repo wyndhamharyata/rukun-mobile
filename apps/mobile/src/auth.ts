@@ -12,10 +12,13 @@ export const authClient = createAuthClient({
 });
 
 /** Better Auth's error codes for the phone flow, as the screens branch on them. */
-export type LoginError = "INVALID_OTP" | "OTP_EXPIRED" | "TOO_MANY_ATTEMPTS" | "OTP_NOT_FOUND" | "INVALID_PHONE_NUMBER" | "NETWORK";
+export type LoginError =
+  "INVALID_OTP" | "OTP_EXPIRED" | "TOO_MANY_ATTEMPTS" | "OTP_NOT_FOUND" | "INVALID_PHONE_NUMBER" | "NETWORK";
 
 /** Runs one auth call. Answers undefined on success, else the error code; no answer at all is NETWORK. */
-export async function attempt(call: () => Promise<{ error: { code?: string } | null }>): Promise<LoginError | undefined> {
+export async function attempt(
+  call: () => Promise<{ error: { code?: string } | null }>,
+): Promise<LoginError | undefined> {
   try {
     const { error } = await call();
     return error ? ((error.code as LoginError | undefined) ?? "NETWORK") : undefined;

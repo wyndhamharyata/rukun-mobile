@@ -78,7 +78,12 @@ export default function Kit() {
         </View>
         <LineButton label="TAMBAH ANGGOTA" icon="plus" />
         <LineButton label="TAMBAH RUANG" icon="plus" dashed />
-        <Field label="Kode untuk 0812 3456 7890" value="481903" onChangeText={() => {}} error="Kode salah. Coba lagi, sisa 2 kali." />
+        <Field
+          label="Kode untuk 0812 3456 7890"
+          value="481903"
+          onChangeText={() => {}}
+          error="Kode salah. Coba lagi, sisa 2 kali."
+        />
         <FailedNote onRetry={() => {}} />
         <GlossButton label="LANJUT" onPress={() => setFull(true)} />
         <GlossButton label="BAGIKAN LINK" icon="share-2" />

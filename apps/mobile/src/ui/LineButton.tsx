@@ -3,7 +3,13 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import type { IconName } from "./Gloss";
 import { color, type } from "./theme";
 
-export function LineButton(props: { label: string; onPress?: () => void; icon?: IconName; dashed?: boolean; disabled?: boolean }) {
+export function LineButton(props: {
+  label: string;
+  onPress?: () => void;
+  icon?: IconName;
+  dashed?: boolean;
+  disabled?: boolean;
+}) {
   const tint = props.dashed ? color.mute : color.ink;
   return (
     <Pressable

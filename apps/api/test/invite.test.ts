@@ -20,7 +20,12 @@ const create = (cookie: string, body: { name: string; rooms: string[] }) =>
   call("/api/families", { method: "POST", cookie, body: JSON.stringify(body) });
 
 const setName = (cookie: string, name: string) =>
-  call("/api/auth/update-user", { method: "POST", cookie, headers: { origin: "rukun://" }, body: JSON.stringify({ name }) });
+  call("/api/auth/update-user", {
+    method: "POST",
+    cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name }),
+  });
 
 const add = (cookie: string, familyId: string, body: unknown) =>
   call(`/api/f/${familyId}/members`, { method: "POST", cookie, body: JSON.stringify(body) });
@@ -208,7 +213,11 @@ test("given a user already in another family, the code is refused with that fami
   const laras = await start("+62812000000417", "Laras", "Keluarga Anindita");
   const second = await start("+62812000000418", "Budi", "Keluarga Kedua");
 
-  const res = await call(`/api/invite/${second.inviteCode}/claim`, { method: "POST", cookie: laras.cookie, body: "{}" });
+  const res = await call(`/api/invite/${second.inviteCode}/claim`, {
+    method: "POST",
+    cookie: laras.cookie,
+    body: "{}",
+  });
 
   expect(res.status).toBe(409);
   expect(await res.json()).toEqual({ error: "other_family", familyName: "Keluarga Anindita" });

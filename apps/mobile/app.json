@@ -19,10 +19,7 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
+          "category": ["BROWSABLE", "DEFAULT"],
           "data": [
             {
               "scheme": "https",
@@ -38,13 +35,7 @@
         }
       ]
     },
-    "plugins": [
-      "expo-router",
-      "expo-secure-store",
-      "expo-web-browser",
-      "expo-font",
-      "expo-splash-screen"
-    ],
+    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser", "expo-font", "expo-splash-screen"],
     "scheme": "rukun",
     "experiments": {
       "typedRoutes": true

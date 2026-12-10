@@ -13,7 +13,13 @@ const looks: Record<Status, { text: string; label: string; background: string; b
 export function Chip(props: { status: Status }) {
   const look = looks[props.status];
   return (
-    <View style={[styles.chip, { backgroundColor: look.background }, look.border ? { borderWidth: 1, borderStyle: "dashed", borderColor: look.border } : null]}>
+    <View
+      style={[
+        styles.chip,
+        { backgroundColor: look.background },
+        look.border ? { borderWidth: 1, borderStyle: "dashed", borderColor: look.border } : null,
+      ]}
+    >
       <Text style={[styles.text, { color: look.label }]}>{look.text}</Text>
     </View>
   );

@@ -10,6 +10,6 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyHub"] }],
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
-    "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret"
-  }
+    "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret",
+  },
 }

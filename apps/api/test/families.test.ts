@@ -22,7 +22,12 @@ test("given a new account, me answers no member", async () => {
 
 test("given a name and three rooms, the family starts with its admin and rooms", async () => {
   const laras = await signIn("+62812000000302");
-  await call("/api/auth/update-user", { method: "POST", cookie: laras.cookie, headers: { origin: "rukun://" }, body: JSON.stringify({ name: "Laras" }) });
+  await call("/api/auth/update-user", {
+    method: "POST",
+    cookie: laras.cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name: "Laras" }),
+  });
 
   const res = await create(laras.cookie, {
     name: "Keluarga Anindita",

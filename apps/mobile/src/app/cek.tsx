@@ -50,12 +50,7 @@ export default function Cek() {
           label="MASUKKAN KODE"
           onPress={() => router.push({ pathname: "/kode", params: { phone } })}
         />
-        <Pressable
-          onPress={resend}
-          disabled={sending || sent}
-          accessibilityRole="button"
-          style={styles.resend}
-        >
+        <Pressable onPress={resend} disabled={sending || sent} accessibilityRole="button" style={styles.resend}>
           <Text style={type.button}>{sent ? "TERKIRIM" : "KIRIM ULANG"}</Text>
         </Pressable>
       </View>
