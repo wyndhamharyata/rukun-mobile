@@ -1,0 +1,8 @@
+{"text": "0812 3456 7890", "kind": "type", "t": 1796893335.9438741}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796893338.22601}
+{"label": "open login link", "kind": "mark", "t": 1796893341.455791}
+{"x": 540, "y": 424, "label": "start a family", "kind": "tap", "t": 1796893346.4577222}
+{"x": 540, "y": 2229, "label": "empty name", "kind": "tap", "t": 1796893350.80011}
+{"x": 540, "y": 478, "label": "focus name", "kind": "tap", "t": 1796893355.383175}
+{"text": "Keluarga Anindita", "kind": "type", "t": 1796893355.4814348}
+{"x": 540, "y": 2166, "label": "create family", "kind": "tap", "t": 1796893359.16703}

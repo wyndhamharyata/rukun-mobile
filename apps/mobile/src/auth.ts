@@ -26,3 +26,6 @@ export async function attempt(call: () => Promise<{ error: { code?: string } | n
 
 /** The session guards in app/_layout.tsx follow this atom; a login or a new name refetches it instead of navigating. */
 export const refreshSession = (): Promise<void> => authClient.$store.atoms.session.get().refetch();
+
+/** Better Auth names a new phone account after its number until A3 saves a real name. */
+export const isNamed = (user: { name: string; phoneNumber?: string | null }): boolean => user.name !== user.phoneNumber;

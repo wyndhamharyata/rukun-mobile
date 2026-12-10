@@ -39,7 +39,8 @@ Object.assign(globalThis, {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 test("given pokes from the hub, the engine pulls after its cursor and keeps rows current", async () => {
-  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: () => "s=1" });
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
+  await settle();
   const socket = FakeSocket.last;
   socket.onopen!();
   await settle();

@@ -12,7 +12,9 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
-import { authClient } from "@/auth";
+import { authClient, isNamed } from "@/auth";
+import { FamilyProvider } from "@/family";
+import { forgetMe, loadMe, useMe } from "@/me";
 import { color } from "@/ui/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -26,6 +28,12 @@ export default function RootLayout() {
     AtkinsonHyperlegibleMono_700Bold,
   });
   const { data, isPending } = authClient.useSession();
+  const me = useMe();
+  const named = !!data && isNamed(data.user);
+  useEffect(() => {
+    if (named) void loadMe();
+    else forgetMe();
+  }, [named, data?.user.id]);
   // Only the first session load holds the splash; later refetches (app focus) must not unmount the stack.
   const booted = useRef(false);
   if (!isPending) booted.current = true;
@@ -35,11 +43,8 @@ export default function RootLayout() {
   }, [ready]);
   if (!ready) return null;
 
-  // Better Auth names a new phone account after its number until A3 saves a real name.
-  const named = !!data && data.user.name !== data.user.phoneNumber;
-  return (
-    <>
-      <StatusBar style="dark" />
+  const member = typeof me === "object" && me !== null ? me : undefined;
+  const stack = (
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={!data}>
@@ -51,10 +56,19 @@ export default function RootLayout() {
         <Stack.Protected guard={!!data && !named}>
           <Stack.Screen name="nama" />
         </Stack.Protected>
-        <Stack.Protected guard={named}>
+        <Stack.Protected guard={named && me === null}>
           <Stack.Screen name="mulai" />
+          <Stack.Screen name="keluarga-baru" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!member}>
+          <Stack.Screen name="ruang" />
         </Stack.Protected>
       </Stack>
+  );
+  return (
+    <>
+      <StatusBar style="dark" />
+      {member ? <FamilyProvider familyId={member.familyId}>{stack}</FamilyProvider> : stack}
     </>
   );
 }
