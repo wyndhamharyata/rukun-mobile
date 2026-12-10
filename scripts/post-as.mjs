@@ -4,12 +4,19 @@ import { join } from "node:path";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8787";
 const SESSIONS_PATH = join(import.meta.dirname, ".sessions.json");
-const [phone, roomName, body] = process.argv.slice(2);
+const [phone, roomName, body, joinName] = process.argv.slice(2);
+const joining = roomName === "--join";
 
-if (!phone || !roomName || !body) {
+if (!phone || !roomName || !body || (joining && !joinName)) {
   console.error('Usage: npm run post-as -- <phone> <room> "<message>"');
+  console.error("       npm run post-as -- <phone> --join <invite code> <name of the invited row>");
   process.exit(1);
 }
+
+// shortcut: a deployed stage means the stage that `npm run deploy:*` last wrote to .sst, so deploy the stage you post to.
+const database = API_URL.startsWith("http://localhost")
+  ? ["--local"]
+  : ["--remote", "-c", "../../.sst/d1-migrate.json"];
 
 if (!/^\+628\d{8,11}$/.test(phone)) {
   console.error(`Not an Indonesian phone number: ${phone}`);
@@ -38,7 +45,6 @@ async function signIn() {
     body: JSON.stringify({ phoneNumber: phone }),
   });
 
-  // shortcut: reads the login code from the local D1 only. Add --remote with the stage's database before the production demo.
   const raw = execFileSync(
     "npx",
     [
@@ -46,7 +52,7 @@ async function signIn() {
       "d1",
       "execute",
       "DB",
-      "--local",
+      ...database,
       "--json",
       "--command",
       `select value from verification where identifier = 'phone-number-otp-${phone}'`,
@@ -74,6 +80,25 @@ async function signIn() {
 let cookie = sessions[key];
 
 if (!cookie || (await call("/api/me", { headers: { cookie } })).status === 401) cookie = await signIn();
+
+if (joining) {
+  const preview = await (await call(`/api/invite/${body}`, { headers: { cookie } })).json();
+  const row = preview.members?.find((m) => m.name === joinName && !m.joined);
+
+  if (!row) {
+    console.error(`No unclaimed row named ${joinName}: ${JSON.stringify(preview)}`);
+    process.exit(1);
+  }
+
+  const res = await call(`/api/invite/${body}/claim`, {
+    method: "POST",
+    headers: { cookie, "content-type": "application/json" },
+    body: JSON.stringify({ memberId: row.id }),
+  });
+
+  console.log(res.status, await res.text());
+  process.exit(res.ok ? 0 : 1);
+}
 
 const me = await (await call("/api/me", { headers: { cookie } })).json();
 
