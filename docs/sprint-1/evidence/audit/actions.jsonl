@@ -1,0 +1,11 @@
+{"label": "sign out: sessions deleted in local D1, app restarted", "kind": "mark", "t": 1796898339.6036391}
+{"label": "five login requests for 0817 1300 0006 sent by curl", "kind": "mark", "t": 1796898345.8133152}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796898345.844952}
+{"text": "0817 1300 0006", "kind": "type", "t": 1796898345.909952}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796898346.2229671}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796898424.038569}
+{"text": "0817 1300 0004", "kind": "type", "t": 1796898424.512285}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796898424.8032799}
+{"label": "open login link", "kind": "mark", "t": 1796898428.396341}
+{"label": "open another family's invite link", "kind": "mark", "t": 1796898432.3539488}
+{"x": 540, "y": 2229, "label": "back", "kind": "tap", "t": 1796898439.790913}
