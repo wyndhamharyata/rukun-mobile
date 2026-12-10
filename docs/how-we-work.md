@@ -121,11 +121,11 @@
 > | Command | What it does |
 > |---|---|
 > | `npm run check` | Types + API tests, the same as Actions. |
-> | `npm run sms -- '<link>'` | Sends a link to the emulator as an SMS. You open Messages and tap it, so it goes through the real App Link path, unlike `am start`, which skips it. |
+> | `npm run link -- '<link>'` | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. Messages is only a stub on this emulator image, so tapping an SMS isn't possible. |
 > | `npm run seed` | Creates the Anindita family on the backend you're on. |
 > | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari. |
 >
-> **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run sms`.
+> **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run link`.
 
 > [!note] Debug builds and App Links
 > A debug build isn't signed with the key listed in `assetlinks.json`, so Android won't open our links in it by itself. I approve the domain for the test with `pm set-app-links`. That proves the app handles the link. It doesn't prove the release-key check, and every PR says so under Belum dicek.

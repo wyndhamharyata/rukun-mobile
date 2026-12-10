@@ -1,0 +1,16 @@
+{"x": 540, "y": 2229, "label": "log out", "kind": "tap", "t": 1796892995.0500932}
+{"text": "0815 5555 0003", "kind": "type", "t": 1796892997.5091991}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796892999.767483}
+{"label": "open https://rukun.mwyndham.dev/m#6281555550003-861139", "kind": "mark", "t": 1796893003.0640461}
+{"text": "Dimas", "kind": "type", "t": 1796893005.376736}
+{"x": 540, "y": 2166, "label": "save name", "kind": "tap", "t": 1796893008.7190888}
+{"x": 540, "y": 2229, "label": "log out", "kind": "tap", "t": 1796893013.019278}
+{"text": "081555550003", "kind": "type", "t": 1796893015.099333}
+{"x": 540, "y": 2166, "label": "send login link", "kind": "tap", "t": 1796893017.273785}
+{"x": 540, "y": 2077, "label": "type the code", "kind": "tap", "t": 1796893022.34238}
+{"text": "000000", "kind": "type", "t": 1796893024.4428852}
+{"x": 540, "y": 2166, "label": "wrong code", "kind": "tap", "t": 1796893026.5385091}
+{"text": "692986", "kind": "type", "t": 1796893028.792845}
+{"x": 540, "y": 2166, "label": "right code", "kind": "tap", "t": 1796893031.922583}
+{"x": 540, "y": 2229, "label": "log out", "kind": "tap", "t": 1796893036.174908}
+{"label": "open https://rukun.mwyndham.dev/m#6281555550003-861139", "kind": "mark", "t": 1796893038.2949219}
