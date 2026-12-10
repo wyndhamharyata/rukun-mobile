@@ -1,4 +1,11 @@
-import { createCollection, type Collection, type NonSingleResult, type SyncConfig } from "@tanstack/db";
+import {
+  createCollection,
+  localOnlyCollectionOptions,
+  safeRandomUUID,
+  type Collection,
+  type NonSingleResult,
+  type SyncConfig,
+} from "@tanstack/db";
 import type { families, members, messages, roomReads, rooms } from "api/src/db/schema";
 
 export type Rows = {
@@ -16,8 +23,22 @@ const pingMs = 25_000;
 const retryMs = 15_000;
 const backoffMs = 1_000;
 
+export type Outbox = {
+  id: string;
+  roomId: string;
+  memberId: string;
+  body: string;
+  createdAt: number;
+  failed: boolean;
+};
+
 export type FamilySync = {
   collections: { [K in Table]: Collection<Rows[K], string> & NonSingleResult };
+  outbox: Collection<Outbox, string> & NonSingleResult;
+  send(roomId: string, memberId: string, body: string): Promise<void>;
+  retry(id: string): Promise<void>;
+  isConnected(): boolean;
+  subscribeConnected(listener: () => void): () => void;
   stop(): void;
 };
 
@@ -40,10 +61,12 @@ export function createFamilySync(opts: {
   let pulling: Promise<void> | undefined;
   let again = false;
   let socket: WebSocket | undefined;
-  let retry: ReturnType<typeof setTimeout> | undefined;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let ping: ReturnType<typeof setInterval> | undefined;
   let attempt = 0;
   let stopped = false;
+  let connected = false;
+  const connectionListeners = new Set<() => void>();
 
   const createTable = <K extends Table>(table: K) => {
     const synced = new Set<string>();
@@ -86,6 +109,53 @@ export function createFamilySync(opts: {
     messages: tables.messages.collection,
     reads: tables.reads.collection,
   };
+  const outbox = createCollection(
+    localOnlyCollectionOptions<Outbox, string>({ id: `${opts.familyId}:outbox`, getKey: (row) => row.id }),
+  );
+
+  const setConnected = (value: boolean): void => {
+    connected = value;
+
+    for (const listener of connectionListeners) listener();
+  };
+
+  async function sendRow(row: Outbox): Promise<void> {
+    try {
+      const res = await fetch(`${base}/rooms/${row.roomId}/messages`, {
+        method: "POST",
+        headers: { cookie: await opts.cookie(), "content-type": "application/json" },
+        body: JSON.stringify({ id: row.id, body: row.body }),
+      });
+
+      if (!res.ok) throw new Error(`send ${res.status}`);
+
+      void pull().catch(() => socket?.close());
+    } catch {
+      if (!outbox.has(row.id)) return;
+
+      outbox.update(row.id, (draft) => {
+        draft.failed = true;
+      });
+    }
+  }
+
+  async function send(roomId: string, memberId: string, body: string): Promise<void> {
+    const row: Outbox = { id: safeRandomUUID(), roomId, memberId, body, createdAt: Date.now(), failed: false };
+
+    outbox.insert(row);
+    await sendRow(row);
+  }
+
+  async function retry(id: string): Promise<void> {
+    const row = outbox.get(id);
+
+    if (!row) return;
+
+    outbox.update(id, (draft) => {
+      draft.failed = false;
+    });
+    await sendRow(row);
+  }
 
   async function pullOnce(): Promise<void> {
     const res = await fetch(`${base}/sync?since=${cursor}`, { headers: { cookie: await opts.cookie() } });
@@ -101,6 +171,11 @@ export function createFamilySync(opts: {
     tables.messages.write(body.messages, first);
     tables.reads.write(body.reads, first);
     cursor = body.version;
+
+    const arrived = new Set(body.messages.map((row) => row.id));
+    const delivered = [...outbox.state.values()].filter((row) => arrived.has(row.id)).map((row) => row.id);
+
+    if (delivered.length > 0) outbox.delete(delivered);
   }
 
   function pull(): Promise<void> {
@@ -131,6 +206,7 @@ export function createFamilySync(opts: {
     socket = ws;
     ws.onopen = () => {
       attempt = 0;
+      setConnected(true);
       ping = setInterval(() => ws.send("ping"), pingMs);
       void pull().catch(() => ws.close());
     };
@@ -143,8 +219,9 @@ export function createFamilySync(opts: {
     };
     ws.onclose = () => {
       clearInterval(ping);
+      setConnected(false);
       if (stopped) return;
-      retry = setTimeout(() => void createSocket(), Math.min(retryMs, backoffMs * 2 ** attempt++));
+      retryTimer = setTimeout(() => void createSocket(), Math.min(retryMs, backoffMs * 2 ** attempt++));
     };
   }
 
@@ -152,12 +229,24 @@ export function createFamilySync(opts: {
 
   return {
     collections,
+    outbox,
+    send,
+    retry,
+    isConnected: () => connected,
+    subscribeConnected: (listener: () => void): (() => void) => {
+      connectionListeners.add(listener);
+
+      return () => {
+        connectionListeners.delete(listener);
+      };
+    },
     stop(): void {
       stopped = true;
-      clearTimeout(retry);
+      clearTimeout(retryTimer);
       clearInterval(ping);
       socket?.close();
       for (const c of Object.values(collections)) void c.cleanup({ dependents: true });
+      void outbox.cleanup({ dependents: true });
     },
   };
 }

@@ -1,6 +1,6 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFamily } from "@/family";
 import { useMe } from "@/me";
 import { toRoomCards } from "@/room-cards";
@@ -36,7 +36,13 @@ export default function Rooms() {
           </View>
         ) : (
           cards.map(({ room, newest, unread }) => (
-            <View key={room.id} style={styles.card}>
+            <Pressable
+              key={room.id}
+              onPress={() => router.push({ pathname: "/room/[id]", params: { id: room.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={room.name}
+              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+            >
               <RoomTag color={room.color} size={30} />
               <View style={styles.column}>
                 <Text style={[type.title, styles.name]}>{room.name}</Text>
@@ -55,7 +61,7 @@ export default function Rooms() {
                   </Gloss>
                 ) : null}
               </View>
-            </View>
+            </Pressable>
           ))
         )}
       </ScrollView>
@@ -80,6 +86,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.line,
   },
+  pressed: { backgroundColor: color.line },
   column: { flex: 1, gap: 4 },
   name: { fontSize: 17 },
   meta: { alignItems: "flex-end", gap: 6 },

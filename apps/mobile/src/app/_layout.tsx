@@ -1,3 +1,4 @@
+import "@/crypto";
 import {
   AtkinsonHyperlegibleMono_400Regular,
   AtkinsonHyperlegibleMono_700Bold,
@@ -69,6 +70,7 @@ export default function RootLayout() {
       <Stack.Protected guard={!!member}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add-room" />
+        <Stack.Screen name="room/[id]" />
         <Stack.Screen name="invite-members" />
         <Stack.Screen name="add-member" />
       </Stack.Protected>
