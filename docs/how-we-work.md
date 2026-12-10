@@ -81,7 +81,7 @@
 | **Screens**       | emulator on the local backend, compared with the hi-fi or our mockups                        | me           | every PR with screens | evidence table + collage + video |
 | **Your walk**     | "Cara mencoba" steps                                                                         | you          | every PR              | your approval                    |
 | **Dev stage**     | deployed Worker answers, one smoke request                                                   | me           | after each merge      | line in `log.md`                 |
-| **Sprint review** | Laras's full path, Sari through the script, on production                                    | you + me     | Friday                | demo video, report               |
+| **Sprint review** | Laras's full path, Sari through the script, on production                                    | you + me     | Friday                | release with video + APK, report |
 
 > [!warning] Rules for every check
 >
@@ -112,7 +112,7 @@
 >   - `plan.md`: run plan and evidence table
 >   - `collage.png`
 >   - `actions.jsonl`: every tap, timed, from `drive.py`
-> - **Videos** go on one GitHub release, `sprint-1-evidence`, and the PR links to them. Git keeps every version of a file forever, so videos would make every clone heavy.
+> - **Videos** go on the sprint's GitHub release (§7), not in git. Git keeps every version of a file forever, so videos would make every clone heavy.
 > - The sprint report reuses the collages.
 
 ## 4. How you test a PR
@@ -129,12 +129,13 @@
 
 > [!tip] Helpers you'll see in "Cara mencoba"
 >
-> | Command                                        | What it does                                                                                                                                                                          |
-> | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-> | `npm run check`                                | Types + API tests, the same as Actions.                                                                                                                                               |
-> | `npm run link -- '<link>'`                     | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. Messages is only a stub on this emulator image, so tapping an SMS isn't possible. |
-> | `npm run seed`                                 | Creates the Anindita family on the backend you're on.                                                                                                                                 |
-> | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari.                                                                                                                                                              |
+> | Command                                                                  | What it does                                                                                        |
+> | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+> | `npm run check`                                                          | Types + API tests, the same as Actions.                                                             |
+> | `npm run link -- '<link>'`                                               | Opens a link on the emulator the way a tap does: Android runs its App Link check, then opens Rukun. |
+> | `adb emu sms send 1500 "<link>"`                                         | Puts the link in Messages, where you tap it like a real message.                                    |
+> | `npm run post-as -- +6281299990002 acara-keluarga "Siap, saya bawa kue"` | Posts a message as that account. Add `API_URL=https://rukun.mwyndham.dev` in front for production.  |
+> | `npm run post-as -- +6281299990002 --join <code> Sari`                   | That account joins with an invite code and claims the row named Sari.                               |
 >
 > **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run link`.
 
@@ -154,10 +155,18 @@
 | Thing  | Format                                                                                                                            | Example                                          |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | Issue  | `<task>: <title>`, **Deskripsi** then **Selesai jika**, milestone **Sprint 1**, label with the story, Story points 1 on the board | `1.3a: API undangan dan status anggota` · `US01` |
-| Branch | `s1/<story>-<slug>`                                                                                                               | `s1/1.3-undangan`                                |
+| Branch | `s1/<story>-<slug>`, or `release/<tag>` for the sprint's release                                                                  | `s1/1.3-undangan`, `release/v0.1.0`              |
 | Commit | `<task>: <what>`, in English, `Refs #n`                                                                                           | `1.3a: join and claim a member row`              |
 | PR     | `<story> · <story title>`, in Indonesian, the story's points under **Tugas**                                                      | `1.3 · Link undangan dan status anggota`         |
 | Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links                                            | `docs/sprint-1/log.md`                           |
 
 > [!question] Language choice
 > PRs, issues and the log are in Indonesian, because the lecturer reads them and the report reuses them. Code, comments and commits are in English. Tell me if you want it the other way.
+
+## 7. Release at sprint end
+
+> [!tip] One release per sprint, tagged on `main`
+>
+> 1. After the production run, I open a PR from `release/v0.<sprint>.0` with the sprint's last changes. Its description is the release notes, in Indonesian: what shipped, what changed from the plan, and what isn't checked.
+> 2. You merge it. `.github/workflows/release.yml` tags the merge commit with the branch's tag and makes a release with the PR's title and description.
+> 3. I upload the demo video and the universal APK, built with `./gradlew assembleRelease` and the production API URL.

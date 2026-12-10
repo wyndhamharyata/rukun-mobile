@@ -1,0 +1,36 @@
+{"x": 540, "y": 719, "label": "Nomor telepon", "kind": "tap", "t": 1796904553.731694}
+{"text": "081299990001", "kind": "type", "t": 1796904553.815992}
+{"x": 540, "y": 2166, "label": "KIRIM LINK MASUK", "kind": "tap", "t": 1796904556.096205}
+{"x": 540, "y": 782, "label": "Nama", "kind": "tap", "t": 1796904581.2837708}
+{"text": "Laras", "kind": "type", "t": 1796904581.3421571}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796904583.597355}
+{"x": 540, "y": 424, "label": "BUAT KELUARGA BARU", "kind": "tap", "t": 1796904588.9884999}
+{"x": 540, "y": 478, "label": "Nama keluarga", "kind": "tap", "t": 1796904599.1208682}
+{"text": "Keluarga Anindita", "kind": "type", "t": 1796904599.197765}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796904601.668441}
+{"x": 540, "y": 619, "label": "TAMBAH ANGGOTA", "kind": "tap", "t": 1796904687.809612}
+{"x": 540, "y": 478, "label": "Nama", "kind": "tap", "t": 1796904697.0602372}
+{"text": "Sari", "kind": "type", "t": 1796904697.140617}
+{"x": 540, "y": 2166, "label": "SIMPAN", "kind": "tap", "t": 1796904699.5297768}
+{"x": 540, "y": 2229, "label": "SELESAI", "kind": "tap", "t": 1796904817.102623}
+{"x": 540, "y": 417, "label": "acara-keluarga", "kind": "tap", "t": 1796904821.379929}
+{"x": 421, "y": 2240, "label": "Tulis pesan", "kind": "tap", "t": 1796904832.0080798}
+{"text": "Arisan Minggu ini di rumah Ibu ya", "kind": "type", "t": 1796904832.076951}
+{"x": 983, "y": 2240, "label": "Kirim", "kind": "tap", "t": 1796904832.684695}
+{"label": "back", "kind": "key", "t": 1796904852.0699039}
+{"x": 891, "y": 2253, "label": "SAYA", "kind": "tap", "t": 1796904855.116169}
+{"x": 540, "y": 768, "label": "KELUAR", "kind": "tap", "t": 1796904859.161969}
+{"x": 540, "y": 719, "label": "Nomor telepon", "kind": "tap", "t": 1796904861.3191512}
+{"text": "081299990001", "kind": "type", "t": 1796904861.370152}
+{"x": 540, "y": 2166, "label": "KIRIM LINK MASUK", "kind": "tap", "t": 1796904863.5694022}
+{"x1": 540, "y1": 5, "x2": 540, "y2": 1300, "ms": 350, "label": "Buka notifikasi", "kind": "swipe", "t": 1796904883.434418}
+{"label": "back", "kind": "key", "t": 1796904894.952984}
+{"x": 540, "y": 2274, "label": "Use Messages without an account", "kind": "tap", "t": 1796905906.609797}
+{"x1": 540, "y1": 5, "x2": 540, "y2": 1300, "ms": 350, "label": "Buka notifikasi", "kind": "swipe", "t": 1796905943.092918}
+{"x": 624, "y": 753, "label": "Notifikasi pesan", "kind": "tap", "t": 1796905952.920038}
+{"x": 540, "y": 2229, "label": "KIRIM ULANG", "kind": "tap", "t": 1796905985.4720142}
+{"x1": 540, "y1": 5, "x2": 540, "y2": 1300, "ms": 350, "label": "Buka notifikasi", "kind": "swipe", "t": 1796905991.672846}
+{"x": 624, "y": 753, "label": "Notifikasi pesan", "kind": "tap", "t": 1796906000.9309142}
+{"x": 355, "y": 1622, "label": "Link masuk", "kind": "tap", "t": 1796906021.140768}
+{"x": 891, "y": 2253, "label": "SAYA", "kind": "tap", "t": 1796906050.9251258}
+{"x": 540, "y": 768, "label": "KELUAR", "kind": "tap", "t": 1796906055.02879}
