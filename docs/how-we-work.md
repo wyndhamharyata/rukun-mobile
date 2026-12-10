@@ -31,13 +31,15 @@
 | Open the PR                                                                  | ✅                                   |                                             |
 | Read the diff and the evidence                                               |                                      | ✅                                          |
 | Walk "Cara mencoba" on the emulator                                          |                                      | ✅                                          |
+| Tick the boxes under **Selesai jika** in each issue                          |                                      | ✅                                          |
 | Comment "Approved" and merge                                                 |                                      | ✅ (merge commit, so the task commits stay) |
 | Deploy the dev stage, smoke check, `log.md`                                  | ✅                                   |                                             |
 | Deploy production                                                            | only at sprint end, after you say go | ✅ go                                       |
 
 > [!danger] Things I never do
 >
-> - Push to `main`. The one exception is the first commit, which holds these docs.
+> - Push to `main`. The one exception is the first commit, which holds these docs. `main` is protected now, so every change goes through a PR.
+> - Run a git command that changes state (commit, push, merge, switch, rebase) without reading `git status -sb` first in the same step. You may have switched the checkout.
 > - Merge a PR.
 > - Run the emulator, Metro or the local API anywhere except a visible Rex pane.
 > - Stop one of those panes while you're using it.
@@ -149,13 +151,13 @@
 
 ## 6. Names and formats
 
-| Thing  | Format                                                                                       | Example                                          |
-| ------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Issue  | `<task>: <title>`, milestone **Sprint 1**, label with the story, Story points 1 on the board | `1.3a: API undangan dan status anggota` · `US01` |
-| Branch | `s1/<story>-<slug>`                                                                          | `s1/1.3-undangan`                                |
-| Commit | `<task>: <what>`, in English, `Refs #n`                                                      | `1.3a: join and claim a member row`              |
-| PR     | `<story> · <story title>`, in Indonesian, the story's points under **Tugas**                 | `1.3 · Link undangan dan status anggota`         |
-| Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links       | `docs/sprint-1/log.md`                           |
+| Thing  | Format                                                                                                                            | Example                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Issue  | `<task>: <title>`, **Deskripsi** then **Selesai jika**, milestone **Sprint 1**, label with the story, Story points 1 on the board | `1.3a: API undangan dan status anggota` · `US01` |
+| Branch | `s1/<story>-<slug>`                                                                                                               | `s1/1.3-undangan`                                |
+| Commit | `<task>: <what>`, in English, `Refs #n`                                                                                           | `1.3a: join and claim a member row`              |
+| PR     | `<story> · <story title>`, in Indonesian, the story's points under **Tugas**                                                      | `1.3 · Link undangan dan status anggota`         |
+| Log    | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links                                            | `docs/sprint-1/log.md`                           |
 
 > [!question] Language choice
 > PRs, issues and the log are in Indonesian, because the lecturer reads them and the report reuses them. Code, comments and commits are in English. Tell me if you want it the other way.
