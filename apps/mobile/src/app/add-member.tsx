@@ -13,18 +13,18 @@ import { color, type } from "@/ui/theme";
 import { Toggle } from "@/ui/Toggle";
 
 const DISPLAYS = [
-  { value: "standar", label: "Standar" },
-  { value: "sederhana", label: "Sederhana" },
+  { value: "standard", label: "Standar" },
+  { value: "simple", label: "Sederhana" },
 ] as const;
 const NAME_EMPTY = "Isi nama dulu.";
 const PHONE_BAD = "Nomor WhatsApp belum benar.";
 const FAILED = "Anggota belum disimpan. Periksa internet, lalu coba lagi.";
 
-export default function TambahAnggota() {
+export default function AddMember() {
   const insets = useSafeAreaInsets();
   const me = useMe();
   const [name, setName] = useState("");
-  const [display, setDisplay] = useState<"standar" | "sederhana">("standar");
+  const [display, setDisplay] = useState<"standard" | "simple">("standard");
   const [noApp, setNoApp] = useState(false);
   const [phone, setPhone] = useState("");
   const [nameError, setNameError] = useState<string>();

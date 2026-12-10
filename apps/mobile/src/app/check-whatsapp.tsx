@@ -12,7 +12,7 @@ import { color, font, type } from "@/ui/theme";
 const FAILED = "Link belum terkirim. Periksa internet, lalu coba lagi.";
 const WAIT = "Link belum terkirim. Tunggu satu menit, lalu coba lagi.";
 
-export default function Cek() {
+export default function CheckWhatsapp() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
   const insets = useSafeAreaInsets();
   const [sending, setSending] = useState(false);
@@ -53,7 +53,7 @@ export default function Cek() {
         <GlossButton
           tone="light"
           label="MASUKKAN KODE"
-          onPress={() => router.push({ pathname: "/kode", params: { phone } })}
+          onPress={() => router.push({ pathname: "/login-code", params: { phone } })}
         />
         <Pressable onPress={resend} disabled={sending || sent} accessibilityRole="button" style={styles.resend}>
           <Text style={type.button}>{sent ? "TERKIRIM" : "KIRIM ULANG"}</Text>

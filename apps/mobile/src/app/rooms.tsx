@@ -6,7 +6,7 @@ import { Header } from "@/ui/Header";
 import { color, type } from "@/ui/theme";
 
 /** Placeholder for 04 that shows the synced family and rooms. Story 2.1 builds the real room list. */
-export default function Ruang() {
+export default function Rooms() {
   const { collections } = useFamily();
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }).orderBy(({ r }) => r.color));

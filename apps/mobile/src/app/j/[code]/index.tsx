@@ -13,7 +13,7 @@ import { color, type } from "@/ui/theme";
 
 type Screen = { kind: "loading" } | { kind: "ready"; preview: Preview } | Refusal;
 
-export default function Gabung() {
+export default function Join() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { data } = authClient.useSession();
   const me = useMe();
@@ -96,7 +96,7 @@ export default function Gabung() {
   const { preview } = screen;
   const isInThisFamily = typeof me === "object" && me !== null && me.familyId === preview.family.id;
 
-  if (isInThisFamily) return <Redirect href="/ruang" />;
+  if (isInThisFamily) return <Redirect href="/rooms" />;
 
   return (
     <View style={styles.screen}>
@@ -111,7 +111,10 @@ export default function Gabung() {
         <Text style={type.caption}>{preview.members.length} ANGGOTA</Text>
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
-        <GlossButton label="GABUNG" onPress={() => router.push({ pathname: "/j/[code]/siapa", params: { code } })} />
+        <GlossButton
+          label="GABUNG"
+          onPress={() => router.push({ pathname: "/j/[code]/pick-member", params: { code } })}
+        />
       </View>
     </View>
   );

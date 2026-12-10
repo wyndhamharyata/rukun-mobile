@@ -43,7 +43,7 @@ export const familiesApi = new Hono<AppEnv>()
         initials: toInitials(user.name, []),
         color: 0,
         role: "admin",
-        display: "standar",
+        display: "standard",
         version: 1,
       }),
       ...picked.map((room) =>

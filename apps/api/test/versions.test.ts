@@ -8,7 +8,7 @@ test("given one writeFamily, the family version goes up by one and the row carri
   const { familyId } = await createFamily(laras.userId);
 
   const version = await writeFamily(familyId, (v) => [
-    db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "keluarga", color: 0, version: v }),
+    db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "family", color: 0, version: v }),
   ]);
 
   expect(version).toBe(2);
@@ -16,7 +16,7 @@ test("given one writeFamily, the family version goes up by one and the row carri
   expect(res.status).toBe(200);
   const body = await res.json<{ version: number; members: unknown[]; rooms: { name: string; version: number }[] }>();
   expect(body.version).toBe(2);
-  expect(body.rooms.map((r) => ({ name: r.name, version: r.version }))).toEqual([{ name: "keluarga", version: 2 }]);
+  expect(body.rooms.map((r) => ({ name: r.name, version: r.version }))).toEqual([{ name: "family", version: 2 }]);
   expect(body.members).toEqual([]);
 });
 

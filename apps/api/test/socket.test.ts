@@ -14,7 +14,7 @@ test("given a member, the socket receives the new version after a write", async 
   );
 
   await writeFamily(familyId, (v) => [
-    db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "keluarga", color: 0, version: v }),
+    db.insert(rooms).values({ id: crypto.randomUUID(), familyId, name: "family", color: 0, version: v }),
   ]);
 
   expect(JSON.parse(await received)).toEqual({ v: 2 });

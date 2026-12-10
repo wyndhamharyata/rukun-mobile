@@ -11,7 +11,7 @@ const verify = (phoneNumber: string, code: string) =>
 /** The code the phone would read out of the printed link. */
 function readCode(log: { mock: { calls: unknown[][] } }): string {
   const line = log.mock.calls.map((c) => String(c[0])).find((s) => s.startsWith("login link: "));
-  return /-(\d{6}) \(kode \1\)$/.exec(line!)![1];
+  return /-(\d{6}) \(code \1\)$/.exec(line!)![1];
 }
 
 test("given an Indonesian number, send-otp prints a login link with the code after the #", async () => {
@@ -22,7 +22,7 @@ test("given an Indonesian number, send-otp prints a login link with the code aft
   expect(res.status).toBe(200);
   const code = readCode(log);
   expect(String(log.mock.calls[0][0])).toBe(
-    `login link: https://rukun.mwyndham.dev/m#62812000000201-${code} (kode ${code})`,
+    `login link: https://rukun.mwyndham.dev/m#62812000000201-${code} (code ${code})`,
   );
   log.mockRestore();
 });

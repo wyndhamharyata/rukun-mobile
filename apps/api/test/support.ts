@@ -46,7 +46,7 @@ export async function createFamily(
       familyId.slice(0, 8),
     ),
     env.DB.prepare(
-      "insert into members (id, family_id, user_id, name, initials, color, role, display, version) values (?, ?, ?, 'Laras', 'L', 0, 'admin', 'standar', 1)",
+      "insert into members (id, family_id, user_id, name, initials, color, role, display, version) values (?, ?, ?, 'Laras', 'L', 0, 'admin', 'standard', 1)",
     ).bind(memberId, familyId, userId),
   ]);
 

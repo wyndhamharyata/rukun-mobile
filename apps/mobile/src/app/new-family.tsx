@@ -14,7 +14,7 @@ import { Toggle } from "@/ui/Toggle";
 const EMPTY = "Isi nama keluarga dulu.";
 const FAILED = "Keluarga belum dibuat. Periksa internet, lalu coba lagi.";
 
-export default function KeluargaBaru() {
+export default function NewFamily() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [on, setOn] = useState([true, true, true]);

@@ -12,12 +12,12 @@ const palette = 8;
 export const incomingSchema = v.variant("noApp", [
   v.object({
     name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(40)),
-    display: v.picklist(["standar", "sederhana"]),
+    display: v.picklist(["standard", "simple"]),
     noApp: v.literal(false),
   }),
   v.object({
     name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(40)),
-    display: v.picklist(["standar", "sederhana"]),
+    display: v.picklist(["standard", "simple"]),
     noApp: v.literal(true),
     whatsapp: phoneSchema,
   }),
@@ -25,7 +25,7 @@ export const incomingSchema = v.variant("noApp", [
 
 export type Outgoing = { id: string };
 
-/** First letter, plus the next consonant when another member already uses that letter: B for Bapak, By for Bayu. */
+/** First letter, plus the next consonant when another member already uses that letter: B for Bima, By for Bayu. */
 export function toInitials(name: string, taken: string[]): string {
   const trimmed = name.trim();
   const one = [...trimmed][0].toUpperCase();
@@ -36,7 +36,7 @@ export function toInitials(name: string, taken: string[]): string {
 
 export async function addMember(
   familyId: string,
-  row: { name: string; display: "standar" | "sederhana"; noApp: boolean; whatsapp?: string; userId?: string },
+  row: { name: string; display: "standard" | "simple"; noApp: boolean; whatsapp?: string; userId?: string },
 ): Promise<string> {
   const existing = await db.select({ initials: members.initials }).from(members).where(eq(members.familyId, familyId));
   const id = crypto.randomUUID();

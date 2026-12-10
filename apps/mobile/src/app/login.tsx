@@ -13,7 +13,7 @@ const UNKNOWN = "Nomor belum dikenali. Pakai nomor HP Indonesia, misalnya 0812 3
 const FAILED = "Link belum terkirim. Periksa internet, lalu coba lagi.";
 const WAIT = "Link belum terkirim. Tunggu satu menit, lalu coba lagi.";
 
-export default function Masuk() {
+export default function Login() {
   const insets = useSafeAreaInsets();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();
@@ -38,7 +38,7 @@ export default function Masuk() {
 
     setSending(false);
 
-    if (code === undefined) router.push({ pathname: "/cek", params: { phone } });
+    if (code === undefined) router.push({ pathname: "/check-whatsapp", params: { phone } });
     else if (code === "INVALID_PHONE_NUMBER") setError(UNKNOWN);
     else if (code === "TOO_MANY_REQUESTS") setError(WAIT);
     else setError(FAILED);

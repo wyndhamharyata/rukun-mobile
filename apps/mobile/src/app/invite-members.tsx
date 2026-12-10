@@ -14,9 +14,9 @@ import { color, type } from "@/ui/theme";
 const NO_APP_NOTE = "Anggota tanpa aplikasi tetap menerima reminder lewat WhatsApp atau SMS.";
 const LINK = "https://rukun.mwyndham.dev/j/";
 
-function toMemberLine(noApp: boolean, display: "standar" | "sederhana"): string | undefined {
+function toMemberLine(noApp: boolean, display: "standard" | "simple"): string | undefined {
   if (noApp) return "Reminder lewat WhatsApp";
-  if (display === "sederhana") return "Tampilan Sederhana";
+  if (display === "simple") return "Tampilan Sederhana";
   return undefined;
 }
 
@@ -31,7 +31,7 @@ function toChipStatus(
   return "invited";
 }
 
-export default function Undang() {
+export default function InviteMembers() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
   const me = useMe();
@@ -47,7 +47,7 @@ export default function Undang() {
 
   const finish = () => {
     setCreated(false);
-    router.replace("/ruang");
+    router.replace("/rooms");
   };
 
   return (
@@ -73,7 +73,7 @@ export default function Undang() {
             );
           })}
         </View>
-        <LineButton label="TAMBAH ANGGOTA" icon="plus" onPress={() => router.push("/tambah-anggota")} />
+        <LineButton label="TAMBAH ANGGOTA" icon="plus" onPress={() => router.push("/add-member")} />
         <Text style={styles.note}>{NO_APP_NOTE}</Text>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>

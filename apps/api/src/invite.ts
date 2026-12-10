@@ -93,7 +93,7 @@ export const inviteApi = new Hono<AppEnv>()
     const { memberId } = c.req.valid("json");
 
     if (!memberId) {
-      await addMember(family.id, { name: user.name, display: "standar", noApp: false, userId: user.id });
+      await addMember(family.id, { name: user.name, display: "standard", noApp: false, userId: user.id });
 
       return c.json({ familyId: family.id } satisfies Outgoing);
     }

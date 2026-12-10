@@ -17,7 +17,7 @@ const FAILED = "Belum bergabung. Periksa internet, lalu coba lagi.";
 
 type Screen = { kind: "loading" } | { kind: "ready"; preview: Preview } | Refusal;
 
-export default function Siapa() {
+export default function PickMember() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });

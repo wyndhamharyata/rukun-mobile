@@ -52,24 +52,24 @@ export default function RootLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="j/[code]/index" />
-      <Stack.Screen name="j/[code]/siapa" />
+      <Stack.Screen name="j/[code]/pick-member" />
       <Stack.Protected guard={!data}>
-        <Stack.Screen name="masuk" />
-        <Stack.Screen name="cek" />
-        <Stack.Screen name="kode" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="check-whatsapp" />
+        <Stack.Screen name="login-code" />
         <Stack.Screen name="m" />
       </Stack.Protected>
       <Stack.Protected guard={!!data && !named}>
-        <Stack.Screen name="nama" />
+        <Stack.Screen name="name" />
       </Stack.Protected>
       <Stack.Protected guard={named && me === null}>
-        <Stack.Screen name="mulai" />
-        <Stack.Screen name="keluarga-baru" />
+        <Stack.Screen name="start" />
+        <Stack.Screen name="new-family" />
       </Stack.Protected>
       <Stack.Protected guard={!!member}>
-        <Stack.Screen name="ruang" />
-        <Stack.Screen name="undang" />
-        <Stack.Screen name="tambah-anggota" />
+        <Stack.Screen name="rooms" />
+        <Stack.Screen name="invite-members" />
+        <Stack.Screen name="add-member" />
       </Stack.Protected>
     </Stack>
   );
