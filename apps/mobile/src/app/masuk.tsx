@@ -11,6 +11,7 @@ import { color, type } from "@/ui/theme";
 
 const UNKNOWN = "Nomor belum dikenali. Pakai nomor HP Indonesia, misalnya 0812 3456 7890.";
 const FAILED = "Link belum terkirim. Periksa internet, lalu coba lagi.";
+const WAIT = "Link belum terkirim. Tunggu satu menit, lalu coba lagi.";
 
 export default function Masuk() {
   const insets = useSafeAreaInsets();
@@ -38,7 +39,9 @@ export default function Masuk() {
     setSending(false);
 
     if (code === undefined) router.push({ pathname: "/cek", params: { phone } });
-    else setError(code === "INVALID_PHONE_NUMBER" ? UNKNOWN : FAILED);
+    else if (code === "INVALID_PHONE_NUMBER") setError(UNKNOWN);
+    else if (code === "TOO_MANY_REQUESTS") setError(WAIT);
+    else setError(FAILED);
   };
 
   return (

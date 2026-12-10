@@ -10,27 +10,28 @@ import { Header } from "@/ui/Header";
 import { color, font, type } from "@/ui/theme";
 
 const FAILED = "Link belum terkirim. Periksa internet, lalu coba lagi.";
+const WAIT = "Link belum terkirim. Tunggu satu menit, lalu coba lagi.";
 
 export default function Cek() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
   const insets = useSafeAreaInsets();
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const resend = async () => {
     setSending(true);
-    setFailed(false);
+    setFailed(undefined);
 
     const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
 
     setSending(false);
 
     if (code !== undefined) {
-      setFailed(true);
+      setFailed(code === "TOO_MANY_REQUESTS" ? WAIT : FAILED);
       return;
     }
 
@@ -48,7 +49,7 @@ export default function Cek() {
         </Text>
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
-        {failed ? <InlineError message={FAILED} /> : null}
+        {failed ? <InlineError message={failed} /> : null}
         <GlossButton
           tone="light"
           label="MASUKKAN KODE"

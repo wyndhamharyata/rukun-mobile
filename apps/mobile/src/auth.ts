@@ -11,7 +11,13 @@ export const authClient = createAuthClient({
 });
 
 export type LoginError =
-  "INVALID_OTP" | "OTP_EXPIRED" | "TOO_MANY_ATTEMPTS" | "OTP_NOT_FOUND" | "INVALID_PHONE_NUMBER" | "NETWORK";
+  | "INVALID_OTP"
+  | "OTP_EXPIRED"
+  | "TOO_MANY_ATTEMPTS"
+  | "OTP_NOT_FOUND"
+  | "INVALID_PHONE_NUMBER"
+  | "TOO_MANY_REQUESTS"
+  | "NETWORK";
 
 export async function callAuth(
   call: () => Promise<{ error: { code?: string } | null }>,

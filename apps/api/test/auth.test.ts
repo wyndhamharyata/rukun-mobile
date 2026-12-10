@@ -111,3 +111,14 @@ test("given a second send-otp within 15 minutes, the same code is sent again", a
   expect(second).toBe(first);
   log.mockRestore();
 });
+
+test("given six login requests for one number within a minute, the sixth answers 429", async () => {
+  const phone = "+62812000000208";
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const responses: Response[] = [];
+  for (let i = 0; i < 6; i++) responses.push(await sendLoginCode(phone));
+
+  expect(responses[5].status).toBe(429);
+  expect(await responses[5].json()).toEqual({ code: "TOO_MANY_REQUESTS" });
+  log.mockRestore();
+});

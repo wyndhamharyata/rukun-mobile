@@ -12,6 +12,8 @@ type Link = { phoneNumber: string; code: string };
 type Screen =
   { kind: "verifying" } | { kind: "error"; title: string; line: string; action: string; onAction: () => void };
 
+const WAIT = { title: "Link belum terkirim", line: "Tunggu satu menit, lalu coba lagi." };
+
 /** The App Link https://rukun.mwyndham.dev/m#6281234567890-481902 verifies the code without typing. */
 export default function LoginLink() {
   const url = Linking.useLinkingURL();
@@ -61,6 +63,11 @@ export default function LoginLink() {
 
     if (result === undefined) {
       router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
+      return;
+    }
+
+    if (result === "TOO_MANY_REQUESTS") {
+      showError(WAIT.title, WAIT.line, "KIRIM LINK BARU", () => resend(link));
       return;
     }
 

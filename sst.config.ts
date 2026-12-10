@@ -29,6 +29,15 @@ export default $config({
       migrations: [{ tag: "v1", newSqliteClasses: ["FamilyHub"] }],
       compatibility: { date: "2026-08-15", flags: ["nodejs_compat"] },
       environment,
+      transform: {
+        worker: (args) => {
+          args.bindings = $resolve([args.bindings]).apply(([bindings]) => [
+            ...(bindings ?? []),
+            { type: "ratelimit", name: "LOGIN_LIMIT", namespaceId: "51001", simple: { limit: 5, period: 60 } },
+            { type: "ratelimit", name: "INVITE_LIMIT", namespaceId: "51002", simple: { limit: 60, period: 60 } },
+          ]);
+        },
+      },
     });
 
     return { url: api.url, dbId: db.databaseId, dbName: db.nodes.database.name };

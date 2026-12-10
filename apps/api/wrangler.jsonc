@@ -8,6 +8,10 @@
   "d1_databases": [{ "binding": "DB", "database_name": "rukun", "database_id": "local", "migrations_dir": "drizzle" }],
   "durable_objects": { "bindings": [{ "name": "FamilyHub", "class_name": "FamilyHub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyHub"] }],
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "51001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "INVITE_LIMIT", "namespace_id": "51002", "simple": { "limit": 60, "period": 60 } },
+  ],
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
     "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret",

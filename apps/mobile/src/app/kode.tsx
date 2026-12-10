@@ -13,6 +13,8 @@ import { color, font, type } from "@/ui/theme";
 const FAILED = "Belum tersambung. Periksa internet, lalu coba lagi.";
 const TOO_MANY = { title: "Kode sudah salah 3 kali", line: "Minta kode baru, lalu coba lagi." };
 const EXPIRED = { title: "Kode sudah kedaluwarsa", line: "Minta kode baru, lalu masukkan dalam 15 menit." };
+const WAIT = { title: "Kode belum terkirim", line: "Tunggu satu menit, lalu coba lagi." };
+const OFFLINE = { title: "Belum tersambung", line: "Periksa internet, lalu coba lagi." };
 
 const attempts = 3;
 
@@ -39,7 +41,17 @@ export default function Kode() {
   };
 
   const resend = async () => {
-    if ((await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }))) !== undefined) return;
+    const code = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: phone }));
+
+    if (code === "TOO_MANY_REQUESTS") {
+      setStop(WAIT);
+      return;
+    }
+
+    if (code !== undefined) {
+      setStop(OFFLINE);
+      return;
+    }
 
     setCode("");
     setWrong(0);

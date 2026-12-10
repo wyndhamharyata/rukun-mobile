@@ -30,6 +30,8 @@ const createRoom = (name: string, version: number) => ({
   createdAt: 0,
 });
 const pulls: string[] = [];
+let hold = false;
+let release = () => {};
 const answers: Record<string, object> = {
   "0": { ...empty, version: 1, members: [{ id: "m1", familyId: "f1", name: "Laras", version: 1 }] },
   "1": { ...empty, version: 2, rooms: [createRoom("keluarga", 2)] },
@@ -42,6 +44,11 @@ Object.assign(globalThis, {
     const since = new URL(url).searchParams.get("since")!;
 
     pulls.push(since);
+
+    if (hold) {
+      hold = false;
+      await new Promise<void>((resolve) => (release = resolve));
+    }
 
     return new Response(JSON.stringify(answers[since]));
   },
@@ -74,6 +81,24 @@ test("given pokes from the hub, the engine pulls after its cursor and keeps rows
   socket.onmessage!({ data: "pong" });
   await waitForPulls();
   assert.deepEqual(pulls, ["0", "1", "2"]);
+
+  sync.stop();
+});
+
+test("given a poke during a pull, the engine pulls once more after it", async () => {
+  pulls.length = 0;
+  hold = true;
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f1", cookie: async () => "s=1" });
+  await waitForPulls();
+  const socket = FakeSocket.last;
+  socket.onopen!();
+  await waitForPulls();
+
+  socket.onmessage!({ data: '{"v":2}' });
+  release();
+  await waitForPulls();
+
+  assert.deepEqual(pulls, ["0", "1"]);
 
   sync.stop();
 });

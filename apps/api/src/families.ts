@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { db } from "./db";
 import { families, members, rooms } from "./db/schema";
 import { signedIn, type AppEnv } from "./member";
+import { toInitials } from "./members";
 import { starterRooms } from "./starter-rooms";
 
 export const incomingSchema = v.object({
@@ -39,7 +40,7 @@ export const familiesApi = new Hono<AppEnv>()
         familyId,
         userId: user.id,
         name: user.name,
-        initials: user.name.trim().charAt(0).toUpperCase(),
+        initials: toInitials(user.name, []),
         color: 0,
         role: "admin",
         display: "standar",

@@ -81,6 +81,27 @@ test("given Bapak is added then Bayu, their initials are B and By", async () => 
   ]);
 });
 
+test("given a member named 😊 Mama, their initials start with 😊", async () => {
+  const laras = await createAdmin("+62812000000421", "Laras");
+
+  const res = await add(laras.cookie, laras.familyId, { name: "😊 Mama", display: "standar", noApp: false });
+
+  expect(res.status).toBe(201);
+  const { id } = await res.json<{ id: string }>();
+  const sync = await fetchSync(laras.cookie, laras.familyId);
+  expect(sync.members.find((m) => m.id === id)?.initials.startsWith("😊")).toBe(true);
+});
+
+test("given 61 invite lookups from one address within a minute, the last answers 429", async () => {
+  const laras = await createAdmin("+62812000000422", "Laras");
+  const lookup = () =>
+    call("/api/invite/NOPE99", { cookie: laras.cookie, headers: { "cf-connecting-ip": "203.0.113.7" } });
+  const responses: Response[] = [];
+  for (let i = 0; i < 61; i++) responses.push(await lookup());
+
+  expect(responses[60].status).toBe(429);
+});
+
 test("given noApp without a WhatsApp number, adding is refused with 400", async () => {
   const laras = await createAdmin("+62812000000403", "Laras");
 
