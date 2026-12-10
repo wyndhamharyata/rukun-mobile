@@ -1,0 +1,152 @@
+# How we work
+
+> [!abstract] At a glance
+> - **One PR per user story, one commit per 1-SP task.** Each task is a GitHub issue, and the PR closes them.
+> - **I make the proof:**
+>   - types and API tests, also run by GitHub Actions
+>   - an emulator run on the local backend
+>   - an evidence table, a hi-fi vs emulator collage, and a video
+>   - a ponytail self-review
+> - **You make the call:** read the diff and the evidence, walk "Cara mencoba" on the emulator, then approve and merge on GitHub.
+> - **After a merge,** I deploy the dev stage and write the day's log.
+> - **Subagents write most of the code.** Executors run DeepSeek V4.1 Flash at low effort and work in parallel. An Opus 5.5 subagent or I verify each result. See §1b.
+
+![How one user story gets done](img/workflow.png)
+
+---
+
+## 1. Who does what
+
+| Step | Me | You |
+|---|---|---|
+| Issues, branch, shared contract | ✅ | |
+| Code and API tests | through executor subagents (§1b) | |
+| `npm run check`, max 3 rounds | ✅ | |
+| Start the emulator, Metro and `sst dev`, each in a Rex pane next to mine | ✅ | watch them |
+| Wipe app data or uninstall the app | only after you say so | ✅ say so |
+| Evidence: table, collage, video | ✅ | |
+| ponytail-review, then fix | ✅ | |
+| Open the PR | ✅ | |
+| Read the diff and the evidence | | ✅ |
+| Walk "Cara mencoba" on the emulator | | ✅ |
+| Approve and merge | | ✅ (merge commit, so the task commits stay) |
+| Deploy the dev stage, smoke check, `log.md` | ✅ | |
+| Deploy production | only at sprint end, after you say go | ✅ go |
+
+> [!danger] Things I never do
+> - Push to `main`. The one exception is the first commit, which holds these docs.
+> - Merge a PR.
+> - Run the emulator, Metro or `sst dev` anywhere except a visible Rex pane.
+> - Stop one of those panes while you're using it.
+> - Wipe app data or uninstall the app without asking.
+> - Commit a temporary demo edit.
+> - Run a long process in the background where you can't see it.
+> - Deploy production before you say go.
+
+## 1b. Agents: who writes the code
+
+![Agents](img/agents.png)
+
+| Role | Model | Does | Never does |
+|---|---|---|---|
+| **Orchestrator** (me) | Opus 5.5 Fast, this session | writes the contract and the briefs, integrates, commits, opens PRs, runs the Rex panes, talks to you | hands off git, Rex panes or anything that leaves this machine |
+| **Executor** | `opencode-go/deepseek-v4.1-flash`, effort `low`, the `executor` agent | builds one brief on exactly the files it names, and runs the check the brief names | commits, pushes, touches the emulator or Rex panes, edits files outside its brief |
+| **Verifier** | `anthropic/claude-opus-5-5` subagent, or me | checks the diff against the brief, runs `npm run check`, drives the emulator, and makes the evidence | rewrites the work; it sends back a fix list |
+
+> [!tip] Rules that make cheap executors safe
+> - **Contract first.** Before fanning out, I write and commit the shared pieces myself: D1 schema, valibot schemas, route list, the UI kit API. Executors build against them.
+> - **No overlapping files.** Parallel briefs never share a file. Shared files such as `package.json`, the schema and the router index are mine.
+> - **Briefs are exact,** because effort is low. Each one gives:
+>   - the goal and the hi-fi screen or mockup
+>   - the files to touch, and only those
+>   - the contract to follow
+>   - the check to run
+>   - the report format: files changed, check output, and anything it couldn't do
+> - **One emulator, one driver.** Screen verification runs one at a time. Code verification can run in parallel.
+> - **Failure:** a verifier's fix list gets one re-brief. If it fails again, I fix it myself.
+> - The 3-round rule for checks applies to every agent.
+
+## 2. Validation levels
+
+| Level | What it checks | Who runs it | When | Proof you see |
+|---|---|---|---|---|
+| **Types** | `tsc` for api, mobile and scripts | me + Actions | every commit and PR | green check |
+| **API tests** | every route: happy path, valibot rejects, 404 for another family, same id twice, sync cursor | me + Actions | every PR | green check + count in the PR |
+| **Screens** | emulator on the local backend, compared with the hi-fi or our mockups | me | every PR with screens | evidence table + collage + video |
+| **Your walk** | "Cara mencoba" steps | you | every PR | your approval |
+| **Dev stage** | deployed Worker answers, one smoke request | me | after each merge | line in `log.md` |
+| **Sprint review** | Laras's full path, Sari through the script, on production | you + me | Friday | demo video, report |
+
+> [!warning] Rules for every check
+> - **Three rounds at most.** After the third, I report the result as it stands and say what I didn't check.
+> - **One run, one collage.** All screenshots from a run go into one image before I read it.
+> - **Long runs stop at about 15 minutes.**
+> - **No extra checks.** Only the ones in this table, or ones you ask for.
+
+## 3. Proof of work: what each PR contains
+
+![What a PR contains](img/pr-anatomy.png)
+
+> [!example] PR sections, in Indonesian
+> 1. **Ringkasan**: what changed, in two to four lines.
+> 2. **Tasks**: `Closes #…` for each task issue.
+> 3. **Bukti**: what proves it works.
+>    - The evidence table: step, expected, seen, OK.
+>    - The API test count.
+>    - Links to the collage and the video.
+> 4. **Cara mencoba**: numbered steps, each with "Terlihat:" (what you should see).
+> 5. **Belum dicek**: what I didn't prove.
+> 6. **Catatan review**: what ponytail-review found and what I left on purpose.
+
+> [!info] Where evidence lives
+> - `docs/sprint-1/evidence/<story>/` holds:
+>   - `plan.md`: run plan and evidence table
+>   - `collage.png`
+>   - `actions.jsonl`: every tap, timed, from `drive.py`
+> - **Videos** go on one GitHub release, `sprint-1-evidence`, and the PR links to them. Git keeps every version of a file forever, so videos would make every clone heavy.
+> - The sprint report reuses the collages.
+
+## 4. How you test a PR
+
+> [!tip] What runs where (I start all three, you watch)
+> | Rex pane | Runs |
+> |---|---|
+> | **emulator** | `emulator -avd Pixel_Lite_API35`: Android 15, Google APIs, keyboard on. I don't touch your other AVDs. |
+> | **api** | `sst dev`: the local Worker, D1 and the family hubs. Login links print here. |
+> | **metro** | `npx expo start`: Metro for the Rukun dev build. |
+>
+> I open them with `rex split … --focus=false`, so your focus stays where it is, and read their output with `rex capture`. Before I stop one, I check that the pane is mine and that you're done with it.
+
+> [!tip] Helpers you'll see in "Cara mencoba"
+> | Command | What it does |
+> |---|---|
+> | `npm run check` | Types + API tests, the same as Actions. |
+> | `npm run sms -- '<link>'` | Sends a link to the emulator as an SMS. You open Messages and tap it, so it goes through the real App Link path, unlike `am start`, which skips it. |
+> | `npm run seed` | Creates the Anindita family on the backend you're on. |
+> | `npm run as -- sari "Siap, saya pesan kuenya"` | Posts a message as Sari. |
+>
+> **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run sms`.
+
+> [!note] Debug builds and App Links
+> A debug build isn't signed with the key listed in `assetlinks.json`, so Android won't open our links in it by itself. I approve the domain for the test with `pm set-app-links`. That proves the app handles the link. It doesn't prove the release-key check, and every PR says so under Belum dicek.
+
+## 5. Environments
+
+| Stage | Where | When | Login links |
+|---|---|---|---|
+| **local** | `sst dev` in the **api** Rex pane | while building and testing a PR | printed in the pane |
+| **dev** | workers.dev | deployed by me after each merge | `npx sst logs --stage dev` |
+| **production** | `rukun.mwyndham.dev` | once, at sprint end, after your go | same, `--stage production` |
+
+## 6. Names and formats
+
+| Thing | Format | Example |
+|---|---|---|
+| Issue | `<task>: <title>`, milestone **Sprint 1**, label with the story | `1.3a: API undangan dan status anggota` · `US01` |
+| Branch | `s1/<story>-<slug>` | `s1/1.3-undangan` |
+| Commit | `<task>: <what>`, in English, `Refs #n` | `1.3a: join and claim a member row` |
+| PR | `<story> · <story title>`, in Indonesian | `1.3 · Link undangan dan status anggota` |
+| Log | one entry per work day: **Selesai · Rencana · Hambatan**, in Indonesian, with PR links | `docs/sprint-1/log.md` |
+
+> [!question] Language choice
+> PRs, issues and the log are in Indonesian, because the lecturer reads them and the report reuses them. Code, comments and commits are in English. Tell me if you want it the other way.

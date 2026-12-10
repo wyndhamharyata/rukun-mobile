@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.seq{--n:5}.life{border-left:2px dashed #bdbdb8}</style></head>
+<body>
+<h1>sync · one message from Laras to Sari</h1>
+<div class="legend"><span>The phone shows the message at once. D1 decides the order. The hub only says "something changed"; each phone then pulls what is newer than its cursor, so nothing arrives out of order or goes missing.</span></div>
+<div class="seq">
+  <div class="lanes">
+    <div>Laras's phone<small>TanStack DB</small></div>
+    <div>Worker<small>Hono v5 + Better Auth</small></div>
+    <div>D1<small>all data</small></div>
+    <div>Family hub DO<small>sockets only</small></div>
+    <div>Sari's phone<small>TanStack DB</small></div>
+  </div>
+  <div class="rows-seq">
+    <div class="life" style="left:10%"></div><div class="life" style="left:30%"></div><div class="life" style="left:50%"></div><div class="life" style="left:70%"></div><div class="life" style="left:90%"></div>
+    <div class="act" style="--a:0"><div class="bx o"><span class="n">1</span>taps send · row shows at once, dimmed</div></div>
+    <div class="msg" style="--a:0;--b:1"><div class="lb"><span class="n">2</span>POST messages {id, room, body}</div><div class="ln"></div></div>
+    <div class="act" style="--a:1"><div class="bx"><span class="n">3</span>session → Laras, member of F1</div></div>
+    <div class="msg" style="--a:1;--b:2"><div class="lb"><span class="n">4</span>one transaction: version 41 → 42 · INSERT v42</div><div class="ln"></div></div>
+    <div class="act" style="--a:2"><div class="bx o"><span class="n">5</span>same id twice = no-op</div></div>
+    <div class="msg" style="--a:1;--b:3"><div class="lb"><span class="n">6</span>poke(F1, v42)</div><div class="ln"></div></div>
+    <div class="msg rtl" style="--a:0;--b:3"><div class="lb"><span class="n">7</span>{v: 42}</div><div class="ln"></div></div>
+    <div class="msg" style="--a:3;--b:4"><div class="lb"><span class="n">7</span>{v: 42}</div><div class="ln"></div></div>
+    <div class="msg rtl" style="--a:1;--b:4"><div class="lb"><span class="n">8</span>GET sync?since=41</div><div class="ln"></div></div>
+    <div class="msg" style="--a:1;--b:4"><div class="lb"><span class="n">9</span>rows with family F1 and version &gt; 41 · cursor 42</div><div class="ln"></div></div>
+    <div class="act" style="--a:4"><div class="bx g"><span class="n">10</span>message appears · unread +1</div></div>
+    <div class="act" style="--a:0"><div class="bx g"><span class="n">10</span>pulls the same way · same id: dimmed → sent</div></div>
+    <div class="sep"><span><b>later · Sari's phone was offline for an hour</b></span></div>
+    <div class="msg rtl" style="--a:3;--b:4"><div class="lb"><span class="n">11</span>socket reconnects</div><div class="ln"></div></div>
+    <div class="msg rtl" style="--a:1;--b:4"><div class="lb"><span class="n">12</span>GET sync?since=40</div><div class="ln"></div></div>
+    <div class="msg" style="--a:1;--b:4"><div class="lb"><span class="n">13</span>everything newer than 40 · cursor 42</div><div class="ln"></div></div>
+  </div>
+</div>
+</body></html>

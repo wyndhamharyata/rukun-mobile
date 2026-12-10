@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.cv { position: relative; width: 1520px; height: 720px; }
+.pn { position: absolute; border: 2px solid var(--ink); background: var(--bg); }
+.pn > .pt { font: 700 14px var(--mono); background: var(--ink); color: #fff; padding: 6px 10px; }
+.bx { position: absolute; background: #fff; border: 1.5px solid var(--ink); padding: 10px 12px; font-size: 13.5px; line-height: 1.35; }
+.bx.later { border-style: dashed; background: #fbfbfa; color: #45453f; }
+.bx h4 { margin: 0 0 6px; font: 700 14px var(--mono); display: flex; gap: 8px; align-items: center; }
+.bx ul { margin: 0; padding-left: 16px; }
+.bx li { margin: 3px 0; }
+.bx li.l { color: var(--mute); }
+.bx code { font: 12.5px var(--mono); background: var(--bg); padding: 0 3px; }
+svg { position: absolute; inset: 0; overflow: visible; }
+.al { font: 12.5px var(--mono); fill: var(--ink); }
+.al.m { fill: var(--mute); }
+</style></head>
+<body>
+<h1>architecture · what runs where</h1>
+<div class="legend">
+  <span><i class="sw"></i>built in sprint 1</span>
+  <span><i class="sw" style="border-style:dashed"></i>later sprint (designed now so S1 doesn't block it)</span>
+</div>
+<div class="cv">
+  <div class="pn" style="left:0;top:0;width:430px;height:700px"><div class="pt">PHONE · Android · Expo SDK 58</div></div>
+  <div class="bx" style="left:20px;top:50px;width:390px;height:440px">
+    <h4>Rukun app <b class="s s1">S1</b></h4>
+    <ul>
+      <li><b>expo-router</b> screens: A1, A2, A2b, A3, M0, 01, 02, B1, J1, J2, 04, R1, 05, P1, H0</li><li><b>App Links</b>: login and invite links open the app directly</li>
+      <li><b>Better Auth client</b> + Expo plugin: session cookie in SecureStore, sent on every API call and on the socket</li>
+      <li><b>TanStack DB</b> collections: members, rooms, messages, reads. Screens read them with live queries</li>
+      <li><b>Sync adapter</b>: one WebSocket for pokes; on a poke it pulls everything newer than its cursor</li>
+      <li><b>Writes</b>: POST with the row's own id as idempotency key, shown at once (optimistic)</li>
+      <li class="l">S2: expo-notifications push token</li>
+      <li class="l">later: SQLite persistence + offline outbox (TanStack's Expo package needs expo-sqlite 57; SDK 58 ships 58)</li>
+    </ul>
+  </div>
+  <div class="bx" style="left:20px;top:520px;width:390px;height:150px">
+    <h4>Chrome <b class="s s1">S1</b></h4>
+    <ul><li>only when the app is not installed: W1 shows the family and the code to type after installing</li></ul>
+  </div>
+
+  <div class="pn" style="left:540px;top:0;width:560px;height:700px"><div class="pt">CLOUDFLARE · one Worker, deployed with SST</div></div>
+  <div class="bx" style="left:560px;top:50px;width:520px;height:220px">
+    <h4>Worker · Hono v5 <b class="s s1">S1</b></h4>
+    <ul>
+      <li><code>/api/auth/*</code> Better Auth phone plugin: a login link + code, printed to the Worker log in S1</li>
+      <li><code>/api/*</code> valibot-checked writes → one D1 transaction (row + family version bump) → poke the family hub</li>
+      <li><code>/api/f/:id/sync</code> pull since a cursor; <code>/api/f/:id/ws</code> socket, handed to the family hub</li>
+      <li><code>/i/:code</code>, <code>/m</code> fallback pages in Hono JSX; <code>assetlinks.json</code> so Android opens these links in the app</li>
+    </ul>
+  </div>
+  <div class="bx" style="left:560px;top:300px;width:340px;height:370px">
+    <h4>D1 · one database · region apac <b class="s s1">S1</b></h4>
+    <ul>
+      <li>Better Auth: user, session, account, verification</li>
+      <li>families (with a <b>version</b> counter), members, rooms, messages, room_reads, invite codes</li>
+      <li>every row carries <code>family_id</code> and the version it last changed at</li>
+      <li>cross-family SQL works: pilot metrics, WhatsApp reply lookup</li>
+      <li class="l">S2: tasks, push tokens per session</li>
+    </ul>
+  </div>
+  <div class="bx" style="left:920px;top:300px;width:160px;height:180px">
+    <h4>Family hub <b class="s s1">S1</b></h4>
+    <ul><li>Durable Object, one per family</li><li><b>no data</b>, only sockets (hibernation)</li><li>pokes phones</li></ul>
+  </div>
+  <div class="bx later" style="left:920px;top:510px;width:160px;height:160px">
+    <h4>Queue <b class="s s2">S2</b></h4>
+    <ul><li>notifier, retries</li><li>receipts after 15 min</li></ul>
+  </div>
+
+  <div class="pn" style="left:1180px;top:0;width:340px;height:700px"><div class="pt">OUTSIDE</div></div>
+  <div class="bx later" style="left:1200px;top:300px;width:300px;height:150px">
+    <h4>Expo Push API <b class="s s2">S2</b></h4>
+    <ul><li>→ FCM → Sari's lock screen (screen 10)</li><li>needs a Firebase project for Android</li></ul>
+  </div>
+  <div class="bx later" style="left:1200px;top:490px;width:300px;height:130px">
+    <h4>WhatsApp / SMS <b class="s s4">S4</b></h4>
+    <ul><li>reminders to Bapak (screen 12)</li><li>later: OTP codes too</li></ul>
+  </div>
+
+  <svg viewBox="0 0 1520 720" width="1520" height="720">
+    <defs>
+      <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+      <marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#62625e"/></marker>
+    </defs>
+    <line x1="410" y1="105" x2="558" y2="105" stroke="#1a1a1a" stroke-width="2" marker-end="url(#h)"/>
+    <text class="al" x="438" y="97">HTTPS auth</text>
+    <line x1="410" y1="165" x2="558" y2="165" stroke="#1a1a1a" stroke-width="2" marker-end="url(#h)"/>
+    <text class="al" x="438" y="157">writes · pull</text>
+    <line x1="412" y1="225" x2="558" y2="225" stroke="#1a1a1a" stroke-width="2" marker-start="url(#h)" marker-end="url(#h)"/>
+    <text class="al" x="438" y="217">WSS pokes</text>
+    <line x1="410" y1="590" x2="500" y2="590" stroke="#1a1a1a" stroke-width="2"/>
+    <line x1="500" y1="590" x2="500" y2="255" stroke="#1a1a1a" stroke-width="2"/>
+    <line x1="500" y1="255" x2="558" y2="255" stroke="#1a1a1a" stroke-width="2" marker-end="url(#h)"/>
+    <text class="al" x="438" y="582">GET /i, /m</text>
+    <line x1="730" y1="270" x2="730" y2="298" stroke="#1a1a1a" stroke-width="2" marker-end="url(#h)"/>
+    <text class="al" x="738" y="290">read / write</text>
+    <line x1="1000" y1="270" x2="1000" y2="298" stroke="#1a1a1a" stroke-width="2" marker-end="url(#h)"/>
+    <text class="al" x="1008" y="290">poke</text>
+    <line x1="1090" y1="260" x2="1090" y2="590" stroke="#62625e" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="1090" y1="590" x2="1083" y2="590" stroke="#62625e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#hm)"/>
+    <line x1="1080" y1="560" x2="1198" y2="400" stroke="#62625e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#hm)"/>
+    <line x1="1080" y1="640" x2="1198" y2="560" stroke="#62625e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#hm)"/>
+  </svg>
+</div>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.gh { display: grid; grid-template-columns: 1fr 520px; gap: 28px; align-items: start; }
+.pr { border: 1.5px solid var(--ink); background: #fff; }
+.pr .top { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.pr .top .tt { font: 700 20px var(--sans); }
+.pr .top .mt { font: 13px var(--mono); color: var(--mute); margin-top: 4px; }
+.pill { display: inline-block; background: var(--ok); color: #fff; font: 700 12px var(--mono); padding: 3px 9px; border-radius: 10px; margin-right: 8px; }
+.sec { padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.sec:last-child { border-bottom: 0; }
+.sec h3 { margin: 0 0 8px; font: 700 15px var(--mono); }
+.sec h3 .k { display: inline-block; font: 700 11px var(--mono); color: #fff; padding: 2px 6px; margin-left: 8px; vertical-align: 2px; }
+.sec ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.ck { list-style: none; padding-left: 0 !important; }
+.ck li::before { content: "☐ "; font-family: var(--mono); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font: 700 12px var(--mono); background: var(--ink); color: #fff; padding: 5px 8px; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.okc { color: #2b7a38; font: 700 12px var(--mono); }
+.ci { display: flex; flex-direction: column; gap: 6px; font: 13px var(--mono); }
+.ci div::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.side h4 { font: 700 15px var(--mono); margin: 0 0 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 1.5px solid var(--ink); padding: 10px; background: #fff; }
+.pair img { width: 100%; border: 1px solid var(--line); border-radius: 10px; display: block; }
+.pair .emu { aspect-ratio: 494/1044; border: 1.5px dashed var(--acc); border-radius: 10px; display: grid; place-items: center; text-align: center; font: 700 13px var(--mono); color: var(--acc); background: #fff3ec; padding: 10px; }
+.pair .cap { font: 700 12px var(--mono); text-align: center; margin-top: 4px; }
+.files { margin-top: 18px; font: 13px/1.6 var(--mono); border: 1.5px solid var(--ink); padding: 10px 12px; background: #fff; }
+</style></head>
+<body>
+<h1>what a PR contains · example for story 1.3</h1>
+<div class="legend"><span>Written in Indonesian, because the lecturer reads it. You test from "Cara mencoba" alone; nothing else is needed.</span></div>
+<div class="gh">
+  <div class="pr">
+    <div class="top"><div class="tt">1.3 · Link undangan dan status anggota</div><div class="mt"><span class="pill">✓ checks passed</span>s1/1.3-undangan → main · 2 commits · Closes #9 #10</div></div>
+    <div class="sec"><h3>Ringkasan</h3><ul><li>Layar 02 Undang anggota, B1 Tambah anggota, J1 Pratinjau, J2 Siapa Anda?</li><li>API anggota, undangan, gabung dan klaim baris; halaman W1 (Hono JSX)</li></ul></div>
+    <div class="sec"><h3>Bukti<span class="k" style="background:var(--acc)">PROOF</span></h3>
+      <table><tr><th>langkah</th><th>diharapkan</th><th>terlihat</th><th></th></tr>
+        <tr><td>Laras tambah Mama, Sederhana</td><td>baris Mama DIUNDANG</td><td>baris Mama DIUNDANG, 10.14.02</td><td class="okc">OK</td></tr>
+        <tr><td>Sari buka link undangan</td><td>J1 Keluarga Anindita</td><td>J1, 10 anggota</td><td class="okc">OK</td></tr>
+        <tr><td>Sari pilih "Sari"</td><td>02 Laras: Sari BERGABUNG</td><td>BERGABUNG tanpa reload</td><td class="okc">OK</td></tr>
+        <tr><td>keluarga lain buka link</td><td>error layar penuh</td><td>"Anda sudah di Keluarga Wijaya"</td><td class="okc">OK</td></tr></table>
+      <ul style="margin-top:8px"><li>Kolase: <code>docs/sprint-1/evidence/1.3/collage.png</code> · video: rilis <code>sprint-1-evidence</code></li><li>API test: 31 lulus, termasuk 404 untuk keluarga lain</li></ul></div>
+    <div class="sec"><h3>Cara mencoba<span class="k" style="background:var(--ok)">YOU</span></h3>
+      <ul class="ck"><li>Pane Rex <b>emulator</b>, <b>api</b> dan <b>metro</b> sudah berjalan</li><li>Buka Rukun sebagai Laras → Saya → Anggota → TAMBAH ANGGOTA: "Mama", Sederhana → SIMPAN. Terlihat: baris Mama DIUNDANG</li><li><code>npm run sms -- invite</code> → buka Messages, ketuk link. Terlihat: J1 Keluarga Anindita</li><li>Masuk sebagai Sari, pilih "Sari" → INI SAYA. Terlihat: 04 Ruang; di layar Laras, Sari BERGABUNG</li></ul></div>
+    <div class="sec"><h3>Belum dicek</h3><ul><li>App Links dengan kunci rilis (debug build memakai <code>pm set-app-links</code>)</li></ul></div>
+  </div>
+  <div class="side">
+    <h4>GitHub Actions</h4>
+    <div class="ci"><div>typecheck · api, mobile, scripts</div><div>api tests · 31 passed</div></div>
+    <h4 style="margin-top:22px">collage.png · one per run</h4>
+    <div class="pair">
+      <div><img src="hifi/02.jpg"><div class="cap">hi-fi 02</div></div>
+      <div><div class="emu">emulator screenshot of 02, same moment</div><div class="cap">emulator</div></div>
+    </div>
+    <div class="files">docs/sprint-1/evidence/1.3/<br>├─ plan.md &nbsp;&nbsp;run plan + evidence table<br>├─ collage.png<br>└─ actions.jsonl &nbsp;every tap, timed</div>
+  </div>
+</div>
+</body></html>

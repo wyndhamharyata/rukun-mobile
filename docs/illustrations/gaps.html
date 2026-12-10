@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.scr { position: relative; width: 303px; margin: 0 auto 14px; }
+.scr img { width: 303px; display: block; border: 1px solid var(--line); border-radius: 14px; }
+.cap2 { font: 700 15px var(--mono); margin-bottom: 10px; text-align: center; }
+ul.g { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.35; }
+ul.g li { display: grid; grid-template-columns: 38px 1fr; gap: 6px; padding: 7px 0; border-top: 1px solid var(--line); }
+ul.g b { font: 700 11px/20px var(--mono); color: #fff; text-align: center; height: 20px; border-radius: 10px; }
+.cr b, b.cr { background: var(--red); } .cy b, b.cy { background: #c98a00; } .cb b, b.cb { background: var(--blue); }
+.off { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 8px; }
+.off h3 { font: 700 14px var(--mono); margin: 0 0 4px; padding: 6px 10px; color: #fff; }
+.legend b { display: inline-block; width: 30px; height: 20px; border-radius: 10px; }
+</style></head>
+<body>
+<h1>gaps on the real hi-fi screens</h1>
+<div class="legend">
+  <span><b class="cr"></b>fix in sprint 1 (G)</span>
+  <span><b class="cy"></b>needs your decision (D)</span>
+  <span><b class="cb"></b>later, goes to the backlog (L)</span>
+</div>
+
+<div class="cols">
+  <div>
+    <div class="cap2">01 Keluarga baru</div>
+    <div class="scr"><img src="hifi/01.jpg">
+      <span class="marker mk-r" style="left:93%;top:37%">G14</span>
+      <span class="marker mk-r" style="left:3%;top:45%">G15</span>
+      <span class="marker mk-b" style="left:93%;top:51.6%">L1</span>
+    </div>
+    <ul class="g">
+      <li class="cr"><b>G14</b>All three toggles can be off, so the room list starts empty. We show an empty state with TAMBAH RUANG.</li>
+      <li class="cr"><b>G15</b>Page 9 gives colours for three rooms only. A fourth room takes the next colour from a fixed palette.</li>
+      <li class="cb"><b>L1</b>The line says rooms can be renamed later, but nothing renames a room.</li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="cap2">02 Undang anggota</div>
+    <div class="scr"><img src="hifi/02.jpg">
+      <span class="marker mk-r" style="left:66%;top:27.5%">G9</span>
+      <span class="marker mk-y" style="left:50%;top:39%">D2</span>
+      <span class="marker mk-r" style="left:92%;top:56%">G6</span>
+      <span class="marker mk-y" style="left:94%;top:63%">D1</span>
+      <span class="marker mk-r" style="left:8%;top:93%">G3</span>
+      <span class="marker mk-r" style="left:92%;top:93%">G8</span>
+    </div>
+    <ul class="g">
+      <li class="cr"><b>G3</b>One link for the whole family, but one row per person. Nothing says which row a joiner is, so Mama would appear twice. We add "Siapa Anda?" (J2).</li>
+      <li class="cr"><b>G6</b>TAMBAH ANGGOTA opens nothing. We add B1.</li>
+      <li class="cr"><b>G8</b>Step 2 of 2 has no way out. We add SELESAI.</li>
+      <li class="cr"><b>G9</b>Right after creating the family nobody has joined, so BERGABUNG can't show yet. This list is also unreachable later; Saya → Anggota opens it.</li>
+      <li class="cy"><b>D1</b>The line promises WhatsApp reminders. They are Rukun Plus and sprint 4. Kept as designed for now.</li>
+      <li class="cy"><b>D2</b>Laras sets Mama to Sederhana here, but page 2 says each member chooses on 03. Who decides?</li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="cap2">04 Ruang</div>
+    <div class="scr"><img src="hifi/04.jpg">
+      <span class="marker mk-r" style="left:90%;top:4%">G12</span>
+      <span class="marker mk-r" style="left:74%;top:19%">G13</span>
+      <span class="marker mk-r" style="left:92%;top:85%">G7</span>
+      <span class="marker mk-r" style="left:17%;top:91%">G11</span>
+      <span class="marker mk-r" style="left:79%;top:91%">G10</span>
+    </div>
+    <ul class="g">
+      <li class="cr"><b>G7</b>TAMBAH RUANG opens nothing. We add R1.</li>
+      <li class="cr"><b>G10</b>Saya has no design, so logout has no home. We add P1.</li>
+      <li class="cr"><b>G11</b>Hari ini has nothing to show until tasks exist (S2). We add an empty state.</li>
+      <li class="cr"><b>G12</b>Search is drawn but comes in S4. Shown disabled.</li>
+      <li class="cr"><b>G13</b>No rule for "09.12 / SEL / SEN" past a week, for when the badge clears, or for initials like B and By. We define them.</li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="cap2">05 Ruang chat</div>
+    <div class="scr"><img src="hifi/05.jpg">
+      <span class="marker mk-b" style="left:66%;top:4%">L2</span>
+      <span class="marker mk-y" style="left:44%;top:10%">D3</span>
+      <span class="marker mk-r" style="left:90%;top:3.6%">G12</span>
+      <span class="marker mk-r" style="left:50%;top:28%">G16</span>
+      <span class="marker mk-r" style="left:82%;top:49%">G13</span>
+      <span class="marker mk-r" style="left:96%;top:56%">G12</span>
+      <span class="marker mk-b" style="left:50%;top:86%">L6</span>
+      <span class="marker mk-r" style="left:74%;top:89%">G12</span>
+    </div>
+    <ul class="g">
+      <li class="cr"><b>G12</b>Search, "…" and the mic are drawn but built later. Shown disabled.</li>
+      <li class="cr"><b>G13</b>Date separators need the same date rule as 04.</li>
+      <li class="cr"><b>G16</b>No loading, empty, failed-to-send or offline states. We add minimal ones.</li>
+      <li class="cy"><b>D3</b>"10 anggota": every room is the whole family, so Ibu sees her own birthday planning.</li>
+      <li class="cb"><b>L2</b>Tapping the header opens nothing: no room info, members, rename or delete.</li>
+      <li class="cb"><b>L6</b>A sent message can't be edited or deleted.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>not on any hi-fi screen</h2>
+<div class="off">
+  <div><h3 style="background:var(--red)">fix in sprint 1</h3><ul class="g cr">
+    <li><b>G1</b>No login screens. We add A1, A2 (tap the link), A2b (type the code) and A3. Links, not codes, because older members struggle to type codes (lecturer feedback).</li>
+    <li><b>G2</b>A signed-in user with no family has nowhere to go. We add M0.</li>
+    <li><b>G4</b>Joining has no screens and no error states. We add W1, J1, J2, J!.</li>
+    <li><b>G5</b>A link opens Chrome, not the app, and does nothing useful if the app isn't installed. App Links open the app directly; W1 shows the code to type after installing.</li>
+    <li><b>G17</b>No error states are designed anywhere. We add four patterns: inline, full screen, in place, status.</li>
+  </ul></div>
+  <div><h3 style="background:#c98a00">needs your decision</h3><ul class="g cy">
+    <li><b>D4</b>What is a Kabar on 04S: every message, Laras's posts, or flagged announcements? Before S2.</li>
+    <li><b>D5</b>Sederhana has no Saya tab, so Mama can't log out or switch back. Before S2.</li>
+    <li><b>D6</b>Which screen does tapping push 10 open? Before S2.</li>
+    <li><b>D7</b>Backlog and sprint plan disagree on the sprint for 6.2, 4.3 and 8.1.</li>
+    <li><b>D8</b>A2 says "Cek WhatsApp", but WhatsApp or SMS depends on research 8.1. S1 only prints to the log.</li>
+  </ul></div>
+  <div><h3 style="background:var(--blue)">later</h3><ul class="g cb">
+    <li><b>L3</b>No push for new chat messages, only for tasks (4.3).</li>
+    <li><b>L4</b>Remove a member, leave, hand over admin, delete the account, undo a wrong pick on J2.</li>
+    <li><b>L5</b>The invite code can't be revoked or regenerated.</li>
+    <li><b>L7</b>Catatan on 06 has no screen and no backlog item.</li>
+    <li><b>L8</b>Telepon (6.4) has no design. Phone login now supplies the numbers.</li>
+    <li><b>L9</b>No date picker design for the deadline on 07.</li>
+    <li><b>L10</b>When Bapak installs the app, his WhatsApp number could link him without J2.</li>
+    <li><b>L11</b>01 and 02 were never usability-tested.</li>
+    <li><b>L12</b>W1 says "pasang Rukun" but there is no store listing or APK link yet.</li>
+  </ul></div>
+</div>
+</body></html>

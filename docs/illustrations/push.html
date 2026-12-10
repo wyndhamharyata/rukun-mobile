@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.seq{--n:5}.life{border-left:2px dashed #bdbdb8}</style></head>
+<body>
+<h1>push · sprint 2 design, nothing built in sprint 1</h1>
+<div class="legend"><span>One queue fans out to every channel. The app channel uses Expo Push; Bapak's channel uses WhatsApp in sprint 4.</span></div>
+<div class="seq">
+  <div class="lanes">
+    <div>Laras's phone</div>
+    <div>Worker + D1</div>
+    <div>Queue · notifier</div>
+    <div>Expo Push → FCM</div>
+    <div>Sari's phone</div>
+  </div>
+  <div class="rows-seq">
+    <div class="life" style="left:10%"></div><div class="life" style="left:30%"></div><div class="life" style="left:50%"></div><div class="life" style="left:70%"></div><div class="life" style="left:90%"></div>
+    <div class="msg" style="--a:0;--b:1"><div class="lb"><span class="n">1</span>POST task {PIC Sari, deadline}</div><div class="ln"></div></div>
+    <div class="act" style="--a:1"><div class="bx o"><span class="n">2</span>INSERT task in D1 · poke hub → card under the message (09)</div></div>
+    <div class="msg" style="--a:1;--b:2"><div class="lb"><span class="n">3</span>enqueue {to: Sari, kind: task}</div><div class="ln"></div></div>
+    <div class="act" style="--a:2"><div class="bx"><span class="n">4</span>Sari's push tokens from D1</div></div>
+    <div class="msg" style="--a:2;--b:3"><div class="lb"><span class="n">5</span>POST /push/send</div><div class="ln"></div></div>
+    <div class="msg" style="--a:3;--b:4"><div class="lb"><span class="n">6</span>lock screen (10)</div><div class="ln"></div></div>
+    <div class="act" style="--a:2"><div class="bx"><span class="n">7</span>15 min later: receipts · drop dead tokens</div></div>
+    <div class="sep"><span><b>Bapak has no app · channel WhatsApp · sprint 4</b></span></div>
+    <div class="act" style="--a:2"><div class="bx o"><span class="n">8</span>same queue → WhatsApp / SMS (screen 12)</div></div>
+  </div>
+</div>
+</body></html>

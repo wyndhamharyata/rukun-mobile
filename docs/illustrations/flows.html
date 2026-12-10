@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.lane { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: center; padding: 16px 0; border-top: 1.5px solid var(--line); }
+.lane:first-of-type { border-top: 2px solid var(--ink); }
+.who { font: 700 15px/1.3 var(--mono); }
+.who small { display: block; font: 12.5px/1.35 var(--sans); color: var(--mute); margin-top: 4px; }
+.chain { flex-wrap: wrap; row-gap: 14px; }
+.card.mini { width: 150px; }
+.end { font: 700 12px var(--mono); background: var(--ok); color: #fff; padding: 5px 8px; }
+</style></head>
+<body>
+<h1>flows in sprint 1 · who taps what</h1>
+<div class="legend">
+  <span><i class="sw"></i>hi-fi screen</span><span><i class="sw new"></i>new screen</span><span><i class="sw sys"></i>outside the app</span>
+  <span>small text over an arrow = the button tapped</span>
+</div>
+
+<div class="lane">
+  <div class="who">Laras, new<small>creates the family, adds Mama and Bapak, shares the link, sends the first message</small></div>
+  <div class="chain">
+    <div class="card mini new"><div class="ph">A1</div><div><div class="t">A1 Masuk</div><div class="d">0812…</div></div></div><span class="ar"><small>KIRIM LINK</small>→</span>
+    <div class="card mini new"><div class="ph">A2</div><div><div class="t">A2</div><div class="d">Cek WhatsApp</div></div></div><span class="ar">→</span>
+    <div class="card mini sys"><div class="ph">WA</div><div><div class="t">message</div><div class="d">S1: Worker log</div></div></div><span class="ar"><small>tap link</small>→</span>
+    <div class="card mini new"><div class="ph">A3</div><div><div class="t">A3 Nama</div><div class="d">"Laras"</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">M0</div><div><div class="t">M0 Mulai</div></div></div><span class="ar"><small>BUAT</small>→</span>
+    <div class="card mini"><img src="hifi/01.jpg"><div><div class="t">01</div><div class="d">"Keluarga Anindita"</div></div></div><span class="ar"><small>LANJUT</small>→</span>
+    <div class="card mini"><img src="hifi/02.jpg"><div><div class="t">02</div><div class="d">Laras ADMIN</div></div></div><span class="ar"><small>TAMBAH ×2</small>→</span>
+    <div class="card mini new"><div class="ph">B1</div><div><div class="t">B1</div><div class="d">Mama: Sederhana · Bapak: tanpa aplikasi</div></div></div><span class="ar"><small>BAGIKAN</small>→</span>
+    <div class="card mini sys"><div class="ph">WA</div><div><div class="t">WA group</div><div class="d">link pasted</div></div></div><span class="ar"><small>SELESAI</small>→</span>
+    <div class="card mini"><img src="hifi/04.jpg"><div><div class="t">04</div><div class="d">3 rooms</div></div></div><span class="ar">→</span>
+    <div class="card mini"><img src="hifi/05.jpg"><div><div class="t">05</div><div class="d">sends the message</div></div></div><span class="end">done</span>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="who">Sari, has the app<small>taps the invite link in the WhatsApp group while signed out; Android opens the app, not Chrome</small></div>
+  <div class="chain">
+    <div class="card mini sys"><div class="ph">WA</div><div><div class="t">WA group</div><div class="d">taps link</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">A1</div><div><div class="t">A1 → A2</div><div class="d">app opened directly, code kept</div></div></div><span class="ar"><small>tap login link</small>→</span>
+    <div class="card mini new"><div class="ph">J1</div><div><div class="t">J1</div><div class="d">GABUNG</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">J2</div><div><div class="t">J2</div><div class="d">taps "Sari"</div></div></div><span class="ar"><small>INI SAYA</small>→</span>
+    <div class="card mini"><img src="hifi/05.jpg"><div><div class="t">04 → 05</div><div class="d">sees Laras's message live</div></div></div><span class="end">done</span>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="who">Sari, no app yet<small>installs from the link. Android drops the code on install, so she types it</small></div>
+  <div class="chain">
+    <div class="card mini new"><div class="ph">W1</div><div><div class="t">W1 web</div><div class="d">reads the code</div></div></div><span class="ar"><small>install</small>→</span>
+    <div class="card mini new"><div class="ph">A1</div><div><div class="t">A1 → A2</div><div class="d">tap login link</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">A3</div><div><div class="t">A3 Nama</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">M0</div><div><div class="t">M0</div><div class="d">types the code</div></div></div><span class="ar"><small>GABUNG</small>→</span>
+    <div class="card mini new"><div class="ph">J1</div><div><div class="t">J1 → J2</div><div class="d">taps "Sari"</div></div></div><span class="ar">→</span>
+    <div class="card mini"><img src="hifi/04.jpg"><div><div class="t">04</div></div></div><span class="end">done</span>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="who">Someone not on the list<small>a cousin Laras forgot to add</small></div>
+  <div class="chain">
+    <div class="card mini new"><div class="ph">J2</div><div><div class="t">J2</div><div class="d">"Nama saya belum ada"</div></div></div><span class="ar">→</span>
+    <div class="card mini new"><div class="ph">A3</div><div><div class="t">A3 Nama</div><div class="d">new row</div></div></div><span class="ar">→</span>
+    <div class="card mini"><img src="hifi/04.jpg"><div><div class="t">04</div></div></div><span class="end">done</span>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="who">Returning, and logout</div>
+  <div class="chain">
+    <div class="card mini new"><div class="ph">L0</div><div><div class="t">L0</div><div class="d">session OK</div></div></div><span class="ar">→</span>
+    <div class="card mini"><img src="hifi/04.jpg"><div><div class="t">04</div></div></div>
+    <span class="ar" style="margin:0 24px">·</span>
+    <div class="card mini new"><div class="ph">P1</div><div><div class="t">P1 Saya</div></div></div><span class="ar"><small>KELUAR</small>→</span>
+    <div class="card mini new"><div class="ph">A1</div><div><div class="t">A1</div></div></div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>error states · four patterns</h1>
+<div class="legend"><span>Red marks the problem; the words say what to do next; a button fixes it where one can. Text on red tint is #A8281E (6:1 contrast).</span></div>
+<div class="phones">
+
+  <div class="mock"><div class="cap"><b>1</b>Inline · a field is wrong</div>
+    <div class="phone">
+      <div class="sb"><span>9:31</span><span>82%</span></div>
+      <div class="hd"><span class="ic">‹</span><div class="ti">Masukkan kode</div></div>
+      <div class="bd">
+        <div class="lab">Kode untuk 0812 3456 7890</div>
+        <div class="otp bad"><span>4</span><span>8</span><span>1</span><span>9</span><span>0</span><span>3</span></div>
+        <div class="ferr"><span class="eic">!</span><span>Kode salah. Coba lagi, sisa 2 kali.</span></div>
+      </div>
+      <div class="foot"><div class="btn">Masuk</div></div>
+    </div>
+  </div>
+
+  <div class="mock"><div class="cap"><b>2</b>Full screen · can't continue</div>
+    <div class="phone">
+      <div class="sb"><span>9:52</span><span>80%</span></div>
+      <div class="hd"><span class="ic">‹</span><div class="ti">Masuk</div></div>
+      <div class="bd">
+        <div class="errstate">
+          <div class="etile">!</div>
+          <div class="eh">Link masuk sudah kedaluwarsa</div>
+          <div class="et">Minta link baru, lalu ketuk dalam 15 menit.</div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn">Kirim link baru</div></div>
+    </div>
+  </div>
+
+  <div class="mock"><div class="cap"><b>2</b>Full screen · invite refused</div>
+    <div class="phone">
+      <div class="sb"><span>10:04</span><span>64%</span></div>
+      <div class="hd"><span class="ic">‹</span><div class="ti">Gabung keluarga</div></div>
+      <div class="bd">
+        <div class="errstate">
+          <div class="etile">!</div>
+          <div class="eh">Anda sudah di Keluarga Wijaya</div>
+          <div class="et">Satu akun hanya untuk satu keluarga.</div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn light">Kembali</div></div>
+    </div>
+  </div>
+
+  <div class="mock"><div class="cap"><b>3 · 4</b>In place · one message failed</div>
+    <div class="phone">
+      <div class="sb"><span>9:47</span><span>80%</span></div>
+      <div class="hd"><span class="ic">‹</span><span class="chip" style="background:var(--red)">#</span><div class="ti" style="font-size:15px">acara-keluarga<small class="conn"><i></i>Menghubungkan…</small></div><span class="ic off">⌕</span></div>
+      <div class="bd" style="gap:0;padding:10px 14px">
+        <div class="sep2">KAM 10 DES</div>
+        <div class="msgrow"><span class="av" style="background:var(--teal)">S</span><div class="mt"><b>Sari</b><span class="tm">09.12</span><br>Ibu ulang tahun Sabtu ini kan? Jadinya di mana?</div></div>
+        <div class="msgrow pend"><span class="av" style="background:var(--acc)">L</span><div class="mt"><b>Laras</b><span class="tm">09.41</span><br>Ulang tahun Ibu Sabtu jam 11 di rumah Bapak.</div></div>
+        <div class="mfail" style="margin-left:40px"><span class="eic">!</span>Gagal terkirim<span class="retry">ULANGI</span></div>
+      </div>
+      <div class="composer"><div class="in">Tulis pesan</div><svg class="mic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#b8b8b4" stroke-width="2"><rect x="4" y="1" width="8" height="12" rx="4"/><path d="M1 9a7 7 0 0 0 14 0M8 16v3"/></svg><div class="send">➤</div></div>
+    </div>
+  </div>
+
+</div>
+<div class="pattern">
+  <div><b>1 · Inline</b>The field turns red, a red box under it says what's wrong and what's left. Used on A2b, A1, M0, B1, R1, 01.</div>
+  <div><b>2 · Full screen</b>Red gloss tile, a plain heading, one line of what to do, one button. Used for: link expired, code not found, invite from another family.</div>
+  <div><b>3 · In place</b>The item stays where it was, dimmed, with ULANGI next to it. Used for a message that failed to send.</div>
+  <div><b>4 · Status</b>An amber dot and "Menghubungkan…" replace the "10 anggota" line while the socket is down. Nothing blocks typing.</div>
+</div>
+</body></html>

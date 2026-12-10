@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.card{width:198px}.blk{margin-top:30px}</style></head>
+<body>
+<h1>screen map 2 · inside the app</h1>
+<div class="legend">
+  <span><i class="sw"></i>in the hi-fi design</span>
+  <span><i class="sw new"></i>not designed, we design it now</span>
+  <span><i class="sw miss"></i>nothing defines it</span>
+  <span><b class="s s1">S1</b><b class="s s2">S2</b><b class="s s3">S3</b><b class="s s4">S4</b> sprint that builds it (sprint plan, backlog for S3–S4)</span>
+</div>
+
+<div class="root"><span class="rootlabel">STANDAR · Laras, Sari</span><span class="muted">NavBar: HARI INI · RUANG · SAYA</span></div>
+<ul class="tree">
+  <li>
+    <div class="chain">
+      <span class="cond">HARI INI</span><span class="ar">→</span>
+      <div class="card new"><div class="ph">H0</div><div><div class="t">Hari ini, empty</div><div class="d">nothing to show until tasks exist</div></div><b class="s s1">S1</b></div><span class="ar"><small>becomes</small>→</span>
+      <div class="card"><img src="hifi/11.jpg"><div><div class="t">11 Hari ini</div><div class="d">my tasks · next event</div></div><b class="s s2">S2</b></div><span class="ar">+</span>
+      <div class="card"><img src="hifi/14.jpg"><div><div class="t">14 Tugas dari saya</div><div class="d">3/3 selesai</div></div><b class="s s2">S2</b></div><span class="ar"><small>search icon</small>→</span>
+      <div class="card"><img src="hifi/15.jpg"><div><div class="t">15 Cari</div><div class="d">disabled until S4</div></div><b class="s s4">S4</b></div>
+    </div>
+  </li>
+  <li>
+    <div class="chain">
+      <span class="cond">RUANG</span><span class="ar">→</span>
+      <div class="card"><img src="hifi/04.jpg"><div><div class="t">04 Ruang</div><div class="d">rooms · preview · time · unread</div></div><b class="s s1">S1</b></div>
+    </div>
+    <ul style="margin-left:120px">
+      <li><div class="chain"><span class="ar"><small>TAMBAH RUANG</small>→</span>
+        <div class="card new"><div class="ph">R1</div><div><div class="t">R1 Tambah ruang</div><div class="d">name · colour is automatic</div></div><b class="s s1">S1</b></div>
+        <span class="ar" style="margin-left:20px"><small>search icon</small>→</span>
+        <div class="card"><img src="hifi/15.jpg"><div><div class="t">15 Cari</div><div class="d">disabled until S4</div></div><b class="s s4">S4</b></div></div></li>
+      <li><div class="chain"><span class="ar"><small>tap a room</small>→</span>
+        <div class="card"><img src="hifi/05.jpg"><div><div class="t">05 Ruang chat</div><div class="d">history · send · live</div></div><b class="s s1">S1</b></div></div>
+        <ul style="margin-left:150px">
+          <li><div class="chain"><span class="cond">… or hold a message</span><span class="ar">→</span>
+            <div class="card"><img src="hifi/06.jpg"><div><div class="t">06 Action sheet</div><div class="d">Tugas · Acara · Catatan</div></div><b class="s s2">S2</b></div><span class="ar"><small>TUGAS</small>→</span>
+            <div class="card"><img src="hifi/07.jpg"><div><div class="t">07 Tugas baru</div><div class="d">PIC · deadline · WA reminder</div></div><b class="s s2">S2</b></div><span class="ar">→</span>
+            <div class="card"><img src="hifi/09.jpg"><div><div class="t">09 Under the message</div><div class="d">task cards with PIC avatar</div></div><b class="s s2">S2</b></div></div></li>
+          <li><div class="chain"><span class="cond">06 → ACARA</span><span class="ar">→</span>
+            <div class="card"><img src="hifi/08.jpg"><div><div class="t">08 Acara baru</div><div class="d">date · time · place</div></div><b class="s s4">S4</b></div>
+            <span class="cond" style="margin-left:20px">06 → CATATAN</span><span class="ar">→</span>
+            <div class="card miss"><div class="ph">???</div><div><div class="t">Catatan</div><div class="d">no screen, no backlog item</div></div></div></div></li>
+          <li><div class="chain"><span class="cond">tap a task card</span><span class="ar">→</span>
+            <div class="card miss"><div class="ph">???</div><div><div class="t">Task detail</div><div class="d">edit, reassign, delete</div></div></div>
+            <span class="cond" style="margin-left:20px">tap an event card</span><span class="ar">→</span>
+            <div class="card miss"><div class="ph">???</div><div><div class="t">Event detail</div><div class="d">Sederhana has 15S, Standar has none</div></div></div></div></li>
+          <li><div class="chain"><span class="cond">tap the room header</span><span class="ar">→</span>
+            <div class="card miss"><div class="ph">???</div><div><div class="t">Room info</div><div class="d">members, rename, delete</div></div></div>
+            <span class="cond" style="margin-left:20px">composer mic</span><span class="ar">→</span>
+            <div class="card miss"><div class="ph">???</div><div><div class="t">Voice in Standar</div><div class="d">drawn, no backlog item</div></div></div></div></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <div class="chain">
+      <span class="cond">SAYA</span><span class="ar">→</span>
+      <div class="card new"><div class="ph">P1</div><div><div class="t">P1 Saya</div><div class="d">name · phone · Anggota · Keluar</div></div><b class="s s1">S1</b></div><span class="ar"><small>ANGGOTA</small>→</span>
+      <div class="card"><img src="hifi/02.jpg"><div><div class="t">02 reused</div><div class="d">without LANGKAH and SELESAI</div></div><b class="s s1">S1</b></div><span class="ar"><small>KELUAR</small>→</span>
+      <div class="card new"><div class="ph">A1</div><div><div class="t">A1 Masuk</div><div class="d">session removed</div></div></div><span class="ar" style="margin-left:20px">·</span>
+      <div class="card miss"><div class="ph">???</div><div><div class="t">Settings</div><div class="d">display, font, family, Rukun Plus</div></div></div>
+    </div>
+  </li>
+</ul>
+
+<div class="root blk"><span class="rootlabel">SEDERHANA · Mama</span><span class="muted">NavBar: HARI INI · KABAR · TELEPON</span></div>
+<ul class="tree">
+  <li><div class="chain"><span class="cond">HARI INI</span><span class="ar">→</span>
+    <div class="card"><img src="hifi/11S.jpg"><div><div class="t">11S Hari ini</div><div class="d">one task · SELESAI · 5 s undo</div></div><b class="s s2">S2</b></div><span class="ar"><small>next event</small>→</span>
+    <div class="card"><img src="hifi/15S.jpg"><div><div class="t">15S Acara berikutnya</div><div class="d">date · time · place</div></div><b class="s s4">S4</b></div></div></li>
+  <li><div class="chain"><span class="cond">KABAR</span><span class="ar">→</span>
+    <div class="card"><img src="hifi/04S.jpg"><div><div class="t">04S Kabar</div><div class="d">one merged list</div></div><b class="s s2">S2</b></div><span class="ar">→</span>
+    <div class="card"><img src="hifi/05S.jpg"><div><div class="t">05S Dari Laras</div><div class="d">big text · SELESAI · BALAS</div></div><b class="s s2">S2</b></div><span class="ar"><small>BALAS</small>→</span>
+    <div class="card"><img src="hifi/13S.jpg"><div><div class="t">13S Balas</div><div class="d">voice to text</div></div><b class="s s3">S3</b></div></div></li>
+  <li><div class="chain"><span class="cond">TELEPON</span><span class="ar">→</span>
+    <div class="card miss"><div class="ph">???</div><div><div class="t">Telepon</div><div class="d">backlog 6.4, no design</div></div><b class="s s3">S3</b></div>
+    <span class="cond" style="margin-left:20px">no Saya tab</span><span class="ar">→</span>
+    <div class="card miss"><div class="ph">???</div><div><div class="t">Log out, switch back</div><div class="d">Mama has no way</div></div></div></div></li>
+</ul>
+
+<div class="root blk"><span class="rootlabel">OUTSIDE THE APP</span></div>
+<ul class="tree">
+  <li><div class="chain"><span class="cond">task assigned</span><span class="ar">→</span>
+    <div class="card"><img src="hifi/10.jpg"><div><div class="t">10 Push</div><div class="d">lock screen</div></div><b class="s s2">S2</b></div><span class="ar"><small>tap</small>→</span>
+    <div class="card miss"><div class="ph">???</div><div><div class="t">Opens where?</div><div class="d">Hari ini, or the message on 05?</div></div></div>
+    <span class="cond" style="margin-left:20px">new chat message</span><span class="ar">→</span>
+    <div class="card miss"><div class="ph">???</div><div><div class="t">No push</div><div class="d">chat is live only while open</div></div></div></div></li>
+  <li><div class="chain"><span class="cond">member without the app</span><span class="ar">→</span>
+    <div class="card"><img src="hifi/12.jpg"><div><div class="t">12 WhatsApp reminder</div><div class="d">reply SELESAI → task done</div></div><b class="s s4">S4</b></div></div></li>
+</ul>
+</body></html>

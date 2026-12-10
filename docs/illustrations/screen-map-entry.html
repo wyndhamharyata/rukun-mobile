@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>.card{width:198px}</style></head>
+<body>
+<h1>screen map 1 · getting into Rukun</h1>
+<div class="legend">
+  <span><i class="sw"></i>in the hi-fi design</span>
+  <span><i class="sw new"></i>not designed, we design it now</span>
+  <span><i class="sw miss"></i>nothing defines it</span>
+  <span><i class="sw sys"></i>Android / WhatsApp</span>
+  <span><b class="s s1">S1</b><b class="s s2">S2</b><b class="s s3">S3</b><b class="s s4">S4</b> sprint that builds it</span>
+</div>
+
+<div class="root">
+  <div class="card new"><div class="ph">L0</div><div><div class="t">L0 Launch</div><div class="d">load fonts, restore session, ask the API who I am</div></div><b class="s s1">S1</b></div>
+</div>
+
+<ul class="tree">
+  <li>
+    <div class="chain">
+      <span class="cond">no session</span><span class="ar">→</span>
+      <div class="card new"><div class="ph">A1</div><div><div class="t">A1 Masuk</div><div class="d">phone number</div></div><b class="s s1">S1</b></div><span class="ar"><small>KIRIM LINK</small>→</span>
+      <div class="card new"><div class="ph">A2</div><div><div class="t">A2 Cek WhatsApp</div><div class="d">wait for the link</div></div><b class="s s1">S1</b></div><span class="ar">→</span>
+      <div class="card sys"><div class="ph">WA</div><div><div class="t">Login message</div><div class="d">link + code · S1: Worker log</div></div></div><span class="ar"><small>tap link</small>→</span>
+      <div class="card new"><div class="ph">A3</div><div><div class="t">A3 Nama Anda</div><div class="d">first login only</div></div><b class="s s1">S1</b></div><span class="ar">→</span>
+      <span class="cond">no family</span>
+    </div>
+    <ul style="margin-left:440px">
+      <li><div class="chain"><span class="ar"><small>MASUKKAN KODE</small>→</span>
+        <div class="card new"><div class="ph">A2b</div><div><div class="t">A2b Kode</div><div class="d">fallback: type 6 digits</div></div><b class="s s1">S1</b></div><span class="ar"><small>MASUK</small>→</span><span class="cond">A3</span>
+        <span class="ar" style="margin-left:24px"><small>expired / wrong</small>→</span>
+        <div class="card new"><div class="ph">!</div><div><div class="t">Error states</div><div class="d">see the error sheet</div></div><b class="s s1">S1</b></div></div></li>
+    </ul>
+  </li>
+  <li>
+    <div class="chain">
+      <span class="cond">no family</span><span class="ar">→</span>
+      <div class="card new"><div class="ph">M0</div><div><div class="t">M0 Mulai</div><div class="d">create a family, or type an invite code</div></div><b class="s s1">S1</b></div><span class="ar"><small>BUAT</small>→</span>
+      <div class="card"><img src="hifi/01.jpg"><div><div class="t">01 Keluarga baru</div><div class="d">step 1/2 · name, 3 rooms</div></div><b class="s s1">S1</b></div><span class="ar"><small>LANJUT</small>→</span>
+      <div class="card"><img src="hifi/02.jpg"><div><div class="t">02 Undang anggota</div><div class="d">step 2/2 · member rows</div></div><b class="s s1">S1</b></div>
+    </div>
+    <ul style="margin-left:668px">
+      <li><div class="chain"><span class="ar"><small>TAMBAH ANGGOTA</small>→</span>
+        <div class="card new"><div class="ph">B1</div><div><div class="t">B1 Tambah anggota</div><div class="d">name · display · no-app + WhatsApp no.</div></div><b class="s s1">S1</b></div></div></li>
+      <li><div class="chain"><span class="ar"><small>BAGIKAN LINK</small>→</span>
+        <div class="card sys"><div class="ph">⇪</div><div><div class="t">Share sheet</div><div class="d">Android</div></div></div><span class="ar">→</span>
+        <div class="card sys"><div class="ph">WA</div><div><div class="t">Family WA group</div><div class="d">rukun.mwyndham.dev/i/CODE</div></div></div></div></li>
+      <li><div class="chain"><span class="ar"><small>SELESAI (new button)</small>→</span>
+        <div class="card"><img src="hifi/04.jpg"><div><div class="t">04 Ruang</div><div class="d">inside the app, see map 2</div></div><b class="s s1">S1</b></div></div></li>
+    </ul>
+  </li>
+  <li>
+    <div class="chain">
+      <span class="cond">has a family</span><span class="ar">→</span>
+      <div class="card"><img src="hifi/04.jpg"><div><div class="t">04 Ruang</div><div class="d">the app opens here in S1</div></div><b class="s s1">S1</b></div>
+    </div>
+  </li>
+  <li>
+    <div class="chain">
+      <span class="cond">tapped invite link</span><span class="ar"><small>app opens directly</small>→</span>
+      <div class="card new"><div class="ph">J1</div><div><div class="t">J1 Pratinjau</div><div class="d">family name, members, GABUNG</div></div><b class="s s1">S1</b></div><span class="ar">→</span>
+      <div class="card new"><div class="ph">J2</div><div><div class="t">J2 Siapa Anda?</div><div class="d">pick your name from the rows</div></div><b class="s s1">S1</b></div><span class="ar">→</span>
+      <div class="card"><img src="hifi/03.jpg"><div><div class="t">03 Pilih tampilan</div><div class="d">goes here from S2</div></div><b class="s s2">S2</b></div><span class="ar">→</span>
+      <div class="card"><img src="hifi/04.jpg"><div><div class="t">04 Ruang</div><div class="d">joined</div></div></div>
+    </div>
+    <ul style="margin-left:240px">
+      <li><div class="chain"><span class="cond">app not installed</span><span class="ar"><small>Chrome</small>→</span>
+        <div class="card new"><div class="ph">W1</div><div><div class="t">W1 Web page</div><div class="d">family name · code in large type</div></div><b class="s s1">S1</b></div><span class="ar"><small>install drops the code</small>→</span>
+        <div class="card new"><div class="ph">M0</div><div><div class="t">M0 Mulai</div><div class="d">type the code</div></div></div><span class="ar">→</span><span class="cond">J1</span></div></li>
+      <li><div class="chain"><span class="cond">signed out</span><span class="ar"><small>code is kept</small>→</span>
+        <div class="card new"><div class="ph">A1</div><div><div class="t">A1 → A2 → link</div><div class="d">log in first</div></div></div><span class="ar">→</span><span class="cond">back to J1</span></div></li>
+      <li><div class="chain"><span class="cond">"Nama saya belum ada"</span><span class="ar">→</span>
+        <div class="card new"><div class="ph">A3</div><div><div class="t">A3 Nama Anda</div><div class="d">new row is created</div></div></div></div></li>
+      <li><div class="chain"><span class="cond">bad code · other family</span><span class="ar">→</span>
+        <div class="card new"><div class="ph">!</div><div><div class="t">Full-screen error</div><div class="d">see the error sheet</div></div><b class="s s1">S1</b></div></div></li>
+      <li><div class="chain"><span class="cond">already in this family</span><span class="ar">→</span>
+        <div class="card"><img src="hifi/04.jpg"><div><div class="t">04 Ruang</div><div class="d">no join needed</div></div></div></div></li>
+    </ul>
+  </li>
+</ul>
+</body></html>
