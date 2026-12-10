@@ -23,7 +23,7 @@ function toBoxBorder(failed: boolean, active: boolean): { borderWidth: number; b
 }
 
 /** A2b. Six boxes driven by one hidden input, so the OS shows the OTP keyboard and fills it from the SMS. */
-export default function Kode() {
+export default function LoginCode() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState("");

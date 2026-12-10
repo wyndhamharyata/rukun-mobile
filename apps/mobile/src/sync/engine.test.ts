@@ -32,8 +32,8 @@ const createRoom = (name: string, version: number) => ({
 const pulls: string[] = [];
 const answers: Record<string, object> = {
   "0": { ...empty, version: 1, members: [{ id: "m1", familyId: "f1", name: "Laras", version: 1 }] },
-  "1": { ...empty, version: 2, rooms: [createRoom("keluarga", 2)] },
-  "2": { ...empty, version: 3, rooms: [createRoom("keluarga-besar", 3)] },
+  "1": { ...empty, version: 2, rooms: [createRoom("family", 2)] },
+  "2": { ...empty, version: 3, rooms: [createRoom("big-family", 3)] },
 };
 
 Object.assign(globalThis, {
@@ -63,11 +63,11 @@ test("given pokes from the hub, the engine pulls after its cursor and keeps rows
 
   socket.onmessage!({ data: '{"v":2}' });
   await waitForPulls();
-  assert.equal(sync.collections.rooms.get("r1")?.name, "keluarga");
+  assert.equal(sync.collections.rooms.get("r1")?.name, "family");
 
   socket.onmessage!({ data: '{"v":3}' });
   await waitForPulls();
-  assert.equal(sync.collections.rooms.get("r1")?.name, "keluarga-besar");
+  assert.equal(sync.collections.rooms.get("r1")?.name, "big-family");
   assert.equal(sync.collections.rooms.size, 1);
 
   socket.onmessage!({ data: '{"v":3}' });

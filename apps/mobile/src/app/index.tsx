@@ -10,8 +10,8 @@ export default function Index() {
   const { data } = authClient.useSession();
   const me = useMe();
 
-  if (!data) return <Redirect href="/masuk" />;
-  if (!isNamed(data.user)) return <Redirect href="/nama" />;
+  if (!data) return <Redirect href="/login" />;
+  if (!isNamed(data.user)) return <Redirect href="/name" />;
   if (me === "loading") return null;
 
   if (me === "offline") {
@@ -29,7 +29,7 @@ export default function Index() {
   const code = readHeldInvite();
 
   if (code) return <Redirect href={{ pathname: "/j/[code]", params: { code } }} />;
-  if (me === null) return <Redirect href="/mulai" />;
+  if (me === null) return <Redirect href="/start" />;
 
-  return <Redirect href={wasCreated() ? "/undang" : "/ruang"} />;
+  return <Redirect href={wasCreated() ? "/invite-members" : "/rooms"} />;
 }

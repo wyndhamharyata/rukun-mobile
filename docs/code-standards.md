@@ -20,7 +20,7 @@ These rules cover every change in this repo. They adapt the rules of five earlie
 > 4. **Screens read family data through live queries,** never through a fetch. (rule 35)
 > 5. **Only `theme.ts` and `Gloss.tsx` hold raw colours.** (rule 47)
 > 6. **No eyebrows, helper text or secondary descriptions.** (rule 51)
-> 7. **Hi-fi copy stays exact.** UI copy is Indonesian. (rule 52)
+> 7. **Hi-fi copy stays exact.** UI copy is Indonesian. Code is English. (rules 52, 63)
 > 8. **Every error uses one of the four patterns.** (rule 53)
 > 9. **Tests drive the real worker.** A test name reads "given …, …". (rules 56, 58)
 > 10. **Plain words, active voice, one fact per sentence.** (rules 2, 72, 73)
@@ -44,7 +44,7 @@ A second name for one thing makes the reader check whether it is the same thing.
 | Joined        | A member with an account.                                                            | BERGABUNG      |
 | Invited       | A member with no account yet.                                                        | DIUNDANG       |
 | No app        | A member who gets reminders over WhatsApp. Code calls it `noApp`.                    | TANPA APLIKASI |
-| Display       | How big the app draws for a member: `standar` or `sederhana`.                        | Tampilan       |
+| Display       | How big the app draws for a member: `standard` or `simple`.                          | Tampilan       |
 | Room          | One chat room of a family.                                                           | Ruang          |
 | Starter rooms | The three rooms a new family can start with.                                         |                |
 | Invite code   | The six characters that let an account join a family.                                | Kode undangan  |
@@ -136,7 +136,7 @@ no reference file · onlymuse 2.13 and 2.16, thor 2.13 and 2.16
 
 **78. One word has one meaning. Use the plain word that the app already uses.**
 A second word for one thing makes the reader check whether it is the same thing. Write `use`, never `leverage`. Quote UI text exactly as the code spells it, such as `KIRIM ULANG`.
-`apps/mobile/src/app/cek.tsx:59` · onlymuse 2.14 and 2.15, ulem 10
+`apps/mobile/src/app/check-whatsapp.tsx:59` · onlymuse 2.14 and 2.15, ulem 10
 
 **79. Read each sentence aloud.**
 A person who explains the thing to a teammate would say it in plain words. If they would not say it that way, write it again.
@@ -154,7 +154,7 @@ no reference file · goui 2.8, onlymuse 2.8
 
 **81. A module-level copy string uses `UPPER_SNAKE`. Every other value uses camelCase.**
 The capitals mark the strings to check against the hi-fi. Components and types use PascalCase.
-`apps/mobile/src/app/cek.tsx:12` · safetyper AGENTS.md
+`apps/mobile/src/app/check-whatsapp.tsx:12` · safetyper AGENTS.md
 
 **4. A number carries its unit in its name.**
 `retryMs = 15_000` reads at once. A bare `25_000` makes the reader count zeros and guess the unit. An option that a library names keeps that name, such as `expiresIn`. Put parentheses around mixed operators when the order is not obvious.
@@ -182,7 +182,7 @@ The main path comes last, never inside an `if`. Never nest an `if` inside an `if
 
 **10. A blank line groups a block of about five statements.**
 Whitespace is the cheapest structure a file has. Count statements, not lines.
-`apps/mobile/src/app/masuk.tsx:26` · ulem 16, goui 6
+`apps/mobile/src/app/login.tsx:26` · ulem 16, goui 6
 
 **11. A ternary fits on one line and never nests. Name a lookup table before you index it. Build a list with `if` and `push`.**
 A wrapped or nested ternary hides the decision. The compiler checks the keys of a named map.
@@ -194,7 +194,7 @@ An `if`, a loop, a `switch` or a `try` of more than one line has a blank line ab
 
 **85. Declare, then use.**
 A run of declarations has a blank line between it and the statements around it. Inside the run, the inputs come first. The values worked out from them come next. Inside a test, rule 59 sets the blocks instead: set up, act, assert.
-`apps/mobile/src/app/kode.tsx` · goui 6, onlymuse 7, mhwilds 4
+`apps/mobile/src/app/login-code.tsx` · goui 6, onlymuse 7, mhwilds 4
 
 **86. A function of more than three lines has a blank line above its last `return`.**
 The reader then finds the result at once. A run of early returns keeps its own blank line above the run.
@@ -346,10 +346,10 @@ A table that one place misses syncs nothing. Nothing reports the failure.
 
 **35. Screens read family data with `useLiveQuery` on `useFamily().collections`. A screen never fetches family data.**
 A live query updates after each pull. A screen fetch goes stale on the next poke.
-`apps/mobile/src/app/ruang.tsx:11` · new
+`apps/mobile/src/app/rooms.tsx:11` · new
 
 **36. The phone imports API types with `import type`. The one runtime import is `apps/api/src/starter-rooms.ts`.**
-A runtime import from `apps/api` pulls `cloudflare:workers` into Metro. `starter-rooms.ts` imports nothing. It holds the starter-room list that the API, `keluarga-baru.tsx` and `kit.tsx` share. Keep it free of imports.
+A runtime import from `apps/api` pulls `cloudflare:workers` into Metro. `starter-rooms.ts` imports nothing. It holds the starter-room list that the API, `new-family.tsx` and `kit.tsx` share. Keep it free of imports.
 `apps/mobile/src/sync/engine.ts:2` · new
 
 **37. An optimistic write uses an id that the phone makes.**
@@ -360,9 +360,9 @@ no reference file (S2) · new (plan §5.2)
 
 ## 5. Mobile screens
 
-**38. One route per file in `src/app`. The file name is the Indonesian path. Keep all other code outside `src/app`.**
-expo-router treats every file there as a screen. Links show the path. The path stays Indonesian.
-`apps/mobile/src/app/keluarga-baru.tsx` · `apps/mobile/AGENTS.md`
+**38. One route per file in `src/app`. The file name is the English path. Keep all other code outside `src/app`.**
+expo-router treats every file there as a screen. `/j` and `/m` keep their short paths, because people see them in shared links.
+`apps/mobile/src/app/new-family.tsx` · `apps/mobile/AGENTS.md`
 
 **39. The `Stack.Protected` screens in `_layout.tsx` decide who sees which screen. After a login, a screen refreshes state and never navigates.**
 One file decides access. `loadSession()` and `loadMe()` change the values that `Stack.Protected` reads.
@@ -374,11 +374,11 @@ One file decides access. `loadSession()` and `loadMe()` change the values that `
 
 **41. Every effect cleans up what it starts: timers, sockets and engines.**
 A screen that unmounts must not keep a socket open or fire a timer.
-`apps/mobile/src/app/cek.tsx:22` · new
+`apps/mobile/src/app/check-whatsapp.tsx:22` · new
 
 **42. An async action sets a busy flag that disables its button. It sets one error string.**
 A double tap must not send twice. One string shows one error at a time.
-`apps/mobile/src/app/nama.tsx:26` · new
+`apps/mobile/src/app/name.tsx:26` · new
 
 **43. Import app code through `@/`.**
 Every file then has one import path, wherever the importer is.
@@ -414,7 +414,7 @@ A decision inside a render can repeat and disagree with its copy.
 
 **50. Styles live in one `StyleSheet.create` at the bottom of the file.**
 The reader finds every look in one place. An inline object is only for a value that changes on each render.
-`apps/mobile/src/app/masuk.tsx:53` · new
+`apps/mobile/src/app/login.tsx:53` · new
 
 **51. Never put an eyebrow, helper text or a secondary description on a screen.**
 The label, the control and the content tell the user what they need. Keep error messages, empty states and an instruction the user must follow.
@@ -428,7 +428,7 @@ no reference file · the owner's UI rules
 
 **52. Hi-fi copy stays exact. All UI copy is Indonesian. A screen's copy strings go at the top of its file.**
 The lecturer compares screens with the hi-fi. Copy at the top of the file is easy to check.
-`apps/mobile/src/app/cek.tsx:12`, `docs/illustrations/hifi/` · new
+`apps/mobile/src/app/check-whatsapp.tsx:12`, `docs/illustrations/hifi/` · new
 
 **53. An error uses one of four patterns.**
 The person learns four looks once.
@@ -443,7 +443,7 @@ see the table · new, from the hi-fi
 
 **54. Error copy says what did not happen, then what to do.**
 "Link belum terkirim. Periksa internet, lalu coba lagi." gives both facts in two short sentences.
-`apps/mobile/src/app/cek.tsx:12` · new
+`apps/mobile/src/app/check-whatsapp.tsx:12` · new
 
 **55. Every control has a role, a label and a touch target of at least 44 px. `hitSlop` counts toward the 44 px.**
 TalkBack reads the label. Older family members need large targets. An error uses `accessibilityRole="alert"`. A switch sets `accessibilityState`.
@@ -491,8 +491,8 @@ All tests share one D1. A shared number makes one test depend on another.
 
 ## 8. Docs and language
 
-**63. Code, comments and commits use English. PRs, issues and the log use Indonesian. UI copy uses Indonesian.**
-The lecturer reads the PRs and the log. Code keeps one language for every reader.
+**63. Indonesian lives only in PR and issue descriptions and in UI copy. Code is English: names, routes, data values, comments, logs, test names, test data and commits.**
+The lecturer reads the PRs. Code keeps one language for every reader. A test that checks UI copy quotes the copy. The sprint plan, the log and the evidence notes are Indonesian today.
 `docs/how-we-work.md` §6 · new
 
 **64. Docs target Obsidian: callouts, tables and short lines. A code example fits in about 70 characters per line and a few lines.**

@@ -60,7 +60,7 @@ export default function LoginLink() {
     const result = await callAuth(() => authClient.phoneNumber.sendOtp({ phoneNumber: link.phoneNumber }));
 
     if (result === undefined) {
-      router.replace({ pathname: "/cek", params: { phone: link.phoneNumber } });
+      router.replace({ pathname: "/check-whatsapp", params: { phone: link.phoneNumber } });
       return;
     }
 
@@ -77,7 +77,7 @@ export default function LoginLink() {
 
     if (link === undefined) {
       showError("Link masuk tidak lengkap", "Minta link baru dari layar Masuk.", "KE LAYAR MASUK", () =>
-        router.replace("/masuk"),
+        router.replace("/login"),
       );
       return;
     }

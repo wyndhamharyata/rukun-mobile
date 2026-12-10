@@ -10,7 +10,7 @@ import { color } from "@/ui/theme";
 
 const FAILED = "Nama belum tersimpan. Periksa internet, lalu coba lagi.";
 
-export default function Nama() {
+export default function Name() {
   const insets = useSafeAreaInsets();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();

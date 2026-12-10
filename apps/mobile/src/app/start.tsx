@@ -8,7 +8,7 @@ import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { color, font, type } from "@/ui/theme";
 
-export default function Mulai() {
+export default function Start() {
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState("");
   const signOut = () => void authClient.signOut();
@@ -17,7 +17,7 @@ export default function Mulai() {
     <View style={styles.screen}>
       <Header title="Mulai" />
       <View style={styles.body}>
-        <GlossButton label="BUAT KELUARGA BARU" onPress={() => router.push("/keluarga-baru")} />
+        <GlossButton label="BUAT KELUARGA BARU" onPress={() => router.push("/new-family")} />
         <Text style={styles.or}>atau</Text>
         <Field
           label="Kode undangan"

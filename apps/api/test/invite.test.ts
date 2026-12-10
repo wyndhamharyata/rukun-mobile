@@ -51,7 +51,7 @@ async function createAdmin(phone: string, name: string, familyName = name) {
 test("given an admin invites Mama, sync shows a plain member with initials M and colour 1", async () => {
   const laras = await createAdmin("+62812000000401", "Laras");
 
-  const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standar", noApp: false });
+  const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standard", noApp: false });
 
   expect(res.status).toBe(201);
   const { id } = await res.json<{ id: string }>();
@@ -66,17 +66,17 @@ test("given an admin invites Mama, sync shows a plain member with initials M and
   });
 });
 
-test("given Bapak is added then Bayu, their initials are B and By", async () => {
+test("given Bima is added then Bayu, their initials are B and By", async () => {
   const laras = await createAdmin("+62812000000402", "Laras");
-  await add(laras.cookie, laras.familyId, { name: "Bapak", display: "standar", noApp: false });
+  await add(laras.cookie, laras.familyId, { name: "Bima", display: "standard", noApp: false });
 
-  const res = await add(laras.cookie, laras.familyId, { name: "Bayu", display: "standar", noApp: false });
+  const res = await add(laras.cookie, laras.familyId, { name: "Bayu", display: "standard", noApp: false });
 
   expect(res.status).toBe(201);
   const sync = await fetchSync(laras.cookie, laras.familyId);
   expect(sync.members.map((m) => ({ name: m.name, initials: m.initials }))).toEqual([
     { name: "Laras", initials: "L" },
-    { name: "Bapak", initials: "B" },
+    { name: "Bima", initials: "B" },
     { name: "Bayu", initials: "By" },
   ]);
 });
@@ -84,19 +84,19 @@ test("given Bapak is added then Bayu, their initials are B and By", async () => 
 test("given noApp without a WhatsApp number, adding is refused with 400", async () => {
   const laras = await createAdmin("+62812000000403", "Laras");
 
-  const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standar", noApp: true });
+  const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standard", noApp: true });
 
   expect(res.status).toBe(400);
   const sync = await fetchSync(laras.cookie, laras.familyId);
   expect(sync.members).toHaveLength(1);
 });
 
-test("given noApp with a WhatsApp number, the member is added TANPA APLIKASI", async () => {
+test("given noApp with a WhatsApp number, the member is added with no app", async () => {
   const laras = await createAdmin("+62812000000404", "Laras");
 
   const res = await add(laras.cookie, laras.familyId, {
     name: "Mama",
-    display: "standar",
+    display: "standard",
     noApp: true,
     whatsapp: "+6281234567890",
   });
@@ -110,7 +110,7 @@ test("given noApp with a WhatsApp number, the member is added TANPA APLIKASI", a
 test("given no session or another family's member, adding is refused", async () => {
   const laras = await createAdmin("+62812000000405", "Laras");
   const budi = await createAdmin("+62812000000406", "Budi");
-  const body = JSON.stringify({ name: "Mama", display: "standar", noApp: false });
+  const body = JSON.stringify({ name: "Mama", display: "standard", noApp: false });
 
   const signedOut = await call(`/api/f/${laras.familyId}/members`, { method: "POST", body });
   const otherFamily = await call(`/api/f/${laras.familyId}/members`, { method: "POST", cookie: budi.cookie, body });
@@ -124,7 +124,7 @@ test("given an add, the family version goes up by one", async () => {
   const laras = await createAdmin("+62812000000407", "Laras");
   const before = await fetchSync(laras.cookie, laras.familyId);
 
-  await add(laras.cookie, laras.familyId, { name: "Mama", display: "standar", noApp: false });
+  await add(laras.cookie, laras.familyId, { name: "Mama", display: "standard", noApp: false });
 
   const after = await fetchSync(laras.cookie, laras.familyId);
   expect(after.version).toBe(before.version + 1);
@@ -142,14 +142,14 @@ test("given a code nobody holds, the invite preview answers 404 and signed out a
 });
 
 test("given a code in lowercase, the preview shows the family and who has joined", async () => {
-  const laras = await createAdmin("+62812000000409", "Laras", "Keluarga Anindita");
-  await add(laras.cookie, laras.familyId, { name: "Mama", display: "standar", noApp: false });
+  const laras = await createAdmin("+62812000000409", "Laras", "Anindita family");
+  await add(laras.cookie, laras.familyId, { name: "Mama", display: "standard", noApp: false });
 
   const res = await call(`/api/invite/${laras.inviteCode.toLowerCase()}`, { cookie: laras.cookie });
 
   expect(res.status).toBe(200);
   const preview = await res.json<{ family: { name: string }; members: { name: string; joined: boolean }[] }>();
-  expect(preview.family.name).toBe("Keluarga Anindita");
+  expect(preview.family.name).toBe("Anindita family");
   expect(preview.members.map((m) => ({ name: m.name, joined: m.joined }))).toEqual([
     { name: "Laras", joined: true },
     { name: "Mama", joined: false },
@@ -157,7 +157,7 @@ test("given a code in lowercase, the preview shows the family and who has joined
 });
 
 test("given a new user claims a code without a memberId, they join as a plain member", async () => {
-  const laras = await createAdmin("+62812000000410", "Laras", "Keluarga Anindita");
+  const laras = await createAdmin("+62812000000410", "Laras", "Anindita family");
   const sari = await signIn("+62812000000411");
   await setName(sari.cookie, "Sari");
 
@@ -175,8 +175,8 @@ test("given a new user claims a code without a memberId, they join as a plain me
 });
 
 test("given a new user claims an unclaimed row, they take that row", async () => {
-  const laras = await createAdmin("+62812000000412", "Laras", "Keluarga Anindita");
-  const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standar", noApp: false });
+  const laras = await createAdmin("+62812000000412", "Laras", "Anindita family");
+  const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standard", noApp: false });
   const { id } = await added.json<{ id: string }>();
   const dimas = await signIn("+62812000000413");
   await setName(dimas.cookie, "Dimas");
@@ -194,8 +194,8 @@ test("given a new user claims an unclaimed row, they take that row", async () =>
 });
 
 test("given two users claim the same row, the second is refused with taken", async () => {
-  const laras = await createAdmin("+62812000000414", "Laras", "Keluarga Anindita");
-  const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standar", noApp: false });
+  const laras = await createAdmin("+62812000000414", "Laras", "Anindita family");
+  const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standard", noApp: false });
   const { id } = await added.json<{ id: string }>();
   const first = await signIn("+62812000000415");
   const second = await signIn("+62812000000416");
@@ -211,8 +211,8 @@ test("given two users claim the same row, the second is refused with taken", asy
 });
 
 test("given a user already in another family, the code is refused with that family's name", async () => {
-  const laras = await createAdmin("+62812000000417", "Laras", "Keluarga Anindita");
-  const second = await createAdmin("+62812000000418", "Budi", "Keluarga Kedua");
+  const laras = await createAdmin("+62812000000417", "Laras", "Anindita family");
+  const second = await createAdmin("+62812000000418", "Budi", "Second family");
 
   const res = await call(`/api/invite/${second.inviteCode}/claim`, {
     method: "POST",
@@ -221,15 +221,15 @@ test("given a user already in another family, the code is refused with that fami
   });
 
   expect(res.status).toBe(409);
-  expect(await res.json()).toEqual({ error: "other_family", familyName: "Keluarga Anindita" });
+  expect(await res.json()).toEqual({ error: "other_family", familyName: "Anindita family" });
 
   const opened = await call(`/api/invite/${second.inviteCode}`, { cookie: laras.cookie });
   expect(opened.status).toBe(409);
-  expect(await opened.json()).toEqual({ error: "other_family", familyName: "Keluarga Anindita" });
+  expect(await opened.json()).toEqual({ error: "other_family", familyName: "Anindita family" });
 });
 
 test("given a user already in the family claims its code again, nothing changes", async () => {
-  const laras = await createAdmin("+62812000000419", "Laras", "Keluarga Anindita");
+  const laras = await createAdmin("+62812000000419", "Laras", "Anindita family");
   const before = await fetchSync(laras.cookie, laras.familyId);
 
   const res = await call(`/api/invite/${laras.inviteCode}/claim`, { method: "POST", cookie: laras.cookie, body: "{}" });
@@ -241,7 +241,7 @@ test("given a user already in the family claims its code again, nothing changes"
 });
 
 test("given a code, the invite page shows the family, the code and the app link", async () => {
-  const laras = await createAdmin("+62812000000420", "Laras", "Keluarga Anindita");
+  const laras = await createAdmin("+62812000000420", "Laras", "Anindita family");
 
   const res = await call(`/j/${laras.inviteCode}`);
 
@@ -249,7 +249,7 @@ test("given a code, the invite page shows the family, the code and the app link"
   expect(res.headers.get("content-type")).toContain("text/html");
   const html = await res.text();
   expect(html.startsWith("<!doctype html>")).toBe(true);
-  expect(html).toContain("Keluarga Anindita");
+  expect(html).toContain("Anindita family");
   expect(html).toContain(laras.inviteCode);
   expect(html).toContain(`rukun://j/${laras.inviteCode}`);
   expect(html).toContain("Belum punya aplikasinya?");
