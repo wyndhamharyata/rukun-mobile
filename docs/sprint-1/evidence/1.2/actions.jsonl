@@ -6,3 +6,17 @@
 {"x": 540, "y": 478, "label": "focus name", "kind": "tap", "t": 1796893355.383175}
 {"text": "Keluarga Anindita", "kind": "type", "t": 1796893355.4814348}
 {"x": 540, "y": 2166, "label": "create family", "kind": "tap", "t": 1796893359.16703}
+{"label": "rooms off check", "kind": "mark", "t": 1796903176.7730849}
+{"x": 540, "y": 719, "label": "phone field", "kind": "tap", "t": 1796903181.840287}
+{"text": "081713000013", "kind": "type", "t": 1796903181.9441679}
+{"x": 540, "y": 2166, "label": "KIRIM LINK MASUK", "kind": "tap", "t": 1796903184.235101}
+{"text": "Tono", "kind": "type", "t": 1796903190.0810082}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796903192.267887}
+{"x": 540, "y": 424, "label": "BUAT KELUARGA BARU", "kind": "tap", "t": 1796903196.581005}
+{"x": 540, "y": 478, "label": "family name", "kind": "tap", "t": 1796903198.740492}
+{"text": "Keluarga%sTono", "kind": "type", "t": 1796903198.834303}
+{"x": 917, "y": 673, "label": "acara-keluarga off", "kind": "tap", "t": 1796903199.1192188}
+{"x": 917, "y": 844, "label": "orang-tua off", "kind": "tap", "t": 1796903199.1848981}
+{"x": 917, "y": 1015, "label": "kucing off", "kind": "tap", "t": 1796903199.245941}
+{"x": 540, "y": 2166, "label": "LANJUT", "kind": "tap", "t": 1796903202.6061609}
+{"x": 540, "y": 2229, "label": "SELESAI", "kind": "tap", "t": 1796903206.946709}

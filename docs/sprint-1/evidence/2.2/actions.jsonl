@@ -1,0 +1,23 @@
+{"x": 540, "y": 464, "label": "acara-keluarga", "kind": "tap", "t": 1796900978.389376}
+{"x": 421, "y": 2240, "label": "message field", "kind": "tap", "t": 1796900992.3232372}
+{"text": "Ulang%stahun%sIbu%sSabtu%sjam%s11%sdi%srumah%sBapak.", "kind": "type", "t": 1796900992.422997}
+{"x": 983, "y": 2177, "label": "Kirim", "kind": "tap", "t": 1796900995.364892}
+{"x": 590, "y": 187, "label": "acara-keluarga", "kind": "tap", "t": 1796901082.351443}
+{"x": 421, "y": 2177, "label": "Tulis pesan", "kind": "tap", "t": 1796901086.354727}
+{"text": "Ulang%stahun%sIbu%sSabtu%sjam%s11%sdi%srumah%sBapak.", "kind": "type", "t": 1796901086.4184918}
+{"x": 983, "y": 2177, "label": "Kirim", "kind": "tap", "t": 1796901089.247804}
+{"label": "sari posts", "kind": "mark", "t": 1796901103.943528}
+{"x": 73, "y": 208, "label": "Kembali", "kind": "tap", "t": 1796901118.998733}
+{"label": "sari posts in orang-tua", "kind": "mark", "t": 1796901121.140915}
+{"x": 540, "y": 723, "label": "orang-tua", "kind": "tap", "t": 1796901137.7416341}
+{"label": "api stopped", "kind": "mark", "t": 1796901141.19354}
+{"x": 421, "y": 2240, "label": "Tulis pesan", "kind": "tap", "t": 1796901149.2525718}
+{"text": "Saya%syang%sjemput.", "kind": "type", "t": 1796901149.333735}
+{"x": 983, "y": 2177, "label": "Kirim", "kind": "tap", "t": 1796901151.638886}
+{"label": "api restarted", "kind": "mark", "t": 1796901176.412863}
+{"x": 674, "y": 2008, "label": "ULANGI", "kind": "tap", "t": 1796901180.423018}
+{"x": 540, "y": 981, "label": "kucing", "kind": "tap", "t": 1796901492.9957461}
+{"x": 421, "y": 2240, "label": "Tulis pesan", "kind": "tap", "t": 1796901497.599475}
+{"text": "Tes%sbuild%sbaru.", "kind": "type", "t": 1796901497.69117}
+{"x": 983, "y": 2177, "label": "Kirim", "kind": "tap", "t": 1796901500.1313548}
+{"x": 73, "y": 208, "label": "Kembali", "kind": "tap", "t": 1796901508.3854668}

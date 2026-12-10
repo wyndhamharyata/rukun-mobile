@@ -17,3 +17,11 @@
 >
 > - Layar Ruang masih sementara (daftar nama ruang). Layar 04 dibuat di 2.1, dan 02 Undang anggota di 1.3.
 > - Perubahan live dari ponsel lain belum terlihat di emulator; itu dibuktikan di 2.2 dengan pesan.
+
+> [!example] Tambahan, 10 Dec 18:46
+> Keluarga dengan semua ruang dimatikan, dicek di emulator. Shot 11 diambil dengan kode 2.2.
+>
+> | Langkah                                    | Diharapkan               | Terlihat                                                |     |
+> | ------------------------------------------ | ------------------------ | ------------------------------------------------------- | --- |
+> | 01: tiga toggle dimatikan, "Keluarga Tono" | toggle mati, LANJUT bisa | sama (`10-all-rooms-off.png`)                           | OK  |
+> | LANJUT, lalu SELESAI di 02                 | 04 kosong dengan pesan   | "Belum ada ruang." dan TAMBAH RUANG (`11-no-rooms.png`) | OK  |

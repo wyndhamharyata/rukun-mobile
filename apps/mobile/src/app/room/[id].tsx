@@ -1,0 +1,229 @@
+import Feather from "@expo/vector-icons/Feather";
+import { and, eq, useLiveQuery } from "@tanstack/react-db";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { callApi } from "@/api";
+import { useConnected, useFamily } from "@/family";
+import { useMe } from "@/me";
+import { toClock, toDayLabel } from "@/time";
+import { Avatar, RoomTag } from "@/ui/Avatar";
+import { FailedNote } from "@/ui/FailedNote";
+import { Gloss } from "@/ui/Gloss";
+import { Header, LaterSearch } from "@/ui/Header";
+import { color, font, type } from "@/ui/theme";
+
+const PLACEHOLDER = "Tulis pesan";
+
+type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean };
+type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
+
+function DayLine(props: { at: number }) {
+  return (
+    <View style={styles.day}>
+      <View style={styles.rule} />
+      <Text style={[type.sender, styles.dayText]}>{toDayLabel(props.at)}</Text>
+      <View style={styles.rule} />
+    </View>
+  );
+}
+
+function MessageRow(props: {
+  line: Line;
+  author: { name: string; initials: string; color: number };
+  onRetry: () => void;
+}) {
+  return (
+    <View style={styles.message}>
+      <Avatar initials={props.author.initials} color={props.author.color} size={34} />
+      <View style={styles.column}>
+        <View style={styles.head}>
+          <Text style={[type.sender, styles.sender, props.line.failed && styles.dim]}>{props.author.name}</Text>
+          <Text style={styles.clock}>{toClock(props.line.createdAt)}</Text>
+          <Feather name="more-horizontal" size={16} color={color.mute} style={styles.more} />
+        </View>
+        <Text style={[type.body, styles.body, props.line.failed && styles.dim]}>{props.line.body}</Text>
+        {props.line.failed ? <FailedNote onRetry={props.onRetry} /> : null}
+      </View>
+    </View>
+  );
+}
+
+export default function Room() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
+  const sync = useFamily();
+  const connected = useConnected();
+  const me = useMe();
+  const member = typeof me === "object" && me !== null ? me : undefined;
+  const myId = member?.id ?? "";
+  const [draft, setDraft] = useState("");
+  const sentRead = useRef(0);
+  const { collections, outbox } = sync;
+
+  const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }).where(({ r }) => eq(r.id, id)));
+  const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
+  const { data: messages } = useLiveQuery((q) =>
+    q
+      .from({ m: collections.messages })
+      .where(({ m }) => eq(m.roomId, id))
+      .orderBy(({ m }) => m.createdAt),
+  );
+  const { data: waiting } = useLiveQuery((q) =>
+    q
+      .from({ o: outbox })
+      .where(({ o }) => eq(o.roomId, id))
+      .orderBy(({ o }) => o.createdAt),
+  );
+  const { data: reads } = useLiveQuery((q) =>
+    q.from({ r: collections.reads }).where(({ r }) => and(eq(r.roomId, id), eq(r.memberId, myId))),
+  );
+
+  const newest = messages.length > 0 ? messages[messages.length - 1].createdAt : 0;
+  const myReadAt = reads.length > 0 ? reads[0].readAt : 0;
+
+  useEffect(() => {
+    const isUnread = newest > myReadAt && newest > sentRead.current;
+
+    if (!member || !isUnread) return;
+
+    sentRead.current = newest;
+    // Opening the room again sends the marker again, so a failed write needs no retry.
+    void callApi(`/api/f/${member.familyId}/rooms/${id}/read`, { method: "POST", body: { readAt: newest } }).catch(
+      () => {},
+    );
+  }, [member, id, newest, myReadAt]);
+
+  const room = rooms[0];
+
+  if (!room || !member) return <View style={styles.screen} />;
+
+  const lines: Line[] = [
+    ...messages.map((message) => ({
+      id: message.id,
+      memberId: message.memberId,
+      body: message.body,
+      createdAt: message.createdAt,
+      failed: false,
+    })),
+    ...waiting
+      .filter((row) => !messages.some((message) => message.id === row.id))
+      .map((row) => ({
+        id: row.id,
+        memberId: row.memberId,
+        body: row.body,
+        createdAt: row.createdAt,
+        failed: row.failed,
+      })),
+  ];
+
+  lines.sort((a, b) => a.createdAt - b.createdAt);
+
+  const rows: Row[] = [];
+  let day = "";
+
+  for (const line of lines) {
+    const label = toDayLabel(line.createdAt);
+
+    if (label !== day) {
+      rows.push({ kind: "day", key: `day:${label}`, at: line.createdAt });
+      day = label;
+    }
+
+    rows.push({ kind: "line", key: `line:${line.id}`, ...line });
+  }
+
+  rows.reverse();
+
+  const sendMessage = () => {
+    const text = draft.trim();
+
+    if (!text) return;
+
+    void sync.send(id, member.id, text);
+    setDraft("");
+  };
+
+  const renderRow = ({ item }: { item: Row }) => {
+    if (item.kind === "day") return <DayLine at={item.at} />;
+
+    const author = item.memberId === member.id ? member : (members.find((m) => m.id === item.memberId) ?? member);
+
+    return <MessageRow line={item} author={author} onRetry={() => void sync.retry(item.id)} />;
+  };
+
+  const canSend = draft.trim().length > 0;
+
+  return (
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <Header
+        title={room.name}
+        sub={`${members.length} anggota`}
+        connecting={!connected}
+        onBack={() => router.back()}
+        leading={<RoomTag color={room.color} />}
+        right={<LaterSearch />}
+      />
+      <FlatList
+        data={rows}
+        keyExtractor={(item) => item.key}
+        renderItem={renderRow}
+        inverted
+        style={styles.list}
+        keyboardShouldPersistTaps="handled"
+      />
+      <View style={[styles.composer, { paddingBottom: insets.bottom + 12 }]}>
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          placeholder={PLACEHOLDER}
+          placeholderTextColor={color.mute}
+          style={[type.body, styles.input]}
+          multiline={false}
+          accessibilityLabel={PLACEHOLDER}
+        />
+        <Feather name="mic" size={20} color={color.mute} style={styles.mic} />
+        <Pressable onPress={sendMessage} disabled={!canSend} accessibilityRole="button" accessibilityLabel="Kirim">
+          <Gloss tone="acc" style={[styles.send, !canSend && styles.dim]}>
+            <Feather name="send" size={20} color={color.onGloss} />
+          </Gloss>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.bg },
+  list: { flex: 1 },
+  day: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
+  rule: { flex: 1, height: 1, backgroundColor: color.line },
+  dayText: { color: color.mute, letterSpacing: 1.5 },
+  message: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  column: { flex: 1, gap: 2 },
+  head: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sender: { fontSize: 14 },
+  clock: { fontFamily: font.mono, fontSize: 13, color: color.mute },
+  more: { marginLeft: "auto", opacity: 0.35 },
+  body: { fontSize: 16, lineHeight: 24 },
+  dim: { opacity: 0.5 },
+  composer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderTopWidth: 1,
+    borderTopColor: color.line,
+  },
+  input: {
+    flex: 1,
+    height: 50,
+    padding: 12,
+    backgroundColor: color.card,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  mic: { opacity: 0.35 },
+  send: { width: 50, height: 50 },
+});

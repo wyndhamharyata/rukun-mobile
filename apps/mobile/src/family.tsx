@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { apiUrl, authClient } from "./auth";
 import { createFamilySync, type FamilySync } from "./sync/engine";
 
@@ -31,4 +31,10 @@ export function useFamily(): FamilySync {
   if (!sync) throw new Error("useFamily needs a FamilyProvider");
 
   return sync;
+}
+
+export function useConnected(): boolean {
+  const sync = useFamily();
+
+  return useSyncExternalStore(sync.subscribeConnected, sync.isConnected);
 }
