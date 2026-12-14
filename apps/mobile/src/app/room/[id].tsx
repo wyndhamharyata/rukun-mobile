@@ -1,10 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
 import { and, eq, useLiveQuery } from "@tanstack/react-db";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
+import { toTaskMeta } from "@/due";
 import { useConnected, useFamily } from "@/family";
 import { useMe } from "@/me";
 import { toClock, toDayLabel } from "@/time";
@@ -13,6 +14,7 @@ import { FailedNote } from "@/ui/FailedNote";
 import { Gloss } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
 import { MessageSheet } from "@/ui/MessageSheet";
+import { TaskCard } from "@/ui/TaskCard";
 import { color, font, type } from "@/ui/theme";
 
 const PLACEHOLDER = "Tulis pesan";
@@ -35,6 +37,7 @@ function MessageRow(props: {
   author: { name: string; initials: string; color: number };
   onRetry: () => void;
   onMore?: () => void;
+  children?: ReactNode;
 }) {
   return (
     <View style={styles.message}>
@@ -59,6 +62,7 @@ function MessageRow(props: {
         </View>
         <Text style={[type.body, styles.body, props.line.failed && styles.dim]}>{props.line.body}</Text>
         {props.line.failed ? <FailedNote onRetry={props.onRetry} /> : null}
+        {props.children ? <View style={styles.tasks}>{props.children}</View> : null}
       </View>
     </View>
   );
@@ -90,6 +94,12 @@ export default function Room() {
       .from({ o: outbox })
       .where(({ o }) => eq(o.roomId, id))
       .orderBy(({ o }) => o.createdAt),
+  );
+  const { data: tasks } = useLiveQuery((q) =>
+    q
+      .from({ t: collections.tasks })
+      .where(({ t }) => eq(t.roomId, id))
+      .orderBy(({ t }) => t.createdAt),
   );
   const { data: reads } = useLiveQuery((q) =>
     q.from({ r: collections.reads }).where(({ r }) => and(eq(r.roomId, id), eq(r.memberId, myId))),
@@ -173,7 +183,25 @@ export default function Room() {
         author={author}
         onRetry={() => void sync.retry(item.id)}
         onMore={item.delivered ? () => setSheetId(item.id) : undefined}
-      />
+      >
+        {tasks.some((task) => task.messageId === item.id)
+          ? tasks
+              .filter((task) => task.messageId === item.id)
+              .map((task) => {
+                const assignee = members.find((m) => m.id === task.assigneeId);
+
+                return (
+                  <TaskCard
+                    key={task.id}
+                    title={task.title}
+                    meta={toTaskMeta(task, assignee, Date.now())}
+                    done={task.doneAt !== null}
+                    assignee={assignee}
+                  />
+                );
+              })
+          : null}
+      </MessageRow>
     );
   };
 
@@ -243,6 +271,7 @@ const styles = StyleSheet.create({
   dayText: { color: color.mute, letterSpacing: 1.5 },
   message: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   column: { flex: 1, gap: 2 },
+  tasks: { gap: 8, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
   sender: { fontSize: 14 },
   clock: { fontFamily: font.mono, fontSize: 13, color: color.mute },
