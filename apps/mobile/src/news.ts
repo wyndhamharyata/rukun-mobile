@@ -1,7 +1,7 @@
 import type { Rows } from "./sync/engine";
 
-/** For 06: the newest message from each admin, with a mark when I have not read it yet. */
-export function kabarItems(
+/** 06: every admin message, newest first, with a mark when I have not read it yet. */
+export function toNewsItems(
   messages: Rows["messages"][],
   members: Rows["members"][],
   reads: Rows["reads"][],

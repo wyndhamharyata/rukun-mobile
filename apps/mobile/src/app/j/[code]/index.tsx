@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authClient, isNamed } from "@/auth";
 import { holdInvite, fetchInvite, forgetInvite, type Preview, type Refusal } from "@/invite";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { GlossButton } from "@/ui/Gloss";
@@ -16,7 +16,7 @@ type Screen = { kind: "loading" } | { kind: "ready"; preview: Preview } | Refusa
 export default function Join() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { data } = authClient.useSession();
-  const me = useMe();
+  const member = useMember();
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   const named = !!data && isNamed(data.user);
@@ -94,7 +94,7 @@ export default function Join() {
   }
 
   const { preview } = screen;
-  const isInThisFamily = typeof me === "object" && me !== null && me.familyId === preview.family.id;
+  const isInThisFamily = member?.familyId === preview.family.id;
 
   if (isInThisFamily) return <Redirect href="/rooms" />;
 

@@ -48,3 +48,9 @@ export const useMe = (): typeof me =>
     },
     () => me,
   );
+
+export function useMember(): Rows["members"] | undefined {
+  const current = useMe();
+
+  return typeof current === "object" && current !== null ? current : undefined;
+}

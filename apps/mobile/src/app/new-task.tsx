@@ -6,18 +6,30 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
-import { dueChoices, toDueField, toDueOn } from "@/due";
+import { toDueChoices, toDueField, toDueOn } from "@/due";
 import { useFamily } from "@/family";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { toClock } from "@/time";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { Field, InlineError } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { PickSheet } from "@/ui/PickSheet";
-import { color, font, type } from "@/ui/theme";
+import { color, type } from "@/ui/theme";
 import { Toggle } from "@/ui/Toggle";
 
+const TITLE = "Tugas baru";
+const CLOSE = "Tutup";
+const TITLE_FIELD = "Judul tugas";
+const PIC = "PIC";
+const PICK_MEMBER = "Pilih anggota";
+const DEADLINE = "DEADLINE";
+const REMINDER = "REMINDER LEWAT";
+const APP_NOTIFY = "Notifikasi aplikasi";
+const WHATSAPP = "WhatsApp atau SMS";
+const PLUS = "PLUS";
+const SAVE = "SIMPAN TUGAS";
+const FROM = "Dari";
 const TITLE_EMPTY = "Isi judul tugas dulu.";
 const PIC_EMPTY = "Pilih PIC dulu.";
 const FAILED = "Tugas belum disimpan. Periksa internet, lalu coba lagi.";
@@ -27,16 +39,15 @@ const FAILED = "Tugas belum disimpan. Periksa internet, lalu coba lagi.";
 export default function NewTask() {
   const { messageId } = useLocalSearchParams<{ messageId: string }>();
   const insets = useSafeAreaInsets();
-  const me = useMe();
   const { collections } = useFamily();
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
+  const [taskId] = useState(safeRandomUUID);
   const [draft, setDraft] = useState<string>();
   const [assigneeId, setAssigneeId] = useState<string>();
   const [dueOn, setDueOn] = useState(() => toDueOn(Date.now()));
   const [notify, setNotify] = useState(true);
   const [picking, setPicking] = useState<"pic" | "due">();
-  const [titleError, setTitleError] = useState<string>();
-  const [picError, setPicError] = useState<string>();
+  const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
   const { data: messages } = useLiveQuery((q) =>
@@ -55,30 +66,31 @@ export default function NewTask() {
 
   const typeTitle = (text: string) => {
     setDraft(text);
-    setTitleError(undefined);
+    setError(undefined);
   };
 
   const save = async () => {
     const trimmed = title.trim();
 
     if (!trimmed) {
-      setTitleError(TITLE_EMPTY);
+      setError(TITLE_EMPTY);
       return;
     }
 
     if (!assigneeId) {
-      setPicError(PIC_EMPTY);
+      setError(PIC_EMPTY);
       return;
     }
 
     if (!member) return;
 
     setSaving(true);
+    setError(undefined);
 
     try {
       const res = await callApi(`/api/f/${member.familyId}/tasks`, {
         method: "POST",
-        body: { id: safeRandomUUID(), messageId, title: trimmed.slice(0, 120), assigneeId, dueOn, notify },
+        body: { id: taskId, messageId, title: trimmed.slice(0, 120), assigneeId, dueOn, notify },
       });
 
       if (res.ok) {
@@ -86,9 +98,9 @@ export default function NewTask() {
         return;
       }
 
-      setTitleError(FAILED);
+      setError(FAILED);
     } catch {
-      setTitleError(FAILED);
+      setError(FAILED);
     }
 
     setSaving(false);
@@ -97,9 +109,9 @@ export default function NewTask() {
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <Header
-        title="Tugas baru"
+        title={TITLE}
         leading={
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Tutup" hitSlop={12}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={CLOSE} hitSlop={12}>
             <Feather name="x" size={24} color={color.ink} />
           </Pressable>
         }
@@ -107,42 +119,40 @@ export default function NewTask() {
       />
       <ScrollView style={styles.grow} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Field
-          label="Judul tugas"
+          label={TITLE_FIELD}
           hideLabel
           value={title}
           onChangeText={typeTitle}
           maxLength={120}
-          error={titleError}
+          error={error === TITLE_EMPTY ? TITLE_EMPTY : undefined}
         />
         {message && author ? (
           <View style={styles.quote}>
-            <Text style={type.small}>
-              Dari {author.name}, {toClock(message.createdAt)}: "{message.body}"
-            </Text>
+            <Text style={type.small}>{`${FROM} ${author.name}, ${toClock(message.createdAt)}: "${message.body}"`}</Text>
           </View>
         ) : null}
         <View style={styles.group}>
-          <Text style={type.label}>PIC</Text>
+          <Text style={type.label}>{PIC}</Text>
           <Pressable
             onPress={() => setPicking("pic")}
             accessibilityRole="button"
-            accessibilityLabel="PIC"
+            accessibilityLabel={PIC}
             style={styles.select}
           >
             {assignee ? <Avatar initials={assignee.initials} color={assignee.color} size={28} /> : null}
             <Text style={[type.lead, styles.growText, !assignee && styles.placeholder]}>
-              {assignee ? assignee.name : "Pilih anggota"}
+              {assignee ? assignee.name : PICK_MEMBER}
             </Text>
             <Feather name="chevron-down" size={20} color={color.ink} />
           </Pressable>
-          {picError ? <InlineError message={picError} /> : null}
+          {error === PIC_EMPTY ? <InlineError message={PIC_EMPTY} /> : null}
         </View>
         <View style={styles.group}>
-          <Text style={type.label}>DEADLINE</Text>
+          <Text style={type.label}>{DEADLINE}</Text>
           <Pressable
             onPress={() => setPicking("due")}
             accessibilityRole="button"
-            accessibilityLabel="DEADLINE"
+            accessibilityLabel={DEADLINE}
             style={styles.select}
           >
             <Text style={[type.lead, styles.growText]}>{toDueField(dueOn)}</Text>
@@ -150,23 +160,24 @@ export default function NewTask() {
           </Pressable>
         </View>
         <View style={styles.group}>
-          <Text style={type.label}>REMINDER LEWAT</Text>
+          <Text style={type.label}>{REMINDER}</Text>
           <View style={styles.card}>
             <View style={styles.row}>
-              <Text style={[type.lead, styles.growText]}>Notifikasi aplikasi</Text>
-              <Toggle label="Notifikasi aplikasi" value={notify} onChange={setNotify} />
+              <Text style={[type.lead, styles.growText]}>{APP_NOTIFY}</Text>
+              <Toggle label={APP_NOTIFY} value={notify} onChange={setNotify} />
             </View>
             <View style={[styles.row, styles.rowLine]}>
-              <Text style={type.lead}>WhatsApp atau SMS</Text>
-              <Text style={styles.badge}>PLUS</Text>
+              <Text style={type.lead}>{WHATSAPP}</Text>
+              <Text style={[type.plus, styles.badge]}>{PLUS}</Text>
               <View style={styles.spacer} />
-              <Toggle label="WhatsApp atau SMS" value={false} onChange={() => {}} disabled />
+              <Toggle label={WHATSAPP} value={false} onChange={() => {}} disabled />
             </View>
           </View>
         </View>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
-        <GlossButton label="SIMPAN TUGAS" onPress={save} disabled={saving} />
+        {error === FAILED ? <InlineError message={FAILED} /> : null}
+        <GlossButton label={SAVE} onPress={save} disabled={saving} />
       </View>
       <PickSheet
         visible={picking === "pic"}
@@ -178,14 +189,14 @@ export default function NewTask() {
         selected={assigneeId}
         onPick={(key) => {
           setAssigneeId(key);
-          setPicError(undefined);
+          setError(undefined);
           setPicking(undefined);
         }}
         onClose={() => setPicking(undefined)}
       />
       <PickSheet
         visible={picking === "due"}
-        items={dueChoices(Date.now()).map((choice) => ({ key: choice.dueOn, label: choice.label }))}
+        items={toDueChoices(Date.now()).map((choice) => ({ key: choice.dueOn, label: choice.label }))}
         selected={dueOn}
         onPick={(key) => {
           setDueOn(key);
@@ -218,14 +229,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: color.card, borderWidth: 1, borderColor: color.line },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: color.line },
-  badge: {
-    fontFamily: font.monoBold,
-    fontSize: 11,
-    color: color.purple,
-    backgroundColor: "#EFE6F8",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
+  badge: { backgroundColor: color.purpleSoft, paddingHorizontal: 6, paddingVertical: 2 },
   spacer: { flex: 1 },
-  bottom: { paddingHorizontal: 16 },
+  bottom: { paddingHorizontal: 16, gap: 8 },
 });

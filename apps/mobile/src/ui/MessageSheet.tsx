@@ -7,6 +7,7 @@ import { Gloss, type IconName, type Tone } from "./Gloss";
 import { color, font, type } from "./theme";
 
 const LABEL = "JADIKAN PESAN INI";
+const CLOSE = "Tutup";
 
 function Tile(props: { label: string; icon: IconName; tone: Tone; onPress?: () => void }) {
   const disabled = !props.onPress;
@@ -44,7 +45,12 @@ export function MessageSheet(props: {
   return (
     <Modal visible={!!message} transparent animationType="fade" onRequestClose={props.onClose}>
       <View style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={props.onClose} />
+        <Pressable
+          style={styles.backdrop}
+          onPress={props.onClose}
+          accessibilityRole="button"
+          accessibilityLabel={CLOSE}
+        />
         {message && author ? (
           <View style={styles.card}>
             <Avatar initials={author.initials} color={author.color} size={34} />
@@ -73,7 +79,7 @@ export function MessageSheet(props: {
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
-  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#00000080" },
+  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.scrim },
   card: {
     flexDirection: "row",
     gap: 12,

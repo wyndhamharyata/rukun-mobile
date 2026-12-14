@@ -4,10 +4,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { callApi, setTaskDone } from "@/api";
+import { callApi } from "@/api";
 import { toTaskMeta } from "@/due";
 import { useConnected, useFamily } from "@/family";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { toClock, toDayLabel } from "@/time";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { FailedNote } from "@/ui/FailedNote";
@@ -15,9 +15,12 @@ import { Gloss } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
 import { MessageSheet } from "@/ui/MessageSheet";
 import { TaskCard } from "@/ui/TaskCard";
-import { color, font, type } from "@/ui/theme";
+import { color, type } from "@/ui/theme";
 
 const PLACEHOLDER = "Tulis pesan";
+const ACTION = "Aksi pesan";
+const SEND = "Kirim";
+const MEMBERS = "anggota";
 
 type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean; delivered: boolean };
 type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
@@ -50,8 +53,8 @@ function MessageRow(props: {
             <Pressable
               onPress={props.onMore}
               accessibilityRole="button"
-              accessibilityLabel="Aksi pesan"
-              hitSlop={12}
+              accessibilityLabel={ACTION}
+              hitSlop={14}
               style={styles.more}
             >
               <Feather name="more-horizontal" size={16} color={color.mute} />
@@ -73,8 +76,7 @@ export default function Room() {
   const insets = useSafeAreaInsets();
   const sync = useFamily();
   const connected = useConnected();
-  const me = useMe();
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
   const myId = member?.id ?? "";
   const [draft, setDraft] = useState("");
   const [sheetId, setSheetId] = useState<string>();
@@ -172,10 +174,13 @@ export default function Room() {
     setDraft("");
   };
 
+  const authorOf = (memberId: string) =>
+    memberId === member.id ? member : (members.find((m) => m.id === memberId) ?? member);
+
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === "day") return <DayLine at={item.at} />;
 
-    const author = item.memberId === member.id ? member : (members.find((m) => m.id === item.memberId) ?? member);
+    const author = authorOf(item.memberId);
 
     return (
       <MessageRow
@@ -207,17 +212,13 @@ export default function Room() {
 
   const canSend = draft.trim().length > 0;
   const chosen = lines.find((line) => line.id === sheetId);
-  const chosenAuthor = chosen
-    ? chosen.memberId === member.id
-      ? member
-      : (members.find((m) => m.id === chosen.memberId) ?? member)
-    : undefined;
+  const chosenAuthor = chosen ? authorOf(chosen.memberId) : undefined;
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <Header
         title={room.name}
-        sub={`${members.length} anggota`}
+        sub={`${members.length} ${MEMBERS}`}
         connecting={!connected}
         onBack={() => router.back()}
         leading={<RoomTag color={room.color} />}
@@ -242,7 +243,7 @@ export default function Room() {
           accessibilityLabel={PLACEHOLDER}
         />
         <Feather name="mic" size={20} color={color.mute} style={styles.mic} />
-        <Pressable onPress={sendMessage} disabled={!canSend} accessibilityRole="button" accessibilityLabel="Kirim">
+        <Pressable onPress={sendMessage} disabled={!canSend} accessibilityRole="button" accessibilityLabel={SEND}>
           <Gloss tone="acc" style={[styles.send, !canSend && styles.dim]}>
             <Feather name="send" size={20} color={color.onGloss} />
           </Gloss>
@@ -273,11 +274,11 @@ const styles = StyleSheet.create({
   column: { flex: 1, gap: 2 },
   tasks: { gap: 8, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sender: { fontSize: 14 },
-  clock: { fontFamily: font.mono, fontSize: 13, color: color.mute },
+  sender: type.senderLarge,
+  clock: type.clock,
   more: { marginLeft: "auto" },
   moreOff: { opacity: 0.35 },
-  body: { fontSize: 16, lineHeight: 24 },
+  body: type.message,
   dim: { opacity: 0.5 },
   composer: {
     flexDirection: "row",

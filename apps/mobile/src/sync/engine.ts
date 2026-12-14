@@ -69,7 +69,7 @@ export function createFamilySync(opts: {
   let stopped = false;
   let connected = false;
   const connectionListeners = new Set<() => void>();
-  // The web build has no stored cookie: the browser sends its own once credentials are included.
+  // The web build stores no cookie. The browser sends its own when credentials are included.
   const withSession = async (headers: Record<string, string> = {}): Promise<RequestInit> => {
     const cookie = await opts.cookie();
 

@@ -3,13 +3,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gloss } from "./Gloss";
 import { color, font } from "./theme";
 
-const THUMB = 28;
+const thumbSize = 28;
 
-/** 03: a five-step font size row. A tap picks the nearest step; screen readers step by one. */
 export function StepSlider(props: { value: number; steps: number; onChange: (value: number) => void; label: string }) {
   const [width, setWidth] = useState(0);
   const last = props.steps - 1;
-  const center = (index: number) => (last === 0 ? width / 2 : ((width - THUMB) * index) / last + THUMB / 2);
+  const center = (index: number) => (last === 0 ? width / 2 : ((width - thumbSize) * index) / last + thumbSize / 2);
   const step = (index: number) => props.onChange(Math.max(0, Math.min(last, index)));
 
   return (
@@ -23,6 +22,7 @@ export function StepSlider(props: { value: number; steps: number; onChange: (val
 
           if (width > 0) step(Math.round((x / width) * last));
         }}
+        hitSlop={8}
         accessibilityRole="adjustable"
         accessibilityLabel={props.label}
         accessibilityValue={{ min: 0, max: last, now: props.value }}
@@ -34,8 +34,8 @@ export function StepSlider(props: { value: number; steps: number; onChange: (val
       >
         <View pointerEvents="none" style={styles.bar} />
         <View pointerEvents="none" style={[styles.fill, { width: width > 0 ? center(props.value) : 0 }]} />
-        <View pointerEvents="none" style={[styles.thumb, { left: Math.max(0, center(props.value) - THUMB / 2) }]}>
-          <Gloss tone="light" radius={THUMB / 2} style={{ width: THUMB, height: THUMB }} />
+        <View pointerEvents="none" style={[styles.thumb, { left: Math.max(0, center(props.value) - thumbSize / 2) }]}>
+          <Gloss tone="light" radius={thumbSize / 2} style={{ width: thumbSize, height: thumbSize }} />
         </View>
       </Pressable>
       <Text style={styles.big}>A</Text>
@@ -44,10 +44,10 @@ export function StepSlider(props: { value: number; steps: number; onChange: (val
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10, height: THUMB },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, height: thumbSize },
   small: { fontFamily: font.textBold, fontSize: 14, color: color.ink },
   big: { fontFamily: font.textBold, fontSize: 24, color: color.ink },
-  track: { flex: 1, height: THUMB, justifyContent: "center" },
+  track: { flex: 1, height: thumbSize, justifyContent: "center" },
   bar: { position: "absolute", left: 0, right: 0, height: 6, backgroundColor: color.line },
   fill: { position: "absolute", left: 0, height: 6, backgroundColor: color.acc },
   thumb: { position: "absolute", top: 0 },

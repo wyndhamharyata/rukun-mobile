@@ -4,8 +4,9 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { authClient } from "@/auth";
 import { useFamily } from "@/family";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { toInternational } from "@/phone";
+import { forgetPushToken } from "@/push";
 import { Avatar } from "@/ui/Avatar";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
@@ -18,12 +19,15 @@ const OUT = "KELUAR";
 
 export default function Me() {
   const { collections } = useFamily();
-  const me = useMe();
   const { data } = authClient.useSession();
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
   const phone = data?.user.phoneNumber;
-  const signOut = () => void authClient.signOut();
+  const signOut = async () => {
+    if (member) await forgetPushToken(member.familyId);
+
+    await authClient.signOut();
+  };
 
   return (
     <View style={styles.screen}>
@@ -57,7 +61,7 @@ export default function Me() {
             <Feather name="chevron-right" size={20} color={color.ink} />
           </Pressable>
         </View>
-        <GlossButton label={OUT} tone="light" onPress={signOut} />
+        <GlossButton label={OUT} tone="light" onPress={() => void signOut()} />
       </View>
     </View>
   );

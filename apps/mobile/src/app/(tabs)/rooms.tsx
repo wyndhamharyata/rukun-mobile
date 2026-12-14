@@ -2,7 +2,7 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFamily } from "@/family";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { toRoomCards } from "@/room-cards";
 import { toListTime } from "@/time";
 import { RoomTag } from "@/ui/Avatar";
@@ -17,13 +17,12 @@ const EMPTY = "Belum ada ruang.";
 
 export default function Rooms() {
   const { collections } = useFamily();
-  const me = useMe();
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
   const { data: messages } = useLiveQuery((q) => q.from({ m: collections.messages }));
   const { data: reads } = useLiveQuery((q) => q.from({ r: collections.reads }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
   const cards = member ? toRoomCards(rooms, messages, reads, members, member.id) : [];
 
   return (
@@ -88,11 +87,11 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: color.line },
   column: { flex: 1, gap: 4 },
-  name: { fontSize: 17 },
+  name: type.roomName,
   meta: { alignItems: "flex-end", gap: 6 },
-  time: { fontSize: 13 },
+  time: type.timeLarge,
   badge: { minWidth: 24, height: 24, paddingHorizontal: 6 },
-  count: { fontFamily: font.monoBold, fontSize: 13, color: color.white },
+  count: type.count,
   bottom: { padding: 16 },
   preview: { ...type.body, lineHeight: 20 },
   sender: { fontFamily: font.textBold, color: color.ink },
