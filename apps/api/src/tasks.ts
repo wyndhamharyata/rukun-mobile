@@ -1,10 +1,12 @@
 import { vValidator } from "@hono/valibot-validator";
 import { and, eq } from "drizzle-orm";
+import { waitUntil } from "cloudflare:workers";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { db, writeFamily } from "./db";
 import { members, messages, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
+import { pushNewTask } from "./push";
 
 export const createSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -51,7 +53,8 @@ export const tasksApi = new Hono<AppEnv>()
 
     if (!assignee) return c.json({ error: "not_found" } satisfies CreateOutgoing, 404);
 
-    const createdBy = c.get("member")!.id;
+    const creator = c.get("member")!;
+    const createdBy = creator.id;
 
     await writeFamily(familyId, (version) => [
       db
@@ -70,6 +73,8 @@ export const tasksApi = new Hono<AppEnv>()
         })
         .onConflictDoNothing(),
     ]);
+
+    if (notify && assigneeId !== createdBy) waitUntil(pushNewTask({ assigneeId, title }, creator.name));
 
     return c.json({ id } satisfies CreateOutgoing, 201);
   })

@@ -123,3 +123,16 @@ export const tasks = sqliteTable(
   },
   (t) => [index("tasks_family_version").on(t.familyId, t.version), index("tasks_message").on(t.messageId)],
 );
+
+export const pushTokens = sqliteTable(
+  "push_tokens",
+  {
+    token: text("token").primaryKey(),
+    familyId: familyId(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("push_tokens_member").on(t.memberId)],
+);

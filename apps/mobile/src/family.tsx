@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { apiUrl, authClient } from "./auth";
+import { openPushTaps, registerPush } from "./push";
 import { createFamilySync, type FamilySync } from "./sync/engine";
 
 const FamilyContext = createContext<FamilySync | undefined>(undefined);
@@ -16,8 +17,13 @@ export function FamilyProvider(props: { familyId: string; children: ReactNode })
     });
 
     setSync(engine);
+    void registerPush(props.familyId);
+    const closeTaps = openPushTaps();
 
-    return () => engine.stop();
+    return () => {
+      engine.stop();
+      closeTaps();
+    };
   }, [props.familyId]);
 
   if (!sync) return null;
