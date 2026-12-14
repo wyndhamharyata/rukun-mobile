@@ -46,6 +46,9 @@ A second name for one thing makes the reader check whether it is the same thing.
 | No app        | A member who gets reminders over WhatsApp. Code calls it `noApp`.                    | TANPA APLIKASI |
 | Display       | How big the app draws for a member: `standard` or `simple`.                          | Tampilan       |
 | Room          | One chat room of a family.                                                           | Ruang          |
+| Task          | A message turned into a job for one member, with a due day.                          | Tugas          |
+| News          | The admin's messages from every room, shown in Sederhana.                            | Kabar          |
+| Push token    | The Expo token of one device. The API sends task pushes to it.                       |                |
 | Starter rooms | The three rooms a new family can start with.                                         |                |
 | Invite code   | The six characters that let an account join a family.                                | Kode undangan  |
 | Invite link   | `https://rukun.mwyndham.dev/j/<invite code>`                                         | Link undangan  |
@@ -100,7 +103,7 @@ no reference file · goui 1, reader-hero 1, onlymuse 1
 
 **2. Use plain words in code, names, comments, docs and commits.**
 A metaphor makes the reader translate. Never write these words or their other forms: `bail`, `absent`, `no-op`, `falls through`, `survives`, `lands`, `leaves`, `invariant`, `gap`, `sits` (for placement), `minted`, `guard`, `adds`, `call site`, `gate`, `cut` (for a branch), `shape`, `spike`, `freeze`, `outrank`, `seam`, `surface` (as a noun), `load-bearing`, `carries the weight`, `honest` or `lie` (about code), `earns its place`, `holds the contract`, `clearing`, `landed`, `read better`, `frozen`, `the heart of the change` and the opener "Worth …ing?". A name never holds one of them. Name a thing by what it does: `isMissing`, never `isAbsent`. A name that a library owns keeps its spelling. "Add" as a button label or an action name is fine.
-`apps/api/src/db/index.ts:34` · ulem 10, goui 2.1 and 2.2, onlymuse 2.1 and 2.2
+`apps/api/src/db/index.ts` · ulem 10, goui 2.1 and 2.2, onlymuse 2.1 and 2.2
 
 **70. No em dashes, no en dashes and no semicolons in prose. A colon only opens a list or an example.**
 A dash or a semicolon joins two facts into one sentence. Never write a short label, then a colon, then its explanation.
@@ -136,7 +139,7 @@ no reference file · onlymuse 2.13 and 2.16, thor 2.13 and 2.16
 
 **78. One word has one meaning. Use the plain word that the app already uses.**
 A second word for one thing makes the reader check whether it is the same thing. Write `use`, never `leverage`. Quote UI text exactly as the code spells it, such as `KIRIM ULANG`.
-`apps/mobile/src/app/check-whatsapp.tsx:59` · onlymuse 2.14 and 2.15, ulem 10
+`apps/mobile/src/app/check-whatsapp.tsx` · onlymuse 2.14 and 2.15, ulem 10
 
 **79. Read each sentence aloud.**
 A person who explains the thing to a teammate would say it in plain words. If they would not say it that way, write it again.
@@ -150,11 +153,11 @@ no reference file · goui 2.8, onlymuse 2.8
 
 **3. A name is a full word. A boolean reads as a question.**
 `isNamed` needs no comment. `n` does. A long name is fine. Use `min` and `max` for limits. Use `first` and `last` for a range that includes both ends. Hono's `c` and a loop's `i` keep their short names.
-`apps/mobile/src/auth.ts:31` · goui 4, reader-hero 4
+`apps/mobile/src/auth.ts` · goui 4, reader-hero 4
 
 **81. A module-level copy string uses `UPPER_SNAKE`. Every other value uses camelCase.**
 The capitals mark the strings to check against the hi-fi. Components and types use PascalCase.
-`apps/mobile/src/app/check-whatsapp.tsx:12` · safetyper AGENTS.md
+`apps/mobile/src/app/check-whatsapp.tsx` · safetyper AGENTS.md
 
 **4. A number carries its unit in its name.**
 `retryMs = 15_000` reads at once. A bare `25_000` makes the reader count zeros and guess the unit. An option that a library names keeps that name, such as `expiresIn`. Put parentheses around mixed operators when the order is not obvious.
@@ -162,31 +165,31 @@ no reference file · goui 5, reader-hero 5
 
 **5. Declare the narrowest parameter type. Check a value once, where it enters.**
 A narrow type deletes the check inside the function. Values enter through the valibot schema and the session middleware.
-`apps/api/src/member.ts:23` · ulem 1, onlymuse 6
+`apps/api/src/member.ts` · ulem 1, onlymuse 6
 
 **6. A state that means "loading" or "all" is a named value, never `null` or `undefined`.**
 Two empty values with two meanings send every reader to a comment.
-`apps/mobile/src/me.ts:6` (`"offline"`) · ulem 1
+`apps/mobile/src/me.ts` (`"offline"`) · ulem 1
 
 **7. Point at a type that exists before you write a new one.**
 A copied type drifts from its source. Use `$inferSelect`, `InferOutput<typeof incomingSchema>` and `ReturnType`.
-`apps/mobile/src/sync/engine.ts:4` · ulem 5
+`apps/mobile/src/sync/engine.ts` · ulem 5
 
 **8. An exported function declares its return type.**
 The reader then learns the result from the signature. React components and one-line pass-throughs need none.
-`apps/api/src/db/index.ts:13` · ulem 2
+`apps/api/src/db/index.ts` · ulem 2
 
 **9. A function runs in three parts. It sets up its values, checks them with early returns, then does its main work.**
 The main path comes last, never inside an `if`. Never nest an `if` inside an `if` when an early return, a named condition or an `else if` can say the same.
-`apps/api/src/member.ts:13` · ulem 3, goui 6
+`apps/api/src/member.ts` · ulem 3, goui 6
 
 **10. A blank line groups a block of about five statements.**
 Whitespace is the cheapest structure a file has. Count statements, not lines.
-`apps/mobile/src/app/login.tsx:26` · ulem 16, goui 6
+`apps/mobile/src/app/login.tsx` · ulem 16, goui 6
 
 **11. A ternary fits on one line and never nests. Name a lookup table before you index it. Build a list with `if` and `push`.**
 A wrapped or nested ternary hides the decision. The compiler checks the keys of a named map.
-`apps/mobile/src/ui/Chip.tsx:6` · ulem 24, 25 and 26, goui 6
+`apps/mobile/src/ui/Chip.tsx` · ulem 24, 25 and 26, goui 6
 
 **84. Control flow is its own block.**
 An `if`, a loop, a `switch` or a `try` of more than one line has a blank line above and below it. The exception is a block that opens or closes its parent block. A run of one-line early returns stays together.
@@ -226,11 +229,11 @@ no reference file · onlymuse Format, thor Format
 
 **12. Keep a function under 15 branch points.**
 Each branch is one more path for a test to reach. Count `if`, `else if`, `for`, `while`, `case`, `catch`, `?:`, `&&`, `||` and `??`. Lower the count by removing work. Never move branches into a helper to lower it.
-`apps/mobile/src/sync/engine.ts:27` (about 12) · ulem 19
+`apps/mobile/src/sync/engine.ts` (about 12) · ulem 19
 
 **13. A comment is one line and gives a reason the code cannot show. Comment lines stay at most 1% of a file's code lines.**
 Names and types say what the code does. A file may hold one comment line for each full 100 lines of code. A file under 100 lines may hold one. Code lines are the lines that are neither blank nor a comment. Each line of a doc comment (`/** */`) counts. A `// shortcut: <limit>, <when to upgrade>` line marks a known limit. It counts too. When a task touches a file, shorten its multi-line comments in the same task. Never write step narration, a banner or history. A comment never excuses a patch. "In case", "just to be safe" and "works around" mean the cause is still unfound. Fix the value where it goes wrong. A known bug is never a `shortcut:`.
-`apps/api/src/hub.ts:3` · goui 3, reader-hero 3, onlymuse 3 (the 1% limit)
+`apps/api/src/hub.ts` · goui 3, reader-hero 3, onlymuse 3 (the 1% limit)
 
 **14. Pull shared work into one function once two places do it.**
 Two copies drift apart. Before you write a helper, ask one question. Would the code be harder to follow with the helper's body back where it runs? If not, do not write the helper.
@@ -238,11 +241,11 @@ no reference file · goui 7, reader-hero 7
 
 **15. Import from the file that owns the code. Never write a barrel `index.ts`.**
 A barrel hides where code lives. `db/index.ts` holds its own code and does not count as a barrel.
-`apps/mobile/src/app/_layout.tsx:15` · ulem 12
+`apps/mobile/src/app/_layout.tsx` · ulem 12
 
 **16. Keep `strict` on. Never write `any`. Write `as` only at an I/O boundary. Write `!` only for a fact the framework holds.**
 A cast turns off the check that would find the bug. `res.json()` and a route param are I/O boundaries.
-`apps/api/src/sync.ts:23` · ulem 5, safetyper AGENTS.md
+`apps/api/src/sync.ts` · ulem 5, safetyper AGENTS.md
 
 **80. Prettier formats every file. Run it with `npm run format`.**
 A formatter decides the layout. Review then ignores layout. `.prettierrc` at the repo root holds the options below. `.prettierignore` skips generated files and `docs/illustrations`. An executor formats only the files it changed (rule 68).
@@ -260,8 +263,8 @@ A formatter decides the layout. Review then ignores layout. `.prettierrc` at the
 ## 2. API and Worker
 
 **17. A handler declares `incomingSchema`, `Incoming` and `Outgoing`. Each return uses `satisfies Outgoing`.**
-The phone calls the handler from code this file cannot see. `Outgoing` lists every JSON body that one handler can answer. Never name the types `Request` or `Response`.
-`apps/api/src/families.ts:10` · ulem 7
+The phone calls the handler from code this file cannot see. `Outgoing` lists every JSON body that one handler can answer. A handler that answers only 204 needs no `Outgoing`. In a file with more than one handler, the action prefixes each name: `createSchema`, `CreateOutgoing`. Never name the types `Request` or `Response`.
+`apps/api/src/families.ts` · ulem 7
 
 > [!example] The contract
 > `const incomingSchema = v.object({ name })`
@@ -270,35 +273,35 @@ The phone calls the handler from code this file cannot see. `Outgoing` lists eve
 
 **18. Normalise a value in the valibot pipe, never by hand.**
 The pipe trims and converts in one place. For example, `v.pipe(v.string(), v.trim(), v.minLength(1))`.
-`apps/api/src/families.ts:11`, `apps/api/src/sync.ts:9` · ulem, rules that override style
+`apps/api/src/families.ts`, `apps/api/src/sync.ts` · ulem, rules that override style
 
 **19. The session's membership decides the family, never the request. Another family's id answers 404.**
 The code keeps families apart. The data layout does not. Every `/api/f/:familyId/*` route runs `signedIn` and `inFamily` first.
-`apps/api/src/member.ts:22`, `apps/api/src/index.ts:16` · new (plan §5 and §6)
+`apps/api/src/member.ts`, `apps/api/src/index.ts` · new (plan §5 and §6)
 
 **20. An error body is `{ error: "snake_case" }` in English. The phone maps it to Indonesian copy.**
 A machine reads the body. A person reads the screen.
-`apps/api/src/families.ts:18` · ulem, writing a string
+`apps/api/src/families.ts` · ulem, writing a string
 
 **21. One module owns each outside service. It owns the base URL, the credential, the timeout and the status check.**
 A copied credential header drifts. WhatsApp or SMS (D8) and Expo Push (S2) each get one file. On the phone, `api.ts` owns the calls to our own API.
-`apps/mobile/src/api.ts:4` · ulem 17, onlymuse 8
+`apps/mobile/src/api.ts` · ulem 17, onlymuse 8
 
 **22. Read bindings with `import { env } from "cloudflare:workers"`.**
 Every file then reaches `DB` and `FamilyHub` the same way.
-`apps/api/src/db/index.ts:1` · ulem, rules that override style
+`apps/api/src/db/index.ts` · ulem, rules that override style
 
 **23. The family hub holds sockets and stores nothing. The Worker pokes it after the commit. A failed poke only writes a log line.**
 D1 already holds the truth. A phone catches up on its next pull. A poke must never fail a write.
-`apps/api/src/hub.ts:3`, `apps/api/src/db/index.ts:29` · new
+`apps/api/src/hub.ts`, `apps/api/src/db/index.ts` · new
 
 **24. Use the plugins and error codes of Better Auth. Never hand-roll a session, an OTP or a cookie.**
 Better Auth already tests rate limits, expiry and attempts. Read the session with `auth.api.getSession`.
-`apps/api/src/member.ts:14`, `apps/mobile/src/auth.ts:15` · new (plan §5.1)
+`apps/api/src/member.ts`, `apps/mobile/src/auth.ts` · new (plan §5.1)
 
 **25. A `console.error` prefix names the thing and the step that did not happen.**
 A reader who sees only the log must know where to look.
-`apps/api/src/db/index.ts:34` · ulem 10
+`apps/api/src/db/index.ts` · ulem 10
 
 ---
 
@@ -306,23 +309,23 @@ A reader who sees only the log must know where to look.
 
 **26. Every family-scoped table has `family_id`, `version` and an index on both.**
 The sync route reads `version > since` for one family. Without the index, D1 scans the whole table.
-`apps/api/src/db/schema.ts:41` · new (plan §5)
+`apps/api/src/db/schema.ts` · new (plan §5)
 
 **27. Every family write goes through `writeFamily`. It runs one D1 batch that bumps the family version and stamps each row.**
 A batch is one transaction. The version orders every change. A lost poke then cannot drop a row.
-`apps/api/src/db/index.ts:13` · new (plan §5)
+`apps/api/src/db/index.ts` · new (plan §5)
 
 **28. Filters and limits live in the SQL. Never `.filter()` rows after they arrive.**
 A limit that runs first throws away the rows the filter wanted.
-`apps/api/src/sync.ts:27` · ulem 18
+`apps/api/src/sync.ts` · ulem 18
 
 **29. Check a rule that spans rows inside the same batch, or with a unique constraint.**
 A check in the route can interleave with a later write. The unique `members.user_id` stops one account from joining two families.
-`apps/api/src/db/schema.ts:29` · ulem, rules that override style
+`apps/api/src/db/schema.ts` · ulem, rules that override style
 
 **30. Prefer the drizzle builder. Write raw SQL in lower case, one clause per line.**
 Raw SQL is for a statement the builder cannot express. A short subquery may stay on one line.
-`apps/api/src/db/index.ts:17` · ulem 11
+`apps/api/src/db/index.ts` · ulem 11
 
 **31. Change the schema in `schema.ts`, then run `npm run db:generate -w api`. Never edit a migration that a database already ran.**
 Every deployed D1 database replays the migrations in order.
@@ -334,23 +337,23 @@ Every deployed D1 database replays the migrations in order.
 
 **32. Poke, then pull. The hub sends only `{ v }`. The phone then pulls every row after its cursor.**
 D1 decides the order. The phone never takes data from a socket message.
-`apps/mobile/src/sync/engine.ts:23` · new (plan §5.2)
+`apps/mobile/src/sync/engine.ts` · new (plan §5.2)
 
 **33. One pull runs at a time. A poke during a pull queues one more pull.**
 Twenty pokes must not start twenty pulls.
-`apps/mobile/src/sync/engine.ts:77` · new
+`apps/mobile/src/sync/engine.ts` · new
 
 **34. A new synced table changes four places in one commit. They are the `Outgoing` of the sync route, `Rows`, `keys` and a test.**
 A table that one place misses syncs nothing. Nothing reports the failure.
-`apps/api/src/sync.ts:11`, `apps/mobile/src/sync/engine.ts:15` · new
+`apps/api/src/sync.ts`, `apps/mobile/src/sync/engine.ts` · new
 
 **35. Screens read family data with `useLiveQuery` on `useFamily().collections`. A screen never fetches family data.**
 A live query updates after each pull. A screen fetch goes stale on the next poke.
-`apps/mobile/src/app/rooms.tsx:11` · new
+`apps/mobile/src/app/rooms.tsx` · new
 
 **36. The phone imports API types with `import type`. The one runtime import is `apps/api/src/starter-rooms.ts`.**
 A runtime import from `apps/api` pulls `cloudflare:workers` into Metro. `starter-rooms.ts` imports nothing. It holds the starter-room list that the API, `new-family.tsx` and `kit.tsx` share. Keep it free of imports.
-`apps/mobile/src/sync/engine.ts:2` · new
+`apps/mobile/src/sync/engine.ts` · new
 
 **37. An optimistic write uses an id that the phone makes.**
 The pending row and the synced row then share the id. Nothing needs reconciling.
@@ -366,23 +369,23 @@ expo-router treats every file there as a screen. `/j` and `/m` keep their short 
 
 **39. The `Stack.Protected` screens in `_layout.tsx` decide who sees which screen. After a login, a screen refreshes state and never navigates.**
 One file decides access. `loadSession()` and `loadMe()` change the values that `Stack.Protected` reads.
-`apps/mobile/src/app/_layout.tsx:50`, `apps/mobile/src/auth.ts:28` · new
+`apps/mobile/src/app/_layout.tsx`, `apps/mobile/src/auth.ts` · new
 
 **40. A module store read with `useSyncExternalStore` holds app-wide state. Context holds only a value that lives as long as one subtree.**
 `me` lives as long as the app. The sync engine lives while one family is open. A provider holds it.
-`apps/mobile/src/me.ts:25`, `apps/mobile/src/family.tsx:9` · new
+`apps/mobile/src/me.ts`, `apps/mobile/src/family.tsx` · new
 
 **41. Every effect cleans up what it starts: timers, sockets and engines.**
 A screen that unmounts must not keep a socket open or fire a timer.
-`apps/mobile/src/app/check-whatsapp.tsx:22` · new
+`apps/mobile/src/app/check-whatsapp.tsx` · new
 
 **42. An async action sets a busy flag that disables its button. It sets one error string.**
 A double tap must not send twice. One string shows one error at a time.
-`apps/mobile/src/app/name.tsx:26` · new
+`apps/mobile/src/app/name.tsx` · new
 
 **43. Import app code through `@/`.**
 Every file then has one import path, wherever the importer is.
-`apps/mobile/src/app/_layout.tsx:15` · new
+`apps/mobile/src/app/_layout.tsx` · new
 
 **44. Install packages with `npx expo install`. Read the SDK 58 docs before you use an Expo API. Never edit `ios/` or `android/`.**
 Each Expo SDK changes its APIs. Expo generates the native folders.
@@ -402,19 +405,19 @@ We compare the gallery with the hi-fi. Nobody compares a one-off look on a scree
 
 **47. Only `theme.ts` and `Gloss.tsx` hold raw colours.**
 The tokens come from hi-fi page 9. A raw hex drifts from them unseen. `"transparent"` is fine anywhere.
-`apps/mobile/src/ui/theme.ts:4` · new, onlymuse 8 for named colours
+`apps/mobile/src/ui/theme.ts` · new, onlymuse 8 for named colours
 
 **48. Text uses the `type` scale and the `font` names. A screen never sets a raw font size.**
 The Sederhana display mode (S2) swaps the scale in one place.
-`apps/mobile/src/ui/theme.ts:44` · new
+`apps/mobile/src/ui/theme.ts` · new
 
 **49. Decide a style above the JSX. The JSX reads a name.**
 A decision inside a render can repeat and disagree with its copy.
-`apps/mobile/src/ui/Chip.tsx:14` · ulem 21 and 23, onlymuse 8
+`apps/mobile/src/ui/Chip.tsx` · ulem 21 and 23, onlymuse 8
 
 **50. Styles live in one `StyleSheet.create` at the bottom of the file.**
 The reader finds every look in one place. An inline object is only for a value that changes on each render.
-`apps/mobile/src/app/login.tsx:53` · new
+`apps/mobile/src/app/login.tsx` · new
 
 **51. Never put an eyebrow, helper text or a secondary description on a screen.**
 The label, the control and the content tell the user what they need. Keep error messages, empty states and an instruction the user must follow.
@@ -426,9 +429,9 @@ no reference file · the owner's UI rules
 > - A hint under a field, such as "opsional".
 > - A muted line under a toggle or a row that explains it.
 
-**52. Hi-fi copy stays exact. All UI copy is Indonesian. A screen's copy strings go at the top of its file.**
-The lecturer compares screens with the hi-fi. Copy at the top of the file is easy to check.
-`apps/mobile/src/app/check-whatsapp.tsx:12`, `docs/illustrations/hifi/` · new
+**52. Hi-fi copy stays exact. All UI copy is Indonesian. Sentences and copy that one screen uses twice go at the top of its file.**
+The lecturer compares screens with the hi-fi. Copy at the top of the file is easy to check. A short label that one control uses once may stay in the JSX.
+`apps/mobile/src/app/check-whatsapp.tsx`, `docs/illustrations/hifi/` · new
 
 **53. An error uses one of four patterns.**
 The person learns four looks once.
@@ -443,37 +446,37 @@ see the table · new, from the hi-fi
 
 **54. Error copy says what did not happen, then what to do.**
 "Link belum terkirim. Periksa internet, lalu coba lagi." gives both facts in two short sentences.
-`apps/mobile/src/app/check-whatsapp.tsx:12` · new
+`apps/mobile/src/app/check-whatsapp.tsx` · new
 
 **55. Every control has a role, a label and a touch target of at least 44 px. `hitSlop` counts toward the 44 px.**
 TalkBack reads the label. Older family members need large targets. An error uses `accessibilityRole="alert"`. A switch sets `accessibilityState`.
-`apps/mobile/src/ui/Toggle.tsx:11` · new
+`apps/mobile/src/ui/Toggle.tsx` · new
 
 ---
 
 ## 7. Tests
 
-| Level       | Tool                                                  | Runs                            |
-| ----------- | ----------------------------------------------------- | ------------------------------- |
-| API         | vitest in workerd (`@cloudflare/vitest-pool-workers`) | every route                     |
-| Phone logic | `node:test`, `*.test.ts` beside the file              | pure functions, the sync engine |
-| Screens     | the emulator, evidence in `docs/sprint-1/evidence/`   | every PR with screens           |
+| Level       | Tool                                                                   | Runs                            |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------- |
+| API         | vitest in workerd (`@cloudflare/vitest-pool-workers`)                  | every route                     |
+| Phone logic | `node:test`, `*.test.ts` beside the file                               | pure functions, the sync engine |
+| Screens     | the emulator or the web build, evidence in `docs/sprint-<n>/evidence/` | every PR with screens           |
 
 **56. An API test drives the real worker through `exports.default.fetch`. It mocks nothing.**
 A test proves a contract, not a unit. Never put a flag, a branch or a header in `src/` for a test. The phone engine test is the one exception (see Accepted exceptions).
-`apps/api/test/support.ts:4` · ulem 14, goui 8
+`apps/api/test/support.ts` · ulem 14, goui 8
 
 **57. Build a fixture by driving the real endpoints.**
-The fixture then tests the endpoint too. `signIn` walks the real OTP flow. Story 2.1 switches `createFamily` to `POST /api/families`.
-`apps/api/test/support.ts:12` · ulem 14
+The fixture then tests the endpoint too. `signIn` walks the real OTP flow. `createFamily` calls `POST /api/families`.
+`apps/api/test/support.ts` · ulem 14
 
 **58. A test name reads `given <situation>, <result>` in about 15 words or fewer.**
 One failing name tells you what broke. You need not open the file.
-`apps/api/test/families.test.ts:63` · ulem 15, goui 8
+`apps/api/test/families.test.ts` · ulem 15, goui 8
 
 **59. A test has three blocks: set up, act, assert.**
 The reader finds the one action at once. An `expect` never goes in the setup block.
-`apps/api/test/families.test.ts:63` · ulem 16
+`apps/api/test/families.test.ts` · ulem 16
 
 **60. A test must be able to fail. Break `src/` on purpose and watch the test go red.**
 An assertion that restates the code agrees with it, even when both are wrong. Assert what a caller receives, never a style.
@@ -485,7 +488,7 @@ The plan promises these four to the lecturer.
 
 **62. Each test signs in with its own phone number.**
 All tests share one D1. A shared number makes one test depend on another.
-`apps/api/test/families.test.ts:15` · new
+`apps/api/test/families.test.ts` · new
 
 ---
 
@@ -507,7 +510,7 @@ no reference file · reader-hero 3, onlymuse 3
 
 ## 9. Git and PRs
 
-**66. Branch `s1/<story>-<slug>`. Commit `<task>: <what>` with `Refs #n`. Title a PR `<story> · <title>`.**
+**66. Branch `s<sprint>/<story>-<slug>`. Commit `<task>: <what>` with `Refs #n`. Title a PR `<story> · <title>`.**
 One format lets the log and the report link to every change.
 `docs/how-we-work.md` §6 · new
 
@@ -529,14 +532,17 @@ no reference file · goui 9, onlymuse 10
 
 > [!note] These stay on purpose
 >
-> - `POST /api/families` writes without `writeFamily`. A new family starts at version 1. Nobody listens to it yet. `apps/api/src/families.ts:33`
+> - `POST /api/families` writes without `writeFamily`. A new family starts at version 1. Nobody listens to it yet. `apps/api/src/families.ts`
 > - React components declare no return type (rule 8). Their type is always a JSX element.
-> - `apps/mobile/src/sync/engine.test.ts` fakes `WebSocket` and `fetch` (rule 56). The engine has no server inside `node:test`. No other test may use a fake.
+> - `apps/mobile/src/sync/engine.test.ts` fakes `WebSocket` and `fetch` (rule 56). The engine has no server inside `node:test`.
+> - `apps/api/test/push.test.ts` spies on `fetch` to Expo Push (rule 56). A test must never reach a real device. No other test may use a fake.
+> - `withSession` in `sync/engine.ts` repeats the cookie choice of `api.ts` (rule 14). The engine takes the cookie as an option, so `node:test` runs it without Better Auth.
+> - A push token belongs to the account that last sent it. A device then follows whoever signed in on it.
 > - `app/kit.tsx` is a dev route with sample copy. Rule 52 does not cover it.
 > - Hono's `c` and drizzle's `t` keep their short names (rule 3).
 > - The `guard` prop of `Stack.Protected` keeps its name (rule 2).
 > - The column helpers in `apps/api/src/db/schema.ts` take the name of the column they make, such as `createdAt()`, the way drizzle's own `text()` and `integer()` do (rule 83).
-> - Hi-fi copy wins over rule 51. The room lines and the note on 01 stay. The member lines and the note on 02 stay.
+> - Hi-fi copy wins over rule 51. The room lines and the note on 01 stay. The member lines and the note on 02 stay. The option lines on 03 stay.
 > - `docs/illustrations` stays out of Prettier. Prettier would reflow the hand-set HTML that `render.sh` turns into PNG files.
 
 ---
@@ -560,15 +566,16 @@ no reference file · goui 9, onlymuse 10
 
 ## Where the code today breaks these rules
 
-Nothing today.
-
-> [!success] The standards PR fixed the rest
+> [!warning] Known and kept
 >
-> - Prettier formatted every file (rule 80).
-> - Each file holds at most its comment limit (rule 13).
-> - Screens read font sizes from `type` (rule 48). `theme.ts` gained `small`, `caption`, `display`, `lead` and `wordmark`.
-> - `apps/api/src/starter-rooms.ts` holds the room list. `apps/mobile/src/rooms.ts` adds the copy (rules 14 and 36).
-> - No nested ternary and no `if` inside an `if` (rules 9 and 11).
-> - `me` names its loading state `"loading"` (rule 6). `engine.ts` has no `any` and names its timers (rules 4, 8 and 16).
-> - The small gloss button reaches 44 px with `hitSlop` (rule 55).
-> - Each handler has its own `Outgoing` type, and tests keep `expect` out of setup (rules 17 and 59).
+> - `POST /rooms` checks the name before it writes (rule 29). Two adds of one name at the same moment both answer 201. The unique index keeps one row.
+
+> [!success] The Sprint 2 audit fixed the rest
+>
+> - Prettier formatted the Sprint 2 docs (rule 80).
+> - Sederhana sizes come from `type` through `toScaled` (rule 48). `theme.ts` holds every new colour (rule 47).
+> - The new kit pieces show in `kit.tsx` (rule 46).
+> - `useMember` and `toFontScale` replace the copies on each screen. `due.ts` imports `time.ts` (rule 14).
+> - Every family route has its four tests. Fixtures use the real endpoints. Each test acts once (rules 57, 59 and 61).
+> - Test names and comments use active verbs and name no story (rules 65 and 73).
+> - Function names use the verb table (rule 83). Code names use English: `news`, `Standard` (rule 63).

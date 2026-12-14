@@ -4,7 +4,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { toE164 } from "@/phone";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -22,7 +22,6 @@ const FAILED = "Anggota belum disimpan. Periksa internet, lalu coba lagi.";
 
 export default function AddMember() {
   const insets = useSafeAreaInsets();
-  const me = useMe();
   const [name, setName] = useState("");
   const [display, setDisplay] = useState<"standard" | "simple">("standard");
   const [noApp, setNoApp] = useState(false);
@@ -30,7 +29,7 @@ export default function AddMember() {
   const [nameError, setNameError] = useState<string>();
   const [phoneError, setPhoneError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
 
   const typeName = (text: string) => {
     setName(text);

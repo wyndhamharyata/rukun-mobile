@@ -1,7 +1,7 @@
 import { Redirect } from "expo-router";
 import { authClient, isNamed } from "@/auth";
 import { readHeldInvite } from "@/invite";
-import { loadMe, setJoined, useMe, wasCreated, wasJoined } from "@/me";
+import { loadMe, useMe, wasCreated, wasJoined } from "@/me";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { Header } from "@/ui/Header";
 
@@ -28,13 +28,10 @@ export default function Index() {
 
   const code = readHeldInvite();
 
-  if (me !== null && wasJoined()) {
-    setJoined(false);
-    return <Redirect href={{ pathname: "/display", params: { first: "1" } }} />;
-  }
-
+  if (me !== null && wasJoined()) return <Redirect href={{ pathname: "/display", params: { first: "1" } }} />;
   if (code) return <Redirect href={{ pathname: "/j/[code]", params: { code } }} />;
   if (me === null) return <Redirect href="/start" />;
+  if (wasCreated()) return <Redirect href="/invite-members" />;
 
-  return <Redirect href={wasCreated() ? "/invite-members" : me.display === "simple" ? "/today" : "/rooms"} />;
+  return <Redirect href={me.display === "simple" ? "/today" : "/rooms"} />;
 }

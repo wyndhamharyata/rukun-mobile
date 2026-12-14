@@ -75,7 +75,7 @@ test("given an account already in a family, a second family answers 409", async 
   expect(await res.json()).toEqual({ error: "already_in_family" });
 });
 
-test("given a bad name or room, the family is refused with 400", async () => {
+test("given a bad name or room, the API refuses the family with 400", async () => {
   const bodies = [
     { name: "   ", rooms: ["kucing"] },
     { name: "a".repeat(41), rooms: ["kucing"] },

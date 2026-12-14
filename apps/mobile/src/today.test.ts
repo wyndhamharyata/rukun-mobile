@@ -1,46 +1,57 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rows } from "./sync/engine.ts";
-import { myTasks, tasksFromMe } from "./today.ts";
+import { toMyTasks, toTasksFromMe } from "./today.ts";
 
-const open = (id: string, assigneeId: string, dueOn: string, createdAt: number, createdBy = "me"): Rows["tasks"] =>
-  ({ id, assigneeId, createdBy, dueOn, createdAt, doneAt: null }) as Rows["tasks"];
+const task = (fields: Partial<Rows["tasks"]>): Rows["tasks"] => ({
+  id: "t1",
+  familyId: "f1",
+  messageId: "m1",
+  roomId: "r1",
+  title: "Tugas",
+  assigneeId: "me",
+  createdBy: "me",
+  dueOn: "2026-12-14",
+  notify: true,
+  doneAt: null,
+  doneBy: null,
+  version: 1,
+  createdAt: 1,
+  ...fields,
+});
 
-const done = (id: string, assigneeId: string, dueOn: string, doneAt: number, createdBy = "me"): Rows["tasks"] =>
-  ({ id, assigneeId, createdBy, dueOn, createdAt: 1, doneAt }) as Rows["tasks"];
-
-test("given tasks, myTasks keeps only my open ones, soonest first then oldest written", () => {
+test("given tasks, toMyTasks keeps only my open ones, soonest first then oldest written", () => {
   const tasks = [
-    open("a", "me", "2026-12-20", 10),
-    open("b", "me", "2026-12-18", 20),
-    open("c", "me", "2026-12-10", 30),
-    open("f", "me", "2026-12-18", 5),
-    open("e", "sari", "2026-12-09", 1),
-    done("d", "me", "2026-12-01", 900),
+    task({ id: "a", dueOn: "2026-12-20", createdAt: 10 }),
+    task({ id: "b", dueOn: "2026-12-18", createdAt: 20 }),
+    task({ id: "c", dueOn: "2026-12-10", createdAt: 30 }),
+    task({ id: "f", dueOn: "2026-12-18", createdAt: 5 }),
+    task({ id: "e", assigneeId: "sari", dueOn: "2026-12-09", createdAt: 1 }),
+    task({ id: "d", dueOn: "2026-12-01", doneAt: 900 }),
   ];
 
-  const list = myTasks(tasks, "me");
+  const list = toMyTasks(tasks, "me");
 
   assert.deepEqual(
-    list.map((task) => task.id),
+    list.map((row) => row.id),
     ["c", "f", "b", "a"],
   );
 });
 
-test("given tasks I assigned, tasksFromMe hides my own and the done ones already past", () => {
+test("given tasks I assigned, toTasksFromMe hides my own and the done ones already past", () => {
   const tasks = [
-    open("mine", "me", "2026-12-16", 1),
-    open("sari-open-late", "sari", "2026-12-20", 2),
-    open("budi-open-soon", "budi", "2026-12-02", 3),
-    done("budi-done", "budi", "2026-12-18", 900),
-    done("sari-done-past", "sari", "2026-12-01", 800),
-    open("sari-handed-by-her", "budi", "2026-12-05", 4, "sari"),
+    task({ id: "mine", dueOn: "2026-12-16" }),
+    task({ id: "sari-open-late", assigneeId: "sari", dueOn: "2026-12-20", createdAt: 2 }),
+    task({ id: "budi-open-soon", assigneeId: "budi", dueOn: "2026-12-02", createdAt: 3 }),
+    task({ id: "budi-done", assigneeId: "budi", dueOn: "2026-12-18", doneAt: 900 }),
+    task({ id: "sari-done-past", assigneeId: "sari", dueOn: "2026-12-01", doneAt: 800 }),
+    task({ id: "sari-handed-by-her", assigneeId: "budi", createdBy: "sari", dueOn: "2026-12-05", createdAt: 4 }),
   ];
 
-  const result = tasksFromMe(tasks, "me", "2026-12-14");
+  const result = toTasksFromMe(tasks, "me", "2026-12-14");
 
   assert.deepEqual(
-    result.list.map((task) => task.id),
+    result.list.map((row) => row.id),
     ["budi-open-soon", "sari-open-late", "budi-done"],
   );
   assert.equal(result.done, 1);

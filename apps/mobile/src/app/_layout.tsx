@@ -15,7 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
 import { authClient, isNamed } from "@/auth";
 import { FamilyProvider } from "@/family";
-import { forgetMe, loadMe, useMe } from "@/me";
+import { forgetMe, loadMe, useMe, useMember } from "@/me";
 import { color } from "@/ui/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -30,6 +30,7 @@ export default function RootLayout() {
   });
   const { data, isPending } = authClient.useSession();
   const me = useMe();
+  const member = useMember();
   const named = !!data && isNamed(data.user);
 
   useEffect(() => {
@@ -48,7 +49,6 @@ export default function RootLayout() {
 
   if (!ready) return null;
 
-  const member = typeof me === "object" && me !== null ? me : undefined;
   const stack = (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
       <Stack.Screen name="index" />
@@ -75,7 +75,7 @@ export default function RootLayout() {
         <Stack.Screen name="invite-members" />
         <Stack.Screen name="add-member" />
         <Stack.Screen name="new-task" />
-        <Stack.Screen name="kabar/[id]" />
+        <Stack.Screen name="news/[id]" />
         <Stack.Screen name="reply/[id]" />
       </Stack.Protected>
     </Stack>

@@ -4,12 +4,12 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
-import { loadMe, useMe } from "@/me";
+import { loadMe, setJoined, useMember } from "@/me";
 import { InlineError } from "@/ui/Field";
 import { Gloss, GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { StepSlider } from "@/ui/StepSlider";
-import { color, font, fontScales, type } from "@/ui/theme";
+import { color, fontScales, toFontScale, toScaled, type } from "@/ui/theme";
 
 const OPTIONS = [
   {
@@ -20,20 +20,22 @@ const OPTIONS = [
   { value: "standard", title: "Standar", body: "Ruang, tugas, acara, cari." },
 ] as const;
 
+const TITLE = "Pilih tampilan";
+const FONT_SIZE = "Ukuran font";
+const SAVE = "SIMPAN TAMPILAN";
 const FAILED = "Tampilan belum disimpan. Periksa internet, lalu coba lagi.";
 const PREVIEW = "Ulang tahun Ibu, Sabtu jam 11.";
 
 export default function Display() {
   const { first } = useLocalSearchParams<{ first?: string }>();
   const insets = useSafeAreaInsets();
-  const me = useMe();
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
   const [display, setDisplay] = useState<"standard" | "simple">(member?.display ?? "standard");
   const [fontSize, setFontSize] = useState(member?.fontSize ?? 1);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const isFirst = first === "1";
-  const previewSize = 22 * fontScales[fontSize];
+  const previewText = toScaled(type.preview, toFontScale(fontSize));
 
   const save = async () => {
     if (!member) return;
@@ -51,6 +53,8 @@ export default function Display() {
 
       await loadMe();
 
+      if (isFirst) setJoined(false);
+
       // A new display means a new tab set, so start again from its home tab.
       if (isFirst || display !== member.display) router.replace("/");
       else router.back();
@@ -62,7 +66,7 @@ export default function Display() {
 
   return (
     <View style={styles.screen}>
-      <Header title="Pilih tampilan" onBack={isFirst ? undefined : () => router.back()} />
+      <Header title={TITLE} onBack={isFirst ? undefined : () => router.back()} />
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         {OPTIONS.map((option) => {
           const checked = display === option.value;
@@ -90,14 +94,14 @@ export default function Display() {
             </Pressable>
           );
         })}
-        <StepSlider label="Ukuran font" value={fontSize} steps={fontScales.length} onChange={setFontSize} />
+        <StepSlider label={FONT_SIZE} value={fontSize} steps={fontScales.length} onChange={setFontSize} />
         <View style={styles.preview}>
-          <Text style={[styles.previewText, { fontSize: previewSize, lineHeight: previewSize * 1.4 }]}>{PREVIEW}</Text>
+          <Text style={previewText}>{PREVIEW}</Text>
         </View>
         {error ? <InlineError message={error} /> : null}
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
-        <GlossButton label="SIMPAN TAMPILAN" onPress={save} disabled={saving} />
+        <GlossButton label={SAVE} onPress={save} disabled={saving} />
       </View>
     </View>
   );
@@ -120,10 +124,9 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.bg,
   },
-  title: { fontFamily: font.textBold, fontSize: 20, color: color.ink },
+  title: type.option,
   copy: { marginLeft: 38 },
   muted: { color: color.mute },
   preview: { backgroundColor: color.card, borderWidth: 1, borderColor: color.line, padding: 16 },
-  previewText: { fontFamily: font.text, color: color.ink },
   bottom: { paddingHorizontal: 16 },
 });

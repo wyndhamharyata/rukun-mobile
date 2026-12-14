@@ -21,11 +21,11 @@ export async function writeFamily(familyId: string, writes: (version: SQL) => Ba
   return row.v;
 }
 
-// The write is already committed. A failed poke only logs. Phones catch up on their next pull.
+// D1 committed the write before this runs. A failed poke only logs.
 export async function pokeHub(familyId: string, version: number): Promise<void> {
   try {
     await env.FamilyHub.getByName(familyId).poke(version);
   } catch (error) {
-    console.error("Family hub could not be poked", familyId, version, error);
+    console.error("Family hub poke failed", familyId, version, error);
   }
 }

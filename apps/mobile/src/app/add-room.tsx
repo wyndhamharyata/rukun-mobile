@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
 import { useFamily } from "@/family";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
 import { RoomTag } from "@/ui/Avatar";
 import { Field } from "@/ui/Field";
 import { GlossButton } from "@/ui/Gloss";
@@ -23,12 +23,11 @@ const FAILED = "Ruang belum disimpan. Periksa internet, lalu coba lagi.";
 export default function AddRoom() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
-  const me = useMe();
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
 
   const typeName = (text: string) => {
     setName(

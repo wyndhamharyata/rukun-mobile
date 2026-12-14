@@ -11,7 +11,9 @@ const add = (cookie: string, familyId: string, body: unknown) =>
 
 const fetchSync = async (cookie: string, familyId: string): Promise<SyncBody> => {
   const res = await call(`/api/f/${familyId}/sync?since=0`, { cookie });
-  expect(res.status).toBe(200);
+
+  if (res.status !== 200) throw new Error(`sync ${res.status}`);
+
   return res.json<SyncBody>();
 };
 
@@ -31,7 +33,7 @@ test("given two names, each room joins the family with the next colour", async (
   ]);
 });
 
-test("given capitals and spaces, the name is stored lowercase with dashes", async () => {
+test("given capitals and spaces, D1 stores the name lowercase with dashes", async () => {
   const user = await signIn("+62812000000502");
   const { familyId } = await createFamily(user);
 
@@ -42,7 +44,7 @@ test("given capitals and spaces, the name is stored lowercase with dashes", asyn
   expect(sync.rooms.map((room) => room.name)).toEqual(["arisan-bulanan"]);
 });
 
-test("given a name already in the family, the room is refused with taken", async () => {
+test("given a name already in the family, the API refuses the room with taken", async () => {
   const user = await signIn("+62812000000503");
   const { familyId } = await createFamily(user);
   await add(user.cookie, familyId, { name: "arisan" });
@@ -55,7 +57,7 @@ test("given a name already in the family, the room is refused with taken", async
   expect(sync.rooms).toHaveLength(1);
 });
 
-test("given an empty, long or odd name, the room is refused with 400", async () => {
+test("given an empty, long or odd name, the API refuses the room with 400", async () => {
   const user = await signIn("+62812000000504");
   const { familyId } = await createFamily(user);
   const names = ["", "   ", "a".repeat(25), "kue!"];
@@ -65,7 +67,7 @@ test("given an empty, long or odd name, the room is refused with 400", async () 
   expect(responses.map((res) => res.status)).toEqual([400, 400, 400, 400]);
 });
 
-test("given another family's id or no session, adding a room is refused", async () => {
+test("given another family's id or no session, the API refuses the room", async () => {
   const laras = await signIn("+62812000000505");
   const { familyId } = await createFamily(laras);
   const budi = await signIn("+62812000000506");

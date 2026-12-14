@@ -23,7 +23,7 @@ export const auth = betterAuth({
     phoneNumber({
       expiresIn: 15 * 60,
       allowedAttempts: 3,
-      // shortcut: S1 prints the message to the Worker log. WhatsApp or SMS delivery is decision D8.
+      // shortcut: the Worker log holds the login link. WhatsApp or SMS delivery is decision D8.
       sendOTP: ({ phoneNumber, code }) => console.log(`login link: ${toLoginLink(phoneNumber, code)} (code ${code})`),
       phoneNumberValidator: (phone) => v.is(phoneSchema, phone),
       signUpOnVerification: { getTempEmail: (phone) => `${phone.replace("+", "")}@phone.rukun.invalid` },

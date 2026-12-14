@@ -4,12 +4,12 @@
 
 ![Hi-fi 07, web 07 filled, PIC error, PIC sheet, deadline sheet](collage.png)
 
-| Langkah | Diharapkan | Terlihat | |
-| --- | --- | --- | --- |
-| 06 → TUGAS | 07: judul terisi dari pesan, kutipan "Dari …", PIC kosong, deadline hari ini, Notifikasi aplikasi menyala | sama | OK |
-| Ubah judul, SIMPAN TUGAS tanpa PIC | error inline "Pilih PIC dulu." | sama | OK |
-| Ketuk PIC | sheet daftar anggota | 5 anggota | OK |
-| Pilih Sari, ketuk deadline | sheet 14 hari: Hari ini, Besok, Rab, 16 Des… | sama | OK |
-| Pilih Besok, SIMPAN TUGAS | kembali ke 05, tugas tersimpan | sama, `POST …/tasks 201` | OK |
-| Test API | valid, id ganda, judul kosong, tanggal salah, PIC dan pesan dari keluarga lain, 404, 401 | 63 lulus | OK |
-| Test ponsel | daftar deadline dan labelnya | lulus | OK |
+| Langkah                            | Diharapkan                                                                                                | Terlihat                 |     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------ | --- |
+| 06 → TUGAS                         | 07: judul terisi dari pesan, kutipan "Dari …", PIC kosong, deadline hari ini, Notifikasi aplikasi menyala | sama                     | OK  |
+| Ubah judul, SIMPAN TUGAS tanpa PIC | error inline "Pilih PIC dulu."                                                                            | sama                     | OK  |
+| Ketuk PIC                          | sheet daftar anggota                                                                                      | 5 anggota                | OK  |
+| Pilih Sari, ketuk deadline         | sheet 14 hari: Hari ini, Besok, Rab, 16 Des…                                                              | sama                     | OK  |
+| Pilih Besok, SIMPAN TUGAS          | kembali ke 05, tugas tersimpan                                                                            | sama, `POST …/tasks 201` | OK  |
+| Test API                           | valid, id ganda, judul kosong, tanggal salah, PIC dan pesan dari keluarga lain, 404, 401                  | 63 lulus                 | OK  |
+| Test ponsel                        | daftar deadline dan labelnya                                                                              | lulus                    | OK  |

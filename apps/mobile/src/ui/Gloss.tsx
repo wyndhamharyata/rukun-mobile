@@ -27,7 +27,7 @@ export function Gloss(props: {
   return (
     <View
       style={[
-        styles.surface,
+        styles.face,
         { borderRadius: radius, borderColor: t.edge, backgroundColor: t.lo },
         props.pressed ? styles.pressed : styles.raised,
         props.style,
@@ -82,7 +82,7 @@ export function GlossButton(props: {
 }
 
 const styles = StyleSheet.create({
-  surface: {
+  face: {
     borderWidth: 1,
     overflow: "hidden",
     flexDirection: "row",

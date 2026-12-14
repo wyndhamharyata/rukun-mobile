@@ -3,13 +3,18 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { STARTER_ROOMS } from "@/rooms";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
+import { DueChip } from "@/ui/DueChip";
 import { FailedNote } from "@/ui/FailedNote";
 import { Field } from "@/ui/Field";
 import { FullScreenError } from "@/ui/FullScreenError";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { LineButton } from "@/ui/LineButton";
+import { MessageSheet } from "@/ui/MessageSheet";
 import { NavBar, type Tab } from "@/ui/NavBar";
+import { PickSheet } from "@/ui/PickSheet";
+import { StepSlider } from "@/ui/StepSlider";
+import { CheckBox, TaskCard } from "@/ui/TaskCard";
 import { color, type } from "@/ui/theme";
 import { Toggle } from "@/ui/Toggle";
 
@@ -19,6 +24,9 @@ export default function Kit() {
   const [on, setOn] = useState([true, true, false]);
   const [tab, setTab] = useState<Tab>("rooms");
   const [full, setFull] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [scale, setScale] = useState(1);
 
   if (full) {
     return (
@@ -86,8 +94,34 @@ export default function Kit() {
         <GlossButton label="SELESAI" tone="ok" />
         <GlossButton label="KEMBALI" tone="light" />
         <Header title="acara-keluarga" leading={<RoomTag color={0} />} connecting onBack={() => {}} />
+        <Field label="Cari" value="" onChangeText={() => {}} hideLabel />
+        <StepSlider label="Ukuran font" value={scale} steps={5} onChange={setScale} />
+        <DueChip tag="HARI INI" />
+        <DueChip tag="LEWAT" />
+        <TaskCard title="Beli gas" meta="SARI · HARI INI" done={false} assignee={{ initials: "S", color: 2 }} />
+        <CheckBox done label="Beli gas" />
+        <GlossButton label="PILIH ANGGOTA" onPress={() => setPickerOpen(true)} />
+        <GlossButton label="BUKA PESAN" onPress={() => setSheetOpen(true)} />
+        <Header title="Hari ini" onBack={() => {}} />
+        <NavBar active={tab} onChange={setTab} simple />
       </ScrollView>
       <NavBar active={tab} onChange={setTab} />
+      <PickSheet
+        visible={pickerOpen}
+        items={[
+          { key: "sari", label: "Sari" },
+          { key: "bapak", label: "Bapak" },
+        ]}
+        selected="sari"
+        onPick={() => setPickerOpen(false)}
+        onClose={() => setPickerOpen(false)}
+      />
+      <MessageSheet
+        message={sheetOpen ? { body: "Beli gas habis.", createdAt: Date.now() } : undefined}
+        author={sheetOpen ? { name: "Sari", initials: "S", color: 2 } : undefined}
+        onClose={() => setSheetOpen(false)}
+        onTask={() => setSheetOpen(false)}
+      />
     </View>
   );
 }

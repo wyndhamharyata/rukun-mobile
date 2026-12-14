@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFamily } from "@/family";
-import { setCreated, useMe, wasCreated } from "@/me";
+import { setCreated, useMember, wasCreated } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
 import { GlossButton } from "@/ui/Gloss";
@@ -35,7 +35,7 @@ function toChipStatus(
 export default function InviteMembers() {
   const insets = useSafeAreaInsets();
   const { collections } = useFamily();
-  const me = useMe();
+  const me = useMember();
   const [creating] = useState(wasCreated);
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }).orderBy(({ m }) => m.createdAt));
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
@@ -70,7 +70,7 @@ export default function InviteMembers() {
                 <View style={styles.column}>
                   <Text style={type.title}>
                     {member.name}
-                    {member.id === (typeof me === "object" && me !== null ? me.id : undefined) ? " (Anda)" : ""}
+                    {member.id === me?.id ? " (Anda)" : ""}
                   </Text>
                   {line ? <Text style={styles.line}>{line}</Text> : null}
                 </View>

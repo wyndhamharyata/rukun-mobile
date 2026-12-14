@@ -128,7 +128,6 @@ export const pushTokens = sqliteTable(
   "push_tokens",
   {
     token: text("token").primaryKey(),
-    familyId: familyId(),
     memberId: text("member_id")
       .notNull()
       .references(() => members.id),

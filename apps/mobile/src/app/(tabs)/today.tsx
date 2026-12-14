@@ -1,42 +1,61 @@
 import { useLiveQuery } from "@tanstack/react-db";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { setTaskDone } from "@/api";
 import { toDueOn, toDueTag, toTaskMeta } from "@/due";
 import { useFamily } from "@/family";
-import { setTaskDone } from "@/api";
-import { useMe } from "@/me";
+import { useMember } from "@/me";
+import type { Rows } from "@/sync/engine";
 import { toDayLabel } from "@/time";
-import { myTasks, tasksFromMe } from "@/today";
+import { toMyTasks, toTasksFromMe } from "@/today";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { DueChip } from "@/ui/DueChip";
+import { InlineError } from "@/ui/Field";
 import { Header, LaterSearch } from "@/ui/Header";
 import { CheckBox, TaskCard } from "@/ui/TaskCard";
 import { SimpleToday } from "@/ui/SimpleToday";
-import { color, font, type } from "@/ui/theme";
+import { color, type } from "@/ui/theme";
 
 const TITLE = "Hari ini";
 const EMPTY = "Belum ada urusan untuk Anda hari ini.";
 const QUIET = "Tidak ada urusan lain untuk Anda hari ini.";
+const FROM = "Dari";
+const IN = "di";
+const MINE = "TUGAS DARI SAYA";
+const DONE = "SELESAI";
+const FAILED = "Tugas belum ditandai selesai. Periksa internet, lalu coba lagi.";
 
 export default function Today() {
-  const me = useMe();
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
 
   if (member?.display === "simple") return <SimpleToday />;
 
-  return <Standar />;
+  return <Standard />;
 }
 
-function Standar() {
-  const me = useMe();
+function Standard() {
   const { collections } = useFamily();
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
-  const member = typeof me === "object" && me !== null ? me : undefined;
+  const member = useMember();
   const myId = member?.id ?? "";
   const now = Date.now();
-  const mine = myTasks(tasks, myId);
-  const fromMe = tasksFromMe(tasks, myId, toDueOn(now));
+  const mine = toMyTasks(tasks, myId);
+  const fromMe = toTasksFromMe(tasks, myId, toDueOn(now));
+  const [error, setError] = useState<string>();
+
+  const setDone = async (task: Rows["tasks"], done: boolean) => {
+    setError(undefined);
+
+    try {
+      const res = await setTaskDone(task.familyId, task.id, done);
+
+      if (!res.ok) setError(FAILED);
+    } catch {
+      setError(FAILED);
+    }
+  };
 
   if (mine.length === 0 && fromMe.total === 0) {
     return (
@@ -53,24 +72,20 @@ function Standar() {
     <View style={styles.screen}>
       <Header title={TITLE} sub={toDayLabel(now)} right={<LaterSearch />} />
       <ScrollView contentContainerStyle={styles.list}>
+        {error ? <InlineError message={error} /> : null}
         {mine.map((task) => {
           const creator = members.find((m) => m.id === task.createdBy);
           const room = rooms.find((r) => r.id === task.roomId);
 
           return (
             <View key={task.id} style={styles.card}>
-              <CheckBox
-                done={false}
-                label={task.title}
-                size={30}
-                onToggle={() => void setTaskDone(task.familyId, task.id, true).catch(() => {})}
-              />
+              <CheckBox done={false} label={task.title} size={30} onToggle={() => void setDone(task, true)} />
               <View style={styles.column}>
                 <Text style={styles.title}>{task.title}</Text>
                 {creator && room ? (
                   <View style={styles.line}>
                     <Avatar initials={creator.initials} color={creator.color} size={16} />
-                    <Text style={type.small}>Dari {creator.name} di</Text>
+                    <Text style={type.small}>{`${FROM} ${creator.name} ${IN}`}</Text>
                     <RoomTag color={room.color} size={16} />
                     <Text style={type.small}>{room.name}</Text>
                   </View>
@@ -83,12 +98,12 @@ function Standar() {
         {mine.length > 0 ? <Text style={styles.quiet}>{QUIET}</Text> : null}
         {fromMe.total > 0 ? (
           <View style={styles.summary}>
-            <Text style={[type.label, styles.summaryLabel]}>TUGAS DARI SAYA</Text>
+            <Text style={[type.label, styles.summaryLabel]}>{MINE}</Text>
             <View style={styles.score}>
               <Text style={styles.scoreText}>
                 {fromMe.done}/{fromMe.total}
               </Text>
-              <Text style={styles.done}>SELESAI</Text>
+              <Text style={styles.done}>{DONE}</Text>
             </View>
             <View style={styles.bars}>
               {Array.from({ length: fromMe.total }, (_, index) => (
@@ -107,7 +122,7 @@ function Standar() {
               meta={toTaskMeta(task, assignee, now)}
               done={task.doneAt !== null}
               assignee={assignee}
-              onToggle={() => void setTaskDone(task.familyId, task.id, task.doneAt === null).catch(() => {})}
+              onToggle={() => void setDone(task, task.doneAt === null)}
             />
           );
         })}
@@ -131,14 +146,14 @@ const styles = StyleSheet.create({
     borderColor: color.line,
   },
   column: { flex: 1, gap: 6 },
-  title: { fontFamily: font.textSemi, fontSize: 18, color: color.ink },
+  title: type.rowTitle,
   line: { flexDirection: "row", alignItems: "center", gap: 6 },
   quiet: { ...type.body, color: color.mute, textAlign: "center", marginTop: 24 },
   summary: { backgroundColor: color.nav, padding: 16, gap: 10 },
   summaryLabel: { color: color.line },
   score: { flexDirection: "row", alignItems: "baseline", gap: 10 },
-  scoreText: { fontFamily: font.monoBold, fontSize: 34, color: color.ok },
-  done: { fontFamily: font.monoBold, fontSize: 14, letterSpacing: 1.5, color: color.white },
+  scoreText: type.score,
+  done: type.scoreLabel,
   bars: { flexDirection: "row", gap: 4 },
   bar: { flex: 1, height: 6 },
   barDone: { backgroundColor: color.ok },

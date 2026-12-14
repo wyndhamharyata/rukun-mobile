@@ -63,7 +63,7 @@ test("given a wrong code, verify answers INVALID_OTP", async () => {
   log.mockRestore();
 });
 
-test("given three wrong codes, even the right code is refused", async () => {
+test("given three wrong codes, the API refuses even the right code", async () => {
   const phone = "+62812000000205";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   await sendLoginCode(phone);
@@ -99,7 +99,7 @@ test("given an expired code, verify answers OTP_EXPIRED", async () => {
   log.mockRestore();
 });
 
-test("given a second send-otp within 15 minutes, the same code is sent again", async () => {
+test("given a second send-otp within 15 minutes, send-otp prints the same code again", async () => {
   const phone = "+62812000000207";
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   await sendLoginCode(phone);
