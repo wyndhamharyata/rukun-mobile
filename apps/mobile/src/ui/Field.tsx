@@ -12,6 +12,7 @@ export function Field(props: {
   autoFocus?: boolean;
   maxLength?: number;
   leading?: ReactNode;
+  hideLabel?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   let borderColor: string = color.line;
@@ -39,7 +40,7 @@ export function Field(props: {
 
   return (
     <View style={styles.field}>
-      <Text style={type.label}>{props.label}</Text>
+      {props.hideLabel ? null : <Text style={type.label}>{props.label}</Text>}
       {props.leading ? (
         <View style={[styles.group, frame]}>
           {props.leading}
