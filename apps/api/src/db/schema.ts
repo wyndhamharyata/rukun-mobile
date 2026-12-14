@@ -33,6 +33,7 @@ export const members = sqliteTable(
     color: integer("color").notNull(),
     role: text("role", { enum: ["admin", "member"] }).notNull(),
     display: text("display", { enum: ["standard", "simple"] }).notNull(),
+    fontSize: integer("font_size").notNull().default(1),
     noApp: integer("no_app", { mode: "boolean" }).notNull().default(false),
     whatsapp: text("whatsapp"),
     version: integer("version").notNull(),

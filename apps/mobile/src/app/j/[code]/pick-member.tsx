@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { claimInvite, fetchInvite, type Preview, type Refusal } from "@/invite";
-import { loadMe } from "@/me";
+import { loadMe, setJoined } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { Chip } from "@/ui/Chip";
 import { InlineError } from "@/ui/Field";
@@ -46,6 +46,7 @@ export default function PickMember() {
 
     if (result.kind === "joined") {
       await loadMe();
+      setJoined(true);
       router.replace("/");
       return;
     }

@@ -15,6 +15,13 @@
       "when": 1797231648924,
       "tag": "0001_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797232120659,
+      "tag": "0002_font_size",
+      "breakpoints": true
     }
   ]
 }
