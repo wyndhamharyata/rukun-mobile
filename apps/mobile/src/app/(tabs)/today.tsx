@@ -10,6 +10,7 @@ import { Avatar, RoomTag } from "@/ui/Avatar";
 import { DueChip } from "@/ui/DueChip";
 import { Header, LaterSearch } from "@/ui/Header";
 import { CheckBox, TaskCard } from "@/ui/TaskCard";
+import { SimpleToday } from "@/ui/SimpleToday";
 import { color, font, type } from "@/ui/theme";
 
 const TITLE = "Hari ini";
@@ -17,6 +18,15 @@ const EMPTY = "Belum ada urusan untuk Anda hari ini.";
 const QUIET = "Tidak ada urusan lain untuk Anda hari ini.";
 
 export default function Today() {
+  const me = useMe();
+  const member = typeof me === "object" && me !== null ? me : undefined;
+
+  if (member?.display === "simple") return <SimpleToday />;
+
+  return <Standar />;
+}
+
+function Standar() {
   const me = useMe();
   const { collections } = useFamily();
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
