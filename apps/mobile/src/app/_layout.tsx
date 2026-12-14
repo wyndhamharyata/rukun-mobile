@@ -73,6 +73,7 @@ export default function RootLayout() {
         <Stack.Screen name="room/[id]" />
         <Stack.Screen name="invite-members" />
         <Stack.Screen name="add-member" />
+        <Stack.Screen name="new-task" />
       </Stack.Protected>
     </Stack>
   );

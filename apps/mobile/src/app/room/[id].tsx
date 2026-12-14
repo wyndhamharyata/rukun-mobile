@@ -12,11 +12,12 @@ import { Avatar, RoomTag } from "@/ui/Avatar";
 import { FailedNote } from "@/ui/FailedNote";
 import { Gloss } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
+import { MessageSheet } from "@/ui/MessageSheet";
 import { color, font, type } from "@/ui/theme";
 
 const PLACEHOLDER = "Tulis pesan";
 
-type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean };
+type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean; delivered: boolean };
 type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
 
 function DayLine(props: { at: number }) {
@@ -33,6 +34,7 @@ function MessageRow(props: {
   line: Line;
   author: { name: string; initials: string; color: number };
   onRetry: () => void;
+  onMore?: () => void;
 }) {
   return (
     <View style={styles.message}>
@@ -41,7 +43,19 @@ function MessageRow(props: {
         <View style={styles.head}>
           <Text style={[type.sender, styles.sender, props.line.failed && styles.dim]}>{props.author.name}</Text>
           <Text style={styles.clock}>{toClock(props.line.createdAt)}</Text>
-          <Feather name="more-horizontal" size={16} color={color.mute} style={styles.more} />
+          {props.onMore ? (
+            <Pressable
+              onPress={props.onMore}
+              accessibilityRole="button"
+              accessibilityLabel="Aksi pesan"
+              hitSlop={12}
+              style={styles.more}
+            >
+              <Feather name="more-horizontal" size={16} color={color.mute} />
+            </Pressable>
+          ) : (
+            <Feather name="more-horizontal" size={16} color={color.mute} style={[styles.more, styles.moreOff]} />
+          )}
         </View>
         <Text style={[type.body, styles.body, props.line.failed && styles.dim]}>{props.line.body}</Text>
         {props.line.failed ? <FailedNote onRetry={props.onRetry} /> : null}
@@ -59,6 +73,7 @@ export default function Room() {
   const member = typeof me === "object" && me !== null ? me : undefined;
   const myId = member?.id ?? "";
   const [draft, setDraft] = useState("");
+  const [sheetId, setSheetId] = useState<string>();
   const sentRead = useRef(0);
   const { collections, outbox } = sync;
 
@@ -106,6 +121,7 @@ export default function Room() {
       body: message.body,
       createdAt: message.createdAt,
       failed: false,
+      delivered: true,
     })),
     ...waiting
       .filter((row) => !messages.some((message) => message.id === row.id))
@@ -115,6 +131,7 @@ export default function Room() {
         body: row.body,
         createdAt: row.createdAt,
         failed: row.failed,
+        delivered: false,
       })),
   ];
 
@@ -150,10 +167,23 @@ export default function Room() {
 
     const author = item.memberId === member.id ? member : (members.find((m) => m.id === item.memberId) ?? member);
 
-    return <MessageRow line={item} author={author} onRetry={() => void sync.retry(item.id)} />;
+    return (
+      <MessageRow
+        line={item}
+        author={author}
+        onRetry={() => void sync.retry(item.id)}
+        onMore={item.delivered ? () => setSheetId(item.id) : undefined}
+      />
+    );
   };
 
   const canSend = draft.trim().length > 0;
+  const chosen = lines.find((line) => line.id === sheetId);
+  const chosenAuthor = chosen
+    ? chosen.memberId === member.id
+      ? member
+      : (members.find((m) => m.id === chosen.memberId) ?? member)
+    : undefined;
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -190,6 +220,17 @@ export default function Room() {
           </Gloss>
         </Pressable>
       </View>
+      <MessageSheet
+        message={chosen}
+        author={chosenAuthor}
+        onClose={() => setSheetId(undefined)}
+        onTask={() => {
+          if (!chosen) return;
+
+          setSheetId(undefined);
+          router.push({ pathname: "/new-task", params: { messageId: chosen.id } });
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -205,7 +246,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
   sender: { fontSize: 14 },
   clock: { fontFamily: font.mono, fontSize: 13, color: color.mute },
-  more: { marginLeft: "auto", opacity: 0.35 },
+  more: { marginLeft: "auto" },
+  moreOff: { opacity: 0.35 },
   body: { fontSize: 16, lineHeight: 24 },
   dim: { opacity: 0.5 },
   composer: {
