@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { auth } from "./auth";
 import { familiesApi } from "./families";
 import { inviteApi } from "./invite";
@@ -7,8 +8,10 @@ import { inviteLimit, loginLimit } from "./limits";
 import { membersApi } from "./members";
 import { messagesApi } from "./messages";
 import { inFamily, signedIn, type AppEnv } from "./member";
+import { pushApi } from "./push";
 import { roomsApi } from "./rooms";
 import { sync } from "./sync";
+import { tasksApi } from "./tasks";
 import { web } from "./web";
 
 export { FamilyHub } from "./hub";
@@ -16,6 +19,8 @@ export { FamilyHub } from "./hub";
 const app = new Hono<AppEnv>();
 
 app.get("/", (c) => c.text("rukun"));
+// Local only: the web build on localhost:8090 calls this Worker on another port.
+if (env.WEB_ORIGIN) app.use("/api/*", cors({ origin: env.WEB_ORIGIN, credentials: true }));
 app.use("/j/*", inviteLimit);
 app.route("/", web);
 app.post("/api/auth/phone-number/send-otp", loginLimit);
@@ -27,6 +32,8 @@ app.route("/api/f/:familyId/sync", sync);
 app.route("/api/f/:familyId/members", membersApi);
 app.route("/api/f/:familyId/rooms", roomsApi);
 app.route("/api/f/:familyId/rooms/:roomId", messagesApi);
+app.route("/api/f/:familyId/tasks", tasksApi);
+app.route("/api/f/:familyId/push-token", pushApi);
 app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));

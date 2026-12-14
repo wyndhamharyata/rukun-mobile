@@ -40,6 +40,8 @@ export const palette = [
 ];
 export const roomPalette = [color.red, color.blue, color.ok, color.purple, color.teal, color.slate];
 
+export const fontScales = [0.85, 1, 1.15, 1.3, 1.5] as const;
+
 export const font = {
   text: "AtkinsonHyperlegibleNext_400Regular",
   textSemi: "AtkinsonHyperlegibleNext_600SemiBold",

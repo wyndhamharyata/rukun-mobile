@@ -69,10 +69,14 @@ export default function RootLayout() {
       </Stack.Protected>
       <Stack.Protected guard={!!member}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="display" />
         <Stack.Screen name="add-room" />
         <Stack.Screen name="room/[id]" />
         <Stack.Screen name="invite-members" />
         <Stack.Screen name="add-member" />
+        <Stack.Screen name="new-task" />
+        <Stack.Screen name="kabar/[id]" />
+        <Stack.Screen name="reply/[id]" />
       </Stack.Protected>
     </Stack>
   );

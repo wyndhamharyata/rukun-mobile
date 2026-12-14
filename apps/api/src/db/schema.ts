@@ -33,6 +33,7 @@ export const members = sqliteTable(
     color: integer("color").notNull(),
     role: text("role", { enum: ["admin", "member"] }).notNull(),
     display: text("display", { enum: ["standard", "simple"] }).notNull(),
+    fontSize: integer("font_size").notNull().default(1),
     noApp: integer("no_app", { mode: "boolean" }).notNull().default(false),
     whatsapp: text("whatsapp"),
     version: integer("version").notNull(),
@@ -92,4 +93,46 @@ export const roomReads = sqliteTable(
     primaryKey({ columns: [t.roomId, t.memberId] }),
     index("room_reads_family_version").on(t.familyId, t.version),
   ],
+);
+
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    id: text("id").primaryKey(),
+    familyId: familyId(),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => rooms.id),
+    title: text("title").notNull(),
+    assigneeId: text("assignee_id")
+      .notNull()
+      .references(() => members.id),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => members.id),
+    /** YYYY-MM-DD, the family's local date. */
+    dueOn: text("due_on").notNull(),
+    notify: integer("notify", { mode: "boolean" }).notNull(),
+    doneAt: integer("done_at"),
+    doneBy: text("done_by").references(() => members.id),
+    version: integer("version").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tasks_family_version").on(t.familyId, t.version), index("tasks_message").on(t.messageId)],
+);
+
+export const pushTokens = sqliteTable(
+  "push_tokens",
+  {
+    token: text("token").primaryKey(),
+    familyId: familyId(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("push_tokens_member").on(t.memberId)],
 );

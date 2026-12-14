@@ -28,8 +28,15 @@ export const setCreated = (value: boolean): void => {
 };
 export const wasCreated = (): boolean => created;
 
+let joined = false;
+export const setJoined = (value: boolean): void => {
+  joined = value;
+};
+export const wasJoined = (): boolean => joined;
+
 export const forgetMe = (): void => {
   created = false;
+  joined = false;
   set("loading");
 };
 

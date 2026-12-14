@@ -1,0 +1,1 @@
+ALTER TABLE `members` ADD `font_size` integer DEFAULT 1 NOT NULL;

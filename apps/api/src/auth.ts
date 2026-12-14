@@ -16,7 +16,7 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL as string | undefined,
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
-  trustedOrigins: ["rukun://"],
+  trustedOrigins: ["rukun://", ...(env.WEB_ORIGIN ? [env.WEB_ORIGIN] : [])],
   advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
   plugins: [
     expo(),

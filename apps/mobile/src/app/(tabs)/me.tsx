@@ -12,6 +12,7 @@ import { Header } from "@/ui/Header";
 import { color, type } from "@/ui/theme";
 
 const TITLE = "Saya";
+const DISPLAY = "Tampilan";
 const MEMBERS = "Anggota";
 const OUT = "KELUAR";
 
@@ -36,6 +37,15 @@ export default function Me() {
               {phone ? <Text style={type.small}>{toInternational(phone)}</Text> : null}
             </View>
           </View>
+          <Pressable
+            onPress={() => router.push("/display")}
+            accessibilityRole="button"
+            accessibilityLabel={DISPLAY}
+            style={[styles.row, styles.rowLine]}
+          >
+            <Text style={[type.body, styles.grow]}>{DISPLAY}</Text>
+            <Feather name="chevron-right" size={20} color={color.ink} />
+          </Pressable>
           <Pressable
             onPress={() => router.push("/invite-members")}
             accessibilityRole="button"

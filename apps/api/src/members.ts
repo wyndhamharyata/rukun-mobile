@@ -54,8 +54,27 @@ export async function addMember(
   return id;
 }
 
-export const membersApi = new Hono<AppEnv>().post("/", vValidator("json", incomingSchema), async (c) => {
-  const familyId = c.req.param("familyId")!;
-  const id = await addMember(familyId, c.req.valid("json"));
-  return c.json({ id } satisfies Outgoing, 201);
+export const meSchema = v.object({
+  display: v.picklist(["standard", "simple"]),
+  fontSize: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4)),
 });
+
+export const membersApi = new Hono<AppEnv>()
+  .post("/", vValidator("json", incomingSchema), async (c) => {
+    const familyId = c.req.param("familyId")!;
+    const id = await addMember(familyId, c.req.valid("json"));
+    return c.json({ id } satisfies Outgoing, 201);
+  })
+  .patch("/me", vValidator("json", meSchema), async (c) => {
+    const familyId = c.req.param("familyId")!;
+    const memberId = c.get("member")!.id;
+
+    await writeFamily(familyId, (version) => [
+      db
+        .update(members)
+        .set({ ...c.req.valid("json"), version })
+        .where(eq(members.id, memberId)),
+    ]);
+
+    return c.body(null, 204);
+  });
