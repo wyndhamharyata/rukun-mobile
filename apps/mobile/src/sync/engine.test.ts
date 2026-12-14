@@ -20,7 +20,7 @@ class FakeSocket {
   }
 }
 
-const empty = { families: [], members: [], rooms: [], messages: [], reads: [] };
+const empty = { families: [], members: [], rooms: [], messages: [], reads: [], tasks: [] };
 const createRoom = (name: string, version: number) => ({
   id: "r1",
   familyId: "f1",

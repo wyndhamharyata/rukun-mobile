@@ -6,7 +6,7 @@ import {
   type NonSingleResult,
   type SyncConfig,
 } from "@tanstack/db";
-import type { families, members, messages, roomReads, rooms } from "api/src/db/schema";
+import type { families, members, messages, roomReads, rooms, tasks } from "api/src/db/schema";
 
 export type Rows = {
   families: typeof families.$inferSelect;
@@ -14,6 +14,7 @@ export type Rows = {
   rooms: typeof rooms.$inferSelect;
   messages: typeof messages.$inferSelect;
   reads: typeof roomReads.$inferSelect;
+  tasks: typeof tasks.$inferSelect;
 };
 type Table = keyof Rows;
 type Pull = { version: number } & { [K in Table]: Rows[K][] };
@@ -48,6 +49,7 @@ const keys: { [K in Table]: (row: Rows[K]) => string } = {
   rooms: (r) => r.id,
   messages: (r) => r.id,
   reads: (r) => `${r.roomId}:${r.memberId}`,
+  tasks: (r) => r.id,
 };
 
 /** The socket sends `{v}` and the engine then pulls every row changed after its cursor. */
@@ -107,6 +109,7 @@ export function createFamilySync(opts: {
     rooms: createTable("rooms"),
     messages: createTable("messages"),
     reads: createTable("reads"),
+    tasks: createTable("tasks"),
   };
   const collections = {
     families: tables.families.collection,
@@ -114,6 +117,7 @@ export function createFamilySync(opts: {
     rooms: tables.rooms.collection,
     messages: tables.messages.collection,
     reads: tables.reads.collection,
+    tasks: tables.tasks.collection,
   };
   const outbox = createCollection(
     localOnlyCollectionOptions<Outbox, string>({ id: `${opts.familyId}:outbox`, getKey: (row) => row.id }),
@@ -176,6 +180,7 @@ export function createFamilySync(opts: {
     tables.rooms.write(body.rooms, first);
     tables.messages.write(body.messages, first);
     tables.reads.write(body.reads, first);
+    tables.tasks.write(body.tasks, first);
     cursor = body.version;
 
     const arrived = new Set(body.messages.map((row) => row.id));

@@ -10,6 +10,7 @@ import { messagesApi } from "./messages";
 import { inFamily, signedIn, type AppEnv } from "./member";
 import { roomsApi } from "./rooms";
 import { sync } from "./sync";
+import { tasksApi } from "./tasks";
 import { web } from "./web";
 
 export { FamilyHub } from "./hub";
@@ -30,6 +31,7 @@ app.route("/api/f/:familyId/sync", sync);
 app.route("/api/f/:familyId/members", membersApi);
 app.route("/api/f/:familyId/rooms", roomsApi);
 app.route("/api/f/:familyId/rooms/:roomId", messagesApi);
+app.route("/api/f/:familyId/tasks", tasksApi);
 app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));

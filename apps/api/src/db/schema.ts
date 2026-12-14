@@ -93,3 +93,32 @@ export const roomReads = sqliteTable(
     index("room_reads_family_version").on(t.familyId, t.version),
   ],
 );
+
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    id: text("id").primaryKey(),
+    familyId: familyId(),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => rooms.id),
+    title: text("title").notNull(),
+    assigneeId: text("assignee_id")
+      .notNull()
+      .references(() => members.id),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => members.id),
+    /** YYYY-MM-DD, the family's local date. */
+    dueOn: text("due_on").notNull(),
+    notify: integer("notify", { mode: "boolean" }).notNull(),
+    doneAt: integer("done_at"),
+    doneBy: text("done_by").references(() => members.id),
+    version: integer("version").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tasks_family_version").on(t.familyId, t.version), index("tasks_message").on(t.messageId)],
+);
