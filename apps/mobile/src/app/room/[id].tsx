@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { callApi } from "@/api";
+import { callApi, setTaskDone } from "@/api";
 import { toTaskMeta } from "@/due";
 import { useConnected, useFamily } from "@/family";
 import { useMe } from "@/me";

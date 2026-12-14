@@ -2,6 +2,7 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { toDueOn, toDueTag, toTaskMeta } from "@/due";
 import { useFamily } from "@/family";
+import { setTaskDone } from "@/api";
 import { useMe } from "@/me";
 import { toDayLabel } from "@/time";
 import { myTasks, tasksFromMe } from "@/today";
@@ -48,7 +49,12 @@ export default function Today() {
 
           return (
             <View key={task.id} style={styles.card}>
-              <CheckBox done={false} label={task.title} size={30} />
+              <CheckBox
+                done={false}
+                label={task.title}
+                size={30}
+                onToggle={() => void setTaskDone(task.familyId, task.id, true).catch(() => {})}
+              />
               <View style={styles.column}>
                 <Text style={styles.title}>{task.title}</Text>
                 {creator && room ? (
@@ -91,6 +97,7 @@ export default function Today() {
               meta={toTaskMeta(task, assignee, now)}
               done={task.doneAt !== null}
               assignee={assignee}
+              onToggle={() => void setTaskDone(task.familyId, task.id, task.doneAt === null).catch(() => {})}
             />
           );
         })}

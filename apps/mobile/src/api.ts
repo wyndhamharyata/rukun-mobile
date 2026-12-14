@@ -14,3 +14,7 @@ export async function callApi(path: string, init: { method?: string; body?: unkn
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
 }
+
+/** 4.2: only the assignee or the creator may change it; the hub then updates every phone. */
+export const setTaskDone = (familyId: string, taskId: string, done: boolean): Promise<Response> =>
+  callApi(`/api/f/${familyId}/tasks/${taskId}/done`, { method: "POST", body: { done } });
