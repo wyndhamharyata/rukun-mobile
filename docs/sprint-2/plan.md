@@ -37,7 +37,7 @@ The emulator is busy with other work this sprint, so every screen is checked on 
 
 `members.font_size`: 0–4, default 1.
 
-`push_tokens`: `token` (key), `member_id`, `family_id`, `created_at`.
+`push_tokens`: `token` (key), `member_id`, `created_at`.
 
 ### Routes (all under `/api/f/:familyId`, family from the session)
 
@@ -47,6 +47,7 @@ The emulator is busy with other work this sprint, so every screen is checked on 
 | `POST /tasks/:taskId/done` | 4.2   | `{ done }`                                            | 204 · 403 unless the assignee or the creator · 404 outside the family                     |
 | `PATCH /members/me`        | 6.1   | `{ display, fontSize }`                               | 204                                                                                       |
 | `PUT /push-token`          | 4.3   | `{ token }`                                           | 204                                                                                       |
+| `DELETE /push-token`       | T07   | `{ token }`                                           | 204                                                                                       |
 
 `/sync` returns `tasks` next to the other tables. Every write goes through `writeFamily`, so the hub pokes every phone.
 
