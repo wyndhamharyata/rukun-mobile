@@ -14,6 +14,7 @@
   ],
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
+    "WEB_ORIGIN": "http://localhost:8090",
     "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret",
   },
 }

@@ -1,13 +1,14 @@
 import { expoClient } from "@better-auth/expo/client";
 import { phoneNumberClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import * as SecureStore from "expo-secure-store";
+import * as storage from "./storage";
 
 export const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8787";
 
 export const authClient = createAuthClient({
   baseURL: apiUrl,
-  plugins: [expoClient({ scheme: "rukun", storagePrefix: "rukun", storage: SecureStore }), phoneNumberClient()],
+  fetchOptions: { credentials: "include" },
+  plugins: [expoClient({ scheme: "rukun", storagePrefix: "rukun", storage }), phoneNumberClient()],
 });
 
 export type LoginError =

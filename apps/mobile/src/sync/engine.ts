@@ -67,6 +67,12 @@ export function createFamilySync(opts: {
   let stopped = false;
   let connected = false;
   const connectionListeners = new Set<() => void>();
+  // The web build has no stored cookie: the browser sends its own once credentials are included.
+  const withSession = async (headers: Record<string, string> = {}): Promise<RequestInit> => {
+    const cookie = await opts.cookie();
+
+    return cookie ? { headers: { ...headers, cookie } } : { headers, credentials: "include" };
+  };
 
   const createTable = <K extends Table>(table: K) => {
     const synced = new Set<string>();
@@ -123,7 +129,7 @@ export function createFamilySync(opts: {
     try {
       const res = await fetch(`${base}/rooms/${row.roomId}/messages`, {
         method: "POST",
-        headers: { cookie: await opts.cookie(), "content-type": "application/json" },
+        ...(await withSession({ "content-type": "application/json" })),
         body: JSON.stringify({ id: row.id, body: row.body }),
       });
 
@@ -158,7 +164,7 @@ export function createFamilySync(opts: {
   }
 
   async function pullOnce(): Promise<void> {
-    const res = await fetch(`${base}/sync?since=${cursor}`, { headers: { cookie: await opts.cookie() } });
+    const res = await fetch(`${base}/sync?since=${cursor}`, await withSession());
 
     if (!res.ok) throw new Error(`sync ${res.status}`);
 
@@ -202,7 +208,8 @@ export function createFamilySync(opts: {
 
     if (stopped) return;
 
-    const ws = new WebSocket(`${base.replace("http", "ws")}/socket`, null, { headers: { cookie } });
+    const url = `${base.replace("http", "ws")}/socket`;
+    const ws = cookie ? new WebSocket(url, null, { headers: { cookie } }) : new WebSocket(url);
     socket = ws;
     ws.onopen = () => {
       attempt = 0;

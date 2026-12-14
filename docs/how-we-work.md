@@ -139,6 +139,9 @@
 >
 > **Login links in S1:** the link appears in the **api** pane as `login link: https://…`. Copy it into `npm run link`.
 
+> [!info] Sprint 2: the web build instead of the emulator
+> The emulator is busy this sprint, so screens are checked on the web build at `http://localhost:8090` (Metro serves it). A Playwright script drives it in Helium, one browser context per member. Details in [Sprint 2 plan](sprint-2/plan.md) §1.
+
 > [!note] Debug builds and App Links
 > A debug build isn't signed with the key listed in `assetlinks.json`, so Android won't open our links in it by itself. I approve the domain for the test with `pm set-app-links`. That proves the app handles the link. It doesn't prove the release-key check, and every PR says so under Belum dicek.
 

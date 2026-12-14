@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { auth } from "./auth";
 import { familiesApi } from "./families";
 import { inviteApi } from "./invite";
@@ -16,6 +17,8 @@ export { FamilyHub } from "./hub";
 const app = new Hono<AppEnv>();
 
 app.get("/", (c) => c.text("rukun"));
+// Local only: the web build on localhost:8090 calls this Worker on another port.
+if (env.WEB_ORIGIN) app.use("/api/*", cors({ origin: env.WEB_ORIGIN, credentials: true }));
 app.use("/j/*", inviteLimit);
 app.route("/", web);
 app.post("/api/auth/phone-number/send-otp", loginLimit);
