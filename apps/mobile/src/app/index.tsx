@@ -36,5 +36,5 @@ export default function Index() {
   if (code) return <Redirect href={{ pathname: "/j/[code]", params: { code } }} />;
   if (me === null) return <Redirect href="/start" />;
 
-  return <Redirect href={wasCreated() ? "/invite-members" : "/rooms"} />;
+  return <Redirect href={wasCreated() ? "/invite-members" : me.display === "simple" ? "/today" : "/rooms"} />;
 }

@@ -51,7 +51,8 @@ export default function Display() {
 
       await loadMe();
 
-      if (isFirst) router.replace("/");
+      // A new display means a new tab set, so start again from its home tab.
+      if (isFirst || display !== member.display) router.replace("/");
       else router.back();
     } catch {
       setError(FAILED);

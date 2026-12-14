@@ -75,6 +75,8 @@ export default function RootLayout() {
         <Stack.Screen name="invite-members" />
         <Stack.Screen name="add-member" />
         <Stack.Screen name="new-task" />
+        <Stack.Screen name="kabar/[id]" />
+        <Stack.Screen name="reply/[id]" />
       </Stack.Protected>
     </Stack>
   );
