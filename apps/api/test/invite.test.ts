@@ -32,7 +32,9 @@ const add = (cookie: string, familyId: string, body: unknown) =>
 
 const fetchSync = async (cookie: string, familyId: string): Promise<SyncBody> => {
   const res = await call(`/api/f/${familyId}/sync?since=0`, { cookie });
-  expect(res.status).toBe(200);
+
+  if (res.status !== 200) throw new Error(`sync ${res.status}`);
+
   return res.json<SyncBody>();
 };
 
@@ -66,7 +68,7 @@ test("given an admin invites Mama, sync shows a plain member with initials M and
   });
 });
 
-test("given Bima is added then Bayu, their initials are B and By", async () => {
+test("given an admin adds Bima then Bayu, the members keep initials B and By", async () => {
   const laras = await createAdmin("+62812000000402", "Laras");
   await add(laras.cookie, laras.familyId, { name: "Bima", display: "standard", noApp: false });
 
@@ -102,7 +104,7 @@ test("given 61 invite lookups from one address within a minute, the last answers
   expect(responses[60].status).toBe(429);
 });
 
-test("given noApp without a WhatsApp number, adding is refused with 400", async () => {
+test("given noApp without a WhatsApp number, the API refuses the member with 400", async () => {
   const laras = await createAdmin("+62812000000403", "Laras");
 
   const res = await add(laras.cookie, laras.familyId, { name: "Mama", display: "standard", noApp: true });
@@ -112,7 +114,7 @@ test("given noApp without a WhatsApp number, adding is refused with 400", async 
   expect(sync.members).toHaveLength(1);
 });
 
-test("given noApp with a WhatsApp number, the member is added with no app", async () => {
+test("given noApp with a WhatsApp number, the API adds the member with no app", async () => {
   const laras = await createAdmin("+62812000000404", "Laras");
 
   const res = await add(laras.cookie, laras.familyId, {
@@ -128,7 +130,7 @@ test("given noApp with a WhatsApp number, the member is added with no app", asyn
   expect(sync.members.find((m) => m.id === id)).toMatchObject({ noApp: true, whatsapp: "+6281234567890" });
 });
 
-test("given no session or another family's member, adding is refused", async () => {
+test("given no session or another family's member, the API refuses the member", async () => {
   const laras = await createAdmin("+62812000000405", "Laras");
   const budi = await createAdmin("+62812000000406", "Budi");
   const body = JSON.stringify({ name: "Mama", display: "standard", noApp: false });
@@ -214,7 +216,7 @@ test("given a new user claims an unclaimed row, they take that row", async () =>
   expect(me.member.id).toBe(id);
 });
 
-test("given two users claim the same row, the second is refused with taken", async () => {
+test("given two users claim the same row, the API refuses the second user with taken", async () => {
   const laras = await createAdmin("+62812000000414", "Laras", "Anindita family");
   const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standard", noApp: false });
   const { id } = await added.json<{ id: string }>();
@@ -231,7 +233,7 @@ test("given two users claim the same row, the second is refused with taken", asy
   expect(await meRes.json()).toEqual({ member: null });
 });
 
-test("given a user already in another family, the code is refused with that family's name", async () => {
+test("given a user already in another family, the API refuses the code with that family's name", async () => {
   const laras = await createAdmin("+62812000000417", "Laras", "Anindita family");
   const second = await createAdmin("+62812000000418", "Budi", "Second family");
 
@@ -249,7 +251,7 @@ test("given a user already in another family, the code is refused with that fami
   expect(await opened.json()).toEqual({ error: "other_family", familyName: "Anindita family" });
 });
 
-test("given a user already in the family claims its code again, nothing changes", async () => {
+test("given a user already in the family claims its code again, the claim adds no member", async () => {
   const laras = await createAdmin("+62812000000419", "Laras", "Anindita family");
   const before = await fetchSync(laras.cookie, laras.familyId);
 

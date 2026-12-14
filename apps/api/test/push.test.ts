@@ -1,34 +1,20 @@
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test, vi } from "vitest";
-import { db, writeFamily } from "../src/db";
-import { pushTokens, rooms } from "../src/db/schema";
-import { addMember } from "../src/members";
-import { call, createFamily, signIn } from "./support";
+import { db } from "../src/db";
+import { pushTokens } from "../src/db/schema";
+import { call, createFamily, createRoom, joinFamily, signIn } from "./support";
 
 const EXPO_PUSH = "https://exp.host/--/api/v2/push/send";
+const settleMs = 100;
+
+type Ticket = { status: string; message?: string; details?: { error?: string } };
 
 afterEach(() => vi.restoreAllMocks());
 
-async function familyWithMessage(phone: string) {
-  const laras = await signIn(phone);
-  const { familyId, memberId } = await createFamily(laras);
-  const roomId = crypto.randomUUID();
+const readToken = async (token: string) => (await db.select().from(pushTokens).where(eq(pushTokens.token, token)))[0];
 
-  await writeFamily(familyId, (version) => [
-    db.insert(rooms).values({ id: roomId, familyId, name: "family", color: 0, version }),
-  ]);
-
-  const messageId = crypto.randomUUID();
-  await call(`/api/f/${familyId}/rooms/${roomId}/messages`, {
-    method: "POST",
-    cookie: laras.cookie,
-    body: JSON.stringify({ id: messageId, body: "Tolong pesan kue" }),
-  });
-  const sari = await addMember(familyId, { name: "Sari", display: "standard", noApp: false });
-
-  await db.insert(pushTokens).values({ token: `ExponentPushToken[${phone}]`, familyId, memberId: sari });
-
-  return { cookie: laras.cookie, familyId, memberId, messageId, sari };
-}
+const readExpoCalls = (spy: { mock: { calls: [input: RequestInfo | URL, init?: RequestInit][] } }) =>
+  spy.mock.calls.filter(([url]) => url === EXPO_PUSH);
 
 const createTask = (cookie: string, familyId: string, body: Record<string, unknown>) =>
   call(`/api/f/${familyId}/tasks`, {
@@ -37,52 +23,217 @@ const createTask = (cookie: string, familyId: string, body: Record<string, unkno
     body: JSON.stringify({ id: crypto.randomUUID(), title: "Pesan kue", dueOn: "2026-12-19", ...body }),
   });
 
-const expoCalls = (spy: ReturnType<typeof vi.spyOn>) =>
-  (spy.mock.calls as [string, RequestInit][]).filter(([url]) => url === EXPO_PUSH);
+async function createFamilyWithMessage(adminPhone: string, sariPhone: string) {
+  const laras = await signIn(adminPhone);
+  const family = await createFamily(laras);
+  const roomId = await createRoom(laras.cookie, family.familyId);
+  const messageId = crypto.randomUUID();
 
-test("given a push token, PUT stores it and a malformed token answers 400", async () => {
-  const laras = await signIn("+62812000001001");
-  const { familyId } = await createFamily(laras);
+  await call(`/api/f/${family.familyId}/rooms/${roomId}/messages`, {
+    method: "POST",
+    cookie: laras.cookie,
+    body: JSON.stringify({ id: messageId, body: "Tolong pesan kue" }),
+  });
+  const sari = await joinFamily(laras, family, sariPhone, "Sari");
+  const myToken = `ExponentPushToken[${adminPhone}]`;
+  const sariToken = `ExponentPushToken[${sariPhone}]`;
 
-  const ok = await call(`/api/f/${familyId}/push-token`, {
+  await call(`/api/f/${family.familyId}/push-token`, {
     method: "PUT",
     cookie: laras.cookie,
-    body: JSON.stringify({ token: "ExponentPushToken[abc]" }),
+    body: JSON.stringify({ token: myToken }),
   });
-  const bad = await call(`/api/f/${familyId}/push-token`, {
+  await call(`/api/f/${family.familyId}/push-token`, {
+    method: "PUT",
+    cookie: sari.cookie,
+    body: JSON.stringify({ token: sariToken }),
+  });
+
+  return {
+    cookie: laras.cookie,
+    familyId: family.familyId,
+    memberId: family.memberId,
+    messageId,
+    sari: sari.memberId,
+    myToken,
+    sariToken,
+  };
+}
+
+test("given a push token, PUT answers 204 and D1 stores the row", async () => {
+  const laras = await signIn("+62812000001109");
+  const { familyId, memberId } = await createFamily(laras);
+  const token = "ExponentPushToken[abc]";
+
+  const res = await call(`/api/f/${familyId}/push-token`, {
+    method: "PUT",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token }),
+  });
+
+  expect(res.status).toBe(204);
+  expect(await readToken(token)).toMatchObject({ token, memberId });
+});
+
+test("given a malformed token, PUT answers 400", async () => {
+  const laras = await signIn("+62812000001110");
+  const { familyId } = await createFamily(laras);
+
+  const res = await call(`/api/f/${familyId}/push-token`, {
     method: "PUT",
     cookie: laras.cookie,
     body: JSON.stringify({ token: "abc" }),
   });
 
-  expect(ok.status).toBe(204);
-  expect(bad.status).toBe(400);
+  expect(res.status).toBe(400);
+});
+
+test("given no session, PUT answers 401", async () => {
+  const laras = await signIn("+62812000001111");
+  const { familyId } = await createFamily(laras);
+
+  const res = await call(`/api/f/${familyId}/push-token`, {
+    method: "PUT",
+    body: JSON.stringify({ token: "ExponentPushToken[abc]" }),
+  });
+
+  expect(res.status).toBe(401);
+});
+
+test("given another family's id, PUT answers 404", async () => {
+  const laras = await signIn("+62812000001112");
+  await createFamily(laras);
+  const budi = await signIn("+62812000001113");
+  const { familyId: otherFamily } = await createFamily(budi, "Budi");
+
+  const res = await call(`/api/f/${otherFamily}/push-token`, {
+    method: "PUT",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token: "ExponentPushToken[abc]" }),
+  });
+
+  expect(res.status).toBe(404);
+});
+
+test("given my token, DELETE answers 204 and D1 drops the row", async () => {
+  const laras = await signIn("+62812000001114");
+  const { familyId } = await createFamily(laras);
+  const token = "ExponentPushToken[abc]";
+
+  await call(`/api/f/${familyId}/push-token`, { method: "PUT", cookie: laras.cookie, body: JSON.stringify({ token }) });
+  const res = await call(`/api/f/${familyId}/push-token`, {
+    method: "DELETE",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token }),
+  });
+
+  expect(res.status).toBe(204);
+  expect(await readToken(token)).toBeUndefined();
+});
+
+test("given a malformed token, DELETE answers 400", async () => {
+  const laras = await signIn("+62812000001115");
+  const { familyId } = await createFamily(laras);
+
+  const res = await call(`/api/f/${familyId}/push-token`, {
+    method: "DELETE",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token: "abc" }),
+  });
+
+  expect(res.status).toBe(400);
+});
+
+test("given no session, DELETE answers 401", async () => {
+  const laras = await signIn("+62812000001116");
+  const { familyId } = await createFamily(laras);
+
+  const res = await call(`/api/f/${familyId}/push-token`, {
+    method: "DELETE",
+    body: JSON.stringify({ token: "ExponentPushToken[abc]" }),
+  });
+
+  expect(res.status).toBe(401);
+});
+
+test("given another family's id, DELETE answers 404", async () => {
+  const laras = await signIn("+62812000001117");
+  await createFamily(laras);
+  const budi = await signIn("+62812000001118");
+  const { familyId: otherFamily } = await createFamily(budi, "Budi");
+
+  const res = await call(`/api/f/${otherFamily}/push-token`, {
+    method: "DELETE",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token: "ExponentPushToken[abc]" }),
+  });
+
+  expect(res.status).toBe(404);
+});
+
+test("given another member's token, DELETE answers 204 and D1 keeps the row", async () => {
+  const laras = await signIn("+62812000001119");
+  const family = await createFamily(laras);
+  const sari = await joinFamily(laras, family, "+62812000001120", "Sari");
+  const sariToken = "ExponentPushToken[sari]";
+
+  await call(`/api/f/${family.familyId}/push-token`, {
+    method: "PUT",
+    cookie: sari.cookie,
+    body: JSON.stringify({ token: sariToken }),
+  });
+  const res = await call(`/api/f/${family.familyId}/push-token`, {
+    method: "DELETE",
+    cookie: laras.cookie,
+    body: JSON.stringify({ token: sariToken }),
+  });
+
+  expect(res.status).toBe(204);
+  expect(await readToken(sariToken)).toMatchObject({ token: sariToken, memberId: sari.memberId });
 });
 
 test("given a new task with app notifications on, the assignee's phone gets one Expo push", async () => {
   const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
-  const f = await familyWithMessage("+62812000001002");
+  const f = await createFamilyWithMessage("+62812000001101", "+62812000001102");
 
   const res = await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: true });
 
   expect(res.status).toBe(201);
-  await vi.waitFor(() => expect(expoCalls(spy)).toHaveLength(1));
-  const [message] = JSON.parse(String(expoCalls(spy)[0][1].body)) as { to: string; title: string; body: string }[];
-  expect(message).toMatchObject({
-    to: "ExponentPushToken[+62812000001002]",
-    title: "Laras memberi Anda tugas",
-    body: "Pesan kue",
-    data: { url: "/today" },
-  });
+  await vi.waitFor(() => expect(readExpoCalls(spy)).toHaveLength(1));
+  const [first] = readExpoCalls(spy);
+  const sent = JSON.parse(String(first[1]?.body)) as { to: string; title: string; body: string; data: unknown }[];
+  expect(sent).toEqual([
+    { to: f.sariToken, title: "Laras memberi Anda tugas", body: "Pesan kue", data: { url: "/today" } },
+  ]);
 });
 
-test("given notifications off, or a task for myself, no push is sent", async () => {
+test("given notifications off, the API sends no push", async () => {
   const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
-  const f = await familyWithMessage("+62812000001003");
+  const f = await createFamilyWithMessage("+62812000001103", "+62812000001104");
 
   await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: false });
-  await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.memberId, notify: true });
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  await new Promise((resolve) => setTimeout(resolve, settleMs));
 
-  expect(expoCalls(spy)).toHaveLength(0);
+  expect(readExpoCalls(spy)).toHaveLength(0);
+});
+
+test("given a task for myself, the API sends no push", async () => {
+  const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+  const f = await createFamilyWithMessage("+62812000001105", "+62812000001106");
+
+  await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.memberId, notify: true });
+  await new Promise((resolve) => setTimeout(resolve, settleMs));
+
+  expect(readExpoCalls(spy)).toHaveLength(0);
+});
+
+test("given Expo answers DeviceNotRegistered, D1 drops that token", async () => {
+  const ticket: Ticket = { status: "error", message: "gone", details: { error: "DeviceNotRegistered" } };
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ data: [ticket] })));
+  const f = await createFamilyWithMessage("+62812000001107", "+62812000001108");
+
+  await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: true });
+
+  await vi.waitFor(async () => expect(await readToken(f.sariToken)).toBeUndefined());
+  expect(await readToken(f.myToken)).toBeDefined();
 });

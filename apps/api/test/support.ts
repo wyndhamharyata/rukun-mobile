@@ -10,7 +10,7 @@ export function call(path: string, init: RequestInit & { cookie?: string } = {})
   return exports.default.fetch(new Request(`http://localhost:8787${path}`, { ...init, headers }));
 }
 
-/** Signs in through the real phone OTP flow. The code is read from the verification row, the way a phone reads the log. */
+/** Signs in through the real phone OTP flow. The verification row holds the code that the phone reads from the log. */
 export async function signIn(phoneNumber: string): Promise<{ cookie: string; userId: string }> {
   const sent = await call("/api/auth/phone-number/send-otp", { method: "POST", body: JSON.stringify({ phoneNumber }) });
 
@@ -34,11 +34,10 @@ export async function signIn(phoneNumber: string): Promise<{ cookie: string; use
   return { cookie, userId: body.user.id };
 }
 
-/** Names the account, then makes its family through `POST /api/families`, the way the phone does. */
 export async function createFamily(
   user: { cookie: string },
   name = "Laras",
-): Promise<{ familyId: string; memberId: string }> {
+): Promise<{ familyId: string; memberId: string; inviteCode: string }> {
   const { cookie } = user;
 
   await call("/api/auth/update-user", {
@@ -56,6 +55,52 @@ export async function createFamily(
   const { familyId } = await created.json<{ familyId: string }>();
   const me = await call("/api/me", { cookie });
   const { member } = await me.json<{ member: { id: string } }>();
+  const synced = await call(`/api/f/${familyId}/sync?since=0`, { cookie });
+  const { families } = await synced.json<{ families: { inviteCode: string }[] }>();
 
-  return { familyId, memberId: member.id };
+  return { familyId, memberId: member.id, inviteCode: families[0].inviteCode };
+}
+
+export async function createRoom(cookie: string, familyId: string, name = "family"): Promise<string> {
+  const res = await call(`/api/f/${familyId}/rooms`, { method: "POST", cookie, body: JSON.stringify({ name }) });
+  const { id } = await res.json<{ id: string }>();
+
+  return id;
+}
+
+export async function addMember(cookie: string, familyId: string, name: string): Promise<string> {
+  const res = await call(`/api/f/${familyId}/members`, {
+    method: "POST",
+    cookie,
+    body: JSON.stringify({ name, display: "standard", noApp: false }),
+  });
+  const { id } = await res.json<{ id: string }>();
+
+  return id;
+}
+
+export async function joinFamily(
+  admin: { cookie: string },
+  family: { familyId: string; inviteCode: string },
+  phoneNumber: string,
+  name: string,
+): Promise<{ cookie: string; memberId: string }> {
+  const memberId = await addMember(admin.cookie, family.familyId, name);
+  const user = await signIn(phoneNumber);
+
+  await call("/api/auth/update-user", {
+    method: "POST",
+    cookie: user.cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name }),
+  });
+  const claimed = await call(`/api/invite/${family.inviteCode}/claim`, {
+    method: "POST",
+    cookie: user.cookie,
+    body: JSON.stringify({ memberId }),
+  });
+
+  if (!claimed.ok) throw new Error(`claim ${claimed.status}`);
+
+  return { cookie: user.cookie, memberId };
 }

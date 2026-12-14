@@ -6,7 +6,7 @@ import * as v from "valibot";
 import { db, writeFamily } from "./db";
 import { members, messages, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
-import { pushNewTask } from "./push";
+import { sendTaskPush } from "./push";
 
 export const createSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -74,7 +74,9 @@ export const tasksApi = new Hono<AppEnv>()
         .onConflictDoNothing(),
     ]);
 
-    if (notify && assigneeId !== createdBy) waitUntil(pushNewTask({ assigneeId, title }, creator.name));
+    const shouldPush = notify && assigneeId !== createdBy;
+
+    if (shouldPush) waitUntil(sendTaskPush({ assigneeId, title }, creator.name));
 
     return c.json({ id } satisfies CreateOutgoing, 201);
   })
@@ -89,9 +91,10 @@ export const tasksApi = new Hono<AppEnv>()
       .from(tasks)
       .where(and(eq(tasks.id, taskId), eq(tasks.familyId, familyId)));
 
+    const mayChange = task?.assigneeId === memberId || task?.createdBy === memberId;
+
     if (!task) return c.json({ error: "not_found" } satisfies DoneOutgoing, 404);
-    if (task.assigneeId !== memberId && task.createdBy !== memberId)
-      return c.json({ error: "forbidden" } satisfies DoneOutgoing, 403);
+    if (!mayChange) return c.json({ error: "forbidden" } satisfies DoneOutgoing, 403);
 
     await writeFamily(familyId, (version) => [
       db

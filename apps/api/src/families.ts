@@ -52,5 +52,6 @@ export const familiesApi = new Hono<AppEnv>()
           .values({ id: crypto.randomUUID(), familyId, name: room, color: starterRooms.indexOf(room), version: 1 }),
       ),
     ]);
+
     return c.json({ familyId } satisfies CreateOutgoing, 201);
   });

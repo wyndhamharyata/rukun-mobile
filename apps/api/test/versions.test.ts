@@ -20,7 +20,7 @@ test("given one writeFamily, the family version goes up by one and the row carri
   expect(body.members).toEqual([]);
 });
 
-test("given twenty concurrent writes, versions are unique and consecutive", async () => {
+test("given twenty concurrent writes, writeFamily gives every write a unique consecutive version", async () => {
   const laras = await signIn("+6281200000112");
   const { familyId } = await createFamily(laras);
 

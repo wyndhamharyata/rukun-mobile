@@ -1,8 +1,5 @@
 import { expect, test } from "vitest";
-import { db, writeFamily } from "../src/db";
-import { rooms } from "../src/db/schema";
-import { addMember } from "../src/members";
-import { call, createFamily, signIn } from "./support";
+import { addMember, call, createFamily, createRoom, signIn } from "./support";
 
 type Task = {
   id: string;
@@ -26,19 +23,11 @@ const createTask = (cookie: string, familyId: string, body: unknown) =>
 
 const fetchSync = async (cookie: string, familyId: string): Promise<SyncBody> => {
   const res = await call(`/api/f/${familyId}/sync?since=0`, { cookie });
-  expect(res.status).toBe(200);
+
+  if (res.status !== 200) throw new Error(`sync ${res.status}`);
+
   return res.json<SyncBody>();
 };
-
-async function createRoom(familyId: string): Promise<string> {
-  const id = crypto.randomUUID();
-
-  await writeFamily(familyId, (version) => [
-    db.insert(rooms).values({ id, familyId, name: "family", color: 0, version }),
-  ]);
-
-  return id;
-}
 
 async function sendMessage(cookie: string, familyId: string, roomId: string): Promise<string> {
   const id = crypto.randomUUID();
@@ -47,17 +36,18 @@ async function sendMessage(cookie: string, familyId: string, roomId: string): Pr
     cookie,
     body: JSON.stringify({ id, body: "Tolong beli susu" }),
   });
-  expect(res.status).toBe(201);
+
+  if (res.status !== 201) throw new Error(`message ${res.status}`);
 
   return id;
 }
 
-test("given a task from a message, it is stored with its assignee and shows in sync", async () => {
+test("given a task from a message, D1 stores it with its assignee and sync shows it", async () => {
   const laras = await signIn("+62812000000701");
   const { familyId, memberId } = await createFamily(laras);
-  const roomId = await createRoom(familyId);
+  const roomId = await createRoom(laras.cookie, familyId);
   const messageId = await sendMessage(laras.cookie, familyId, roomId);
-  const sari = await addMember(familyId, { name: "Sari", display: "standard", noApp: false });
+  const sari = await addMember(laras.cookie, familyId, "Sari");
   const id = crypto.randomUUID();
 
   const res = await createTask(laras.cookie, familyId, {
@@ -85,17 +75,17 @@ test("given a task from a message, it is stored with its assignee and shows in s
   });
 });
 
-test("given the same task id twice, the second answers 200 and nothing is duplicated", async () => {
+test("given the same task id twice, the second answers 200 and D1 keeps one row", async () => {
   const laras = await signIn("+62812000000702");
   const { familyId } = await createFamily(laras);
-  const roomId = await createRoom(familyId);
+  const roomId = await createRoom(laras.cookie, familyId);
   const messageId = await sendMessage(laras.cookie, familyId, roomId);
   const id = crypto.randomUUID();
   const body = {
     id,
     messageId,
     title: "Beli susu",
-    assigneeId: await addMember(familyId, { name: "Sari", display: "standard", noApp: false }),
+    assigneeId: await addMember(laras.cookie, familyId, "Sari"),
     dueOn: "2026-12-20",
     notify: false,
   };
@@ -110,12 +100,12 @@ test("given the same task id twice, the second answers 200 and nothing is duplic
   expect(sync.tasks.filter((t) => t.id === id)).toHaveLength(1);
 });
 
-test("given a blank title or an impossible due date, the task is refused with 400", async () => {
+test("given a blank title, the API refuses the task with 400", async () => {
   const laras = await signIn("+62812000000703");
   const { familyId } = await createFamily(laras);
-  const roomId = await createRoom(familyId);
+  const roomId = await createRoom(laras.cookie, familyId);
   const messageId = await sendMessage(laras.cookie, familyId, roomId);
-  const assigneeId = await addMember(familyId, { name: "Sari", display: "standard", noApp: false });
+  const assigneeId = await addMember(laras.cookie, familyId, "Sari");
 
   const blank = await createTask(laras.cookie, familyId, {
     id: crypto.randomUUID(),
@@ -125,6 +115,19 @@ test("given a blank title or an impossible due date, the task is refused with 40
     dueOn: "2026-12-20",
     notify: false,
   });
+
+  expect(blank.status).toBe(400);
+  const sync = await fetchSync(laras.cookie, familyId);
+  expect(sync.tasks).toHaveLength(0);
+});
+
+test("given an impossible due date, the API refuses the task with 400", async () => {
+  const laras = await signIn("+62812000000704");
+  const { familyId } = await createFamily(laras);
+  const roomId = await createRoom(laras.cookie, familyId);
+  const messageId = await sendMessage(laras.cookie, familyId, roomId);
+  const assigneeId = await addMember(laras.cookie, familyId, "Sari");
+
   const badDate = await createTask(laras.cookie, familyId, {
     id: crypto.randomUUID(),
     messageId,
@@ -134,24 +137,18 @@ test("given a blank title or an impossible due date, the task is refused with 40
     notify: false,
   });
 
-  expect(blank.status).toBe(400);
   expect(badDate.status).toBe(400);
-  const sync = await fetchSync(laras.cookie, familyId);
-  expect(sync.tasks).toHaveLength(0);
 });
 
-test("given an assignee or a message from another family, the task answers 404", async () => {
-  const laras = await signIn("+62812000000704");
+test("given an assignee from another family, the task answers 404", async () => {
+  const laras = await signIn("+62812000000705");
   const { familyId } = await createFamily(laras);
-  const roomId = await createRoom(familyId);
+  const roomId = await createRoom(laras.cookie, familyId);
   const messageId = await sendMessage(laras.cookie, familyId, roomId);
-  const assigneeId = await addMember(familyId, { name: "Sari", display: "standard", noApp: false });
-  const budi = await signIn("+62812000000705");
-  const { familyId: otherFamily, memberId: otherMemberId } = await createFamily(budi, "Budi");
-  const otherRoom = await createRoom(otherFamily);
-  const otherMessage = await sendMessage(budi.cookie, otherFamily, otherRoom);
+  const budi = await signIn("+62812000000706");
+  const { memberId: otherMemberId } = await createFamily(budi, "Budi");
 
-  const wrongAssignee = await createTask(laras.cookie, familyId, {
+  const res = await createTask(laras.cookie, familyId, {
     id: crypto.randomUUID(),
     messageId,
     title: "Beli susu",
@@ -159,7 +156,20 @@ test("given an assignee or a message from another family, the task answers 404",
     dueOn: "2026-12-20",
     notify: false,
   });
-  const wrongMessage = await createTask(laras.cookie, familyId, {
+
+  expect(res.status).toBe(404);
+});
+
+test("given a message from another family, the task answers 404", async () => {
+  const laras = await signIn("+62812000000707");
+  const { familyId } = await createFamily(laras);
+  const assigneeId = await addMember(laras.cookie, familyId, "Sari");
+  const budi = await signIn("+62812000000708");
+  const { familyId: otherFamily } = await createFamily(budi, "Budi");
+  const otherRoom = await createRoom(budi.cookie, otherFamily);
+  const otherMessage = await sendMessage(budi.cookie, otherFamily, otherRoom);
+
+  const res = await createTask(laras.cookie, familyId, {
     id: crypto.randomUUID(),
     messageId: otherMessage,
     title: "Beli susu",
@@ -168,17 +178,16 @@ test("given an assignee or a message from another family, the task answers 404",
     notify: false,
   });
 
-  expect(wrongAssignee.status).toBe(404);
-  expect(wrongMessage.status).toBe(404);
+  expect(res.status).toBe(404);
 });
 
 test("given another family's id in the path, the task answers 404", async () => {
-  const laras = await signIn("+62812000000706");
+  const laras = await signIn("+62812000000709");
   const { familyId } = await createFamily(laras);
-  const roomId = await createRoom(familyId);
+  const roomId = await createRoom(laras.cookie, familyId);
   const messageId = await sendMessage(laras.cookie, familyId, roomId);
-  const assigneeId = await addMember(familyId, { name: "Sari", display: "standard", noApp: false });
-  const budi = await signIn("+62812000000707");
+  const assigneeId = await addMember(laras.cookie, familyId, "Sari");
+  const budi = await signIn("+62812000000710");
   const { familyId: otherFamily } = await createFamily(budi, "Budi");
 
   const res = await createTask(laras.cookie, otherFamily, {
@@ -195,7 +204,7 @@ test("given another family's id in the path, the task answers 404", async () => 
 });
 
 test("given no session, the task answers 401", async () => {
-  const laras = await signIn("+62812000000708");
+  const laras = await signIn("+62812000000711");
   const { familyId } = await createFamily(laras);
 
   const res = await call(`/api/f/${familyId}/tasks`, {
