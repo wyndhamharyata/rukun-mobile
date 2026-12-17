@@ -10,7 +10,6 @@ let token: string | undefined;
 export async function loadPushToken(familyId: string): Promise<void> {
   const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
 
-  // shortcut: no EAS project id yet, so no Expo token. Push starts once app.json has extra.eas.projectId and FCM keys.
   if (Platform.OS === "web" || !projectId) return;
 
   try {
