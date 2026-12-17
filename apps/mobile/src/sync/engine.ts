@@ -10,7 +10,7 @@ import type { families, members, messages, roomReads, rooms, tasks } from "api/s
 
 export type Rows = {
   families: typeof families.$inferSelect;
-  members: typeof members.$inferSelect;
+  members: typeof members.$inferSelect & { phone?: string | null };
   rooms: typeof rooms.$inferSelect;
   messages: typeof messages.$inferSelect;
   reads: typeof roomReads.$inferSelect;

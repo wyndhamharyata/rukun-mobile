@@ -28,6 +28,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="rooms" />
       <Tabs.Screen name="me" />
       <Tabs.Screen name="news" />
+      <Tabs.Screen name="phone" />
     </Tabs>
   );
 }
