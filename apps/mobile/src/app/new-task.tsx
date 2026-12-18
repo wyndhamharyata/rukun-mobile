@@ -46,6 +46,7 @@ export default function NewTask() {
   const [assigneeId, setAssigneeId] = useState<string>();
   const [dueOn, setDueOn] = useState(() => toDueOn(Date.now()));
   const [notify, setNotify] = useState(true);
+  const [whatsapp, setWhatsapp] = useState(false);
   const [picking, setPicking] = useState<"pic" | "due">();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -54,6 +55,7 @@ export default function NewTask() {
     q.from({ m: collections.messages }).where(({ m }) => eq(m.id, messageId)),
   );
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
+  const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const { data: rooms } = useLiveQuery((q) =>
     q.from({ r: collections.rooms }).where(({ r }) => eq(r.id, messages[0]?.roomId ?? "")),
   );
@@ -62,6 +64,7 @@ export default function NewTask() {
   const room = rooms[0];
   const author = message ? members.find((m) => m.id === message.memberId) : undefined;
   const assignee = members.find((m) => m.id === assigneeId);
+  const hasPlus = families[0]?.plusSince != null;
   const title = draft ?? message?.body.slice(0, 120) ?? "";
 
   const typeTitle = (text: string) => {
@@ -90,7 +93,15 @@ export default function NewTask() {
     try {
       const res = await callApi(`/api/f/${member.familyId}/tasks`, {
         method: "POST",
-        body: { id: taskId, messageId, title: trimmed.slice(0, 120), assigneeId, dueOn, notify },
+        body: {
+          id: taskId,
+          messageId,
+          title: trimmed.slice(0, 120),
+          assigneeId,
+          dueOn,
+          notify,
+          whatsapp: whatsapp && assignee?.noApp === true,
+        },
       });
 
       if (res.ok) {
@@ -170,7 +181,12 @@ export default function NewTask() {
               <Text style={type.lead}>{WHATSAPP}</Text>
               <Text style={[type.plus, styles.badge]}>{PLUS}</Text>
               <View style={styles.spacer} />
-              <Toggle label={WHATSAPP} value={false} onChange={() => {}} disabled />
+              <Toggle
+                label={WHATSAPP}
+                value={whatsapp && assignee?.noApp === true}
+                onChange={(value) => (hasPlus ? setWhatsapp(value) : router.push("/plus"))}
+                disabled={hasPlus && !assignee?.noApp}
+              />
             </View>
           </View>
         </View>
@@ -189,6 +205,8 @@ export default function NewTask() {
         selected={assigneeId}
         onPick={(key) => {
           setAssigneeId(key);
+          // A member without the app hears about the task only on WhatsApp, so Plus turns it on for them.
+          setWhatsapp(hasPlus && members.find((m) => m.id === key)?.noApp === true);
           setError(undefined);
           setPicking(undefined);
         }}

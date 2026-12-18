@@ -78,6 +78,7 @@ export default function RootLayout() {
         <Stack.Screen name="new-task" />
         <Stack.Screen name="new-event" />
         <Stack.Screen name="event/[id]" />
+        <Stack.Screen name="plus" />
         <Stack.Screen name="news/[id]" />
         <Stack.Screen name="reply/[id]" />
       </Stack.Protected>

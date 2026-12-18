@@ -11,6 +11,8 @@ export const families = sqliteTable("families", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   inviteCode: text("invite_code").notNull().unique(),
+  /** Rukun Plus: when the subscription started, null without one. */
+  plusSince: integer("plus_since"),
   version: integer("version").notNull().default(1),
   createdAt: createdAt(),
 });
@@ -117,6 +119,8 @@ export const tasks = sqliteTable(
     /** YYYY-MM-DD, the family's local date. */
     dueOn: text("due_on").notNull(),
     notify: integer("notify", { mode: "boolean" }).notNull(),
+    /** Rukun Plus: remind the assignee on WhatsApp. */
+    whatsapp: integer("whatsapp", { mode: "boolean" }).notNull().default(false),
     doneAt: integer("done_at"),
     doneBy: text("done_by").references(() => members.id),
     version: integer("version").notNull(),
