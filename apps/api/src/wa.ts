@@ -1,7 +1,7 @@
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { env } from "cloudflare:workers";
-import { db } from "./db";
-import { waMessages, waNumbers } from "./db/schema";
+import { db, writeFamily } from "./db";
+import { members, tasks, waMessages, waNumbers } from "./db/schema";
 
 export type WaJob = { waId: string };
 type Kind = (typeof waMessages.$inferInsert)["kind"];
@@ -72,4 +72,40 @@ export async function receiveWhatsApp(phone: string, reply: { text: string; task
       .values({ phone, optedInAt: Date.now() })
       .onConflictDoUpdate({ target: waNumbers.phone, set: { optedInAt: sql`excluded.opted_in_at` } });
   }
+
+  if (/^\s*selesai\b/i.test(reply.text)) await markDoneFromWhatsApp(phone, reply.taskId);
+}
+
+/**
+ * 8.3: SELESAI from the assignee's own WhatsApp marks the task done, as 4.2 does in the app.
+ * The button names its task; typed SELESAI means the task of the last message that carried one.
+ * Unknown numbers, other members' tasks and tasks already done are ignored.
+ */
+async function markDoneFromWhatsApp(phone: string, buttonTaskId?: string): Promise<void> {
+  const [last] = buttonTaskId
+    ? [{ taskId: buttonTaskId }]
+    : await db
+        .select({ taskId: waMessages.taskId })
+        .from(waMessages)
+        .where(and(eq(waMessages.phone, phone), eq(waMessages.direction, "out"), isNotNull(waMessages.taskId)))
+        .orderBy(desc(waMessages.createdAt))
+        .limit(1);
+
+  if (!last?.taskId) return;
+
+  const [task] = await db
+    .select({ id: tasks.id, familyId: tasks.familyId, title: tasks.title, assigneeId: tasks.assigneeId })
+    .from(tasks)
+    .innerJoin(members, eq(members.id, tasks.assigneeId))
+    .where(and(eq(tasks.id, last.taskId), eq(members.whatsapp, phone), isNull(tasks.doneAt)));
+
+  if (!task) return;
+
+  await writeFamily(task.familyId, (version) => [
+    db
+      .update(tasks)
+      .set({ doneAt: Date.now(), doneBy: task.assigneeId, version })
+      .where(and(eq(tasks.id, task.id), isNull(tasks.doneAt))),
+  ]);
+  await sendWhatsApp({ phone, kind: "reply", body: `Terima kasih. "${task.title}" ditandai selesai.` });
 }
