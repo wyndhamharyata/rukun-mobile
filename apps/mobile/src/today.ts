@@ -12,10 +12,7 @@ export function toTasksFromMe(
   memberId: string,
   today: string,
 ): { list: Rows["tasks"][]; done: number; total: number } {
-  const list = tasks.filter(
-    (task) =>
-      task.createdBy === memberId && task.assigneeId !== memberId && (task.doneAt === null || task.dueOn >= today),
-  );
+  const list = tasks.filter((task) => task.createdBy === memberId && (task.doneAt === null || task.dueOn >= today));
   const open = list
     .filter((task) => task.doneAt === null)
     .sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.createdAt - b.createdAt);

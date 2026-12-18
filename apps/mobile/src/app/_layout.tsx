@@ -33,10 +33,11 @@ export default function RootLayout() {
   const member = useMember();
   const named = !!data && isNamed(data.user);
 
+  // Forget only once the session has answered: forgetMe also drops the member row kept for offline starts.
   useEffect(() => {
     if (named) void loadMe();
-    else forgetMe();
-  }, [named, data?.user.id]);
+    else if (!isPending) forgetMe();
+  }, [named, isPending, data?.user.id]);
 
   // Only the first session load holds the splash. A later refetch must not unmount the stack.
   const booted = useRef(false);

@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { Rows } from "./sync/engine";
 import { callApi } from "./api";
+import { deleteItemAsync, getItemAsync, setItemAsync } from "./storage";
+
+const CACHE = "rukun_member";
 
 /** The caller's member row: "loading" before the load answers, null before they belong to a family, "offline" when it failed. */
 let me: Rows["members"] | null | "offline" | "loading" = "loading";
@@ -16,9 +19,15 @@ export async function loadMe(): Promise<void> {
 
     if (!res.ok) throw new Error(`me ${res.status}`);
 
-    set(((await res.json()) as { member: Rows["members"] | null }).member);
+    const { member } = (await res.json()) as { member: Rows["members"] | null };
+
+    set(member);
+    void setItemAsync(CACHE, JSON.stringify(member));
   } catch {
-    set("offline");
+    // The last member row opens the app offline; the headers say "Menghubungkan…" until sync connects.
+    const cached = await getItemAsync(CACHE).catch(() => null);
+
+    set(cached ? (JSON.parse(cached) as Rows["members"] | null) : "offline");
   }
 }
 
@@ -37,6 +46,7 @@ export const wasJoined = (): boolean => joined;
 export const forgetMe = (): void => {
   created = false;
   joined = false;
+  void deleteItemAsync(CACHE);
   set("loading");
 };
 

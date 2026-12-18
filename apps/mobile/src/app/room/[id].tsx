@@ -4,12 +4,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { callApi } from "@/api";
+import { callApi, setTaskDone } from "@/api";
 import { toTaskMeta } from "@/due";
 import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
+import type { Rows } from "@/sync/engine";
 import { toClock, toDayLabel } from "@/time";
 import { Avatar, RoomTag } from "@/ui/Avatar";
+import { InlineError } from "@/ui/Field";
 import { FailedNote } from "@/ui/FailedNote";
 import { Gloss } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
@@ -21,6 +23,7 @@ const PLACEHOLDER = "Tulis pesan";
 const ACTION = "Aksi pesan";
 const SEND = "Kirim";
 const MEMBERS = "anggota";
+const FAILED = "Tugas belum ditandai selesai. Periksa internet, lalu coba lagi.";
 
 type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean; delivered: boolean };
 type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
@@ -80,6 +83,7 @@ export default function Room() {
   const myId = member?.id ?? "";
   const [draft, setDraft] = useState("");
   const [sheetId, setSheetId] = useState<string>();
+  const [error, setError] = useState<string>();
   const sentRead = useRef(0);
   const { collections, outbox } = sync;
 
@@ -177,6 +181,18 @@ export default function Room() {
   const authorOf = (memberId: string) =>
     memberId === member.id ? member : (members.find((m) => m.id === memberId) ?? member);
 
+  const setDone = async (task: Rows["tasks"], done: boolean) => {
+    setError(undefined);
+
+    try {
+      const res = await setTaskDone(task.familyId, task.id, done);
+
+      if (!res.ok) setError(FAILED);
+    } catch {
+      setError(FAILED);
+    }
+  };
+
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === "day") return <DayLine at={item.at} />;
 
@@ -194,6 +210,7 @@ export default function Room() {
               .filter((task) => task.messageId === item.id)
               .map((task) => {
                 const assignee = members.find((m) => m.id === task.assigneeId);
+                const canToggle = task.assigneeId === member.id || task.createdBy === member.id;
 
                 return (
                   <TaskCard
@@ -202,6 +219,7 @@ export default function Room() {
                     meta={toTaskMeta(task, assignee, Date.now())}
                     done={task.doneAt !== null}
                     assignee={assignee}
+                    onToggle={canToggle ? () => void setDone(task, task.doneAt === null) : undefined}
                   />
                 );
               })
@@ -224,6 +242,7 @@ export default function Room() {
         leading={<RoomTag color={room.color} />}
         right={<LaterSearch />}
       />
+      {error ? <InlineError message={error} /> : null}
       <FlatList
         data={rows}
         keyExtractor={(item) => item.key}

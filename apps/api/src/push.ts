@@ -33,14 +33,40 @@ export const pushApi = new Hono<AppEnv>()
     return c.body(null, 204);
   });
 
-// shortcut: one attempt inside waitUntil, no retry. Move to a Cloudflare Queue when a missed push matters.
-export async function sendTaskPush(task: { assigneeId: string; title: string }, from: string): Promise<void> {
+export type TaskPush = { assigneeId: string; from: string; title: string; dueOn: string; room: string };
+
+const day = 86_400_000;
+const jakartaDate = (time: number) => new Date(time + 7 * 3_600_000).toISOString().slice(0, 10);
+const shortDate = new Intl.DateTimeFormat("id-ID", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** The deadline as hi-fi 10 says it: "hari ini", "besok", or "Sab, 19 Des". */
+export function toDueLabel(dueOn: string, now: number): string {
+  if (dueOn === jakartaDate(now)) return "hari ini";
+  if (dueOn === jakartaDate(now + day)) return "besok";
+
+  return shortDate.format(new Date(`${dueOn}T00:00:00Z`));
+}
+
+/** Queue consumer: a push Expo didn't take is retried by the queue, up to max_retries. */
+export async function sendTaskPushes(batch: MessageBatch<TaskPush>): Promise<void> {
+  for (const message of batch.messages) {
+    if (await sendTaskPush(message.body)) message.ack();
+    else message.retry();
+  }
+}
+
+async function sendTaskPush(push: TaskPush): Promise<boolean> {
   const rows = await db
     .select({ token: pushTokens.token })
     .from(pushTokens)
-    .where(eq(pushTokens.memberId, task.assigneeId));
+    .where(eq(pushTokens.memberId, push.assigneeId));
 
-  if (rows.length === 0) return;
+  if (rows.length === 0) return true;
 
   try {
     const res = await fetch(EXPO_PUSH, {
@@ -49,8 +75,8 @@ export async function sendTaskPush(task: { assigneeId: string; title: string }, 
       body: JSON.stringify(
         rows.map((row) => ({
           to: row.token,
-          title: `${from} ${NEW_TASK}`,
-          body: task.title,
+          title: `${push.from} ${NEW_TASK}`,
+          body: `${push.title}\nDeadline ${toDueLabel(push.dueOn, Date.now())} · #${push.room}`,
           data: { url: "/today" },
         })),
       ),
@@ -59,7 +85,7 @@ export async function sendTaskPush(task: { assigneeId: string; title: string }, 
 
     if (!res.ok) {
       console.error("Expo push refused", res.status, await res.text());
-      return;
+      return false;
     }
 
     const { data } = (await res.json()) as {
@@ -75,7 +101,10 @@ export async function sendTaskPush(task: { assigneeId: string; title: string }, 
     }
 
     if (dead.length > 0) await db.delete(pushTokens).where(inArray(pushTokens.token, dead));
+
+    return true;
   } catch (error) {
     console.error("Expo push failed", error);
+    return false;
   }
 }

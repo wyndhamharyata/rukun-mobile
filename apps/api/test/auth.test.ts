@@ -2,8 +2,12 @@ import { env } from "cloudflare:test";
 import { expect, test, vi } from "vitest";
 import { call } from "./support";
 
-const sendLoginCode = (phoneNumber: string) =>
-  call("/api/auth/phone-number/send-otp", { method: "POST", body: JSON.stringify({ phoneNumber }) });
+const sendLoginCode = (phoneNumber: string, address?: string) =>
+  call("/api/auth/phone-number/send-otp", {
+    method: "POST",
+    body: JSON.stringify({ phoneNumber }),
+    headers: address ? { "cf-connecting-ip": address } : undefined,
+  });
 
 const verify = (phoneNumber: string, code: string) =>
   call("/api/auth/phone-number/verify", { method: "POST", body: JSON.stringify({ phoneNumber, code }) });
@@ -45,7 +49,7 @@ test("given the code from the link, verify signs in and returns a session cookie
 test("given a number that is not Indonesian, send-otp answers 400", async () => {
   const phones = ["+6591234567", "081234567890"];
 
-  const res = await Promise.all(phones.map(sendLoginCode));
+  const res = await Promise.all(phones.map((phone) => sendLoginCode(phone)));
 
   expect(res.map((r) => r.status)).toEqual([400, 400]);
 });
@@ -112,13 +116,15 @@ test("given a second send-otp within 15 minutes, send-otp prints the same code a
   log.mockRestore();
 });
 
-test("given six login requests for one number within a minute, the sixth answers 429", async () => {
-  const phone = "+62812000000208";
+// Eleven requests fill at least one of Cloudflare's fixed one-minute windows past its limit of five.
+test("given many login requests from one address, it gets 429 while another address still gets a link", async () => {
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   const responses: Response[] = [];
-  for (let i = 0; i < 6; i++) responses.push(await sendLoginCode(phone));
+  for (let i = 0; i < 11; i++) responses.push(await sendLoginCode(`+628120000002${10 + i}`, "203.0.113.20"));
+  const other = await sendLoginCode("+62812000000208", "203.0.113.21");
 
-  expect(responses[5].status).toBe(429);
-  expect(await responses[5].json()).toEqual({ code: "TOO_MANY_REQUESTS" });
+  const refused = responses.find((res) => res.status === 429);
+  expect(await refused?.json()).toEqual({ code: "TOO_MANY_REQUESTS" });
+  expect(other.status).toBe(200);
   log.mockRestore();
 });

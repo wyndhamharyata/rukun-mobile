@@ -1,7 +1,7 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useFamily } from "@/family";
+import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import { toRoomCards } from "@/room-cards";
 import { toListTime } from "@/time";
@@ -17,6 +17,7 @@ const EMPTY = "Belum ada ruang.";
 
 export default function Rooms() {
   const { collections } = useFamily();
+  const connected = useConnected();
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
   const { data: messages } = useLiveQuery((q) => q.from({ m: collections.messages }));
@@ -27,12 +28,10 @@ export default function Rooms() {
 
   return (
     <View style={styles.screen}>
-      <Header title={TITLE} sub={families[0]?.name} right={<LaterSearch />} />
+      <Header title={TITLE} sub={families[0]?.name} connecting={!connected} right={<LaterSearch />} />
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         {cards.length === 0 ? (
-          <View style={styles.emptyWrap}>
-            <Text style={styles.empty}>{EMPTY}</Text>
-          </View>
+          <View style={styles.emptyWrap}>{connected ? <Text style={styles.empty}>{EMPTY}</Text> : null}</View>
         ) : (
           cards.map(({ room, newest, unread }) => (
             <Pressable

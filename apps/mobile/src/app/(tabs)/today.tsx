@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { setTaskDone } from "@/api";
 import { toDueOn, toDueTag, toTaskMeta } from "@/due";
-import { useFamily } from "@/family";
+import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import type { Rows } from "@/sync/engine";
 import { toDayLabel } from "@/time";
@@ -35,6 +35,7 @@ export default function Today() {
 
 function Standard() {
   const { collections } = useFamily();
+  const connected = useConnected();
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
@@ -60,17 +61,15 @@ function Standard() {
   if (mine.length === 0 && fromMe.total === 0) {
     return (
       <View style={styles.screen}>
-        <Header title={TITLE} sub={toDayLabel(now)} right={<LaterSearch />} />
-        <View style={styles.body}>
-          <Text style={styles.empty}>{EMPTY}</Text>
-        </View>
+        <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
+        <View style={styles.body}>{connected ? <Text style={styles.empty}>{EMPTY}</Text> : null}</View>
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <Header title={TITLE} sub={toDayLabel(now)} right={<LaterSearch />} />
+      <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
       <ScrollView contentContainerStyle={styles.list}>
         {error ? <InlineError message={error} /> : null}
         {mine.map((task) => {

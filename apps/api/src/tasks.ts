@@ -1,12 +1,11 @@
 import { vValidator } from "@hono/valibot-validator";
 import { and, eq } from "drizzle-orm";
-import { waitUntil } from "cloudflare:workers";
+import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { db, writeFamily } from "./db";
-import { members, messages, tasks } from "./db/schema";
+import { members, messages, rooms, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
-import { sendTaskPush } from "./push";
 
 export const createSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -40,8 +39,9 @@ export const tasksApi = new Hono<AppEnv>()
     if (existing) return c.json({ id } satisfies CreateOutgoing);
 
     const [message] = await db
-      .select({ roomId: messages.roomId })
+      .select({ roomId: messages.roomId, room: rooms.name })
       .from(messages)
+      .innerJoin(rooms, eq(rooms.id, messages.roomId))
       .where(and(eq(messages.id, messageId), eq(messages.familyId, familyId)));
 
     if (!message) return c.json({ error: "not_found" } satisfies CreateOutgoing, 404);
@@ -74,7 +74,7 @@ export const tasksApi = new Hono<AppEnv>()
         .onConflictDoNothing(),
     ]);
 
-    if (notify) waitUntil(sendTaskPush({ assigneeId, title }, creator.name));
+    if (notify) await env.PushQueue.send({ assigneeId, from: creator.name, title, dueOn, room: message.room });
 
     return c.json({ id } satisfies CreateOutgoing, 201);
   })

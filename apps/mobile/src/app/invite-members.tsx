@@ -54,11 +54,11 @@ export default function InviteMembers() {
 
   return (
     <View style={styles.screen}>
-      {creating ? (
-        <Header title="Undang anggota" step="LANGKAH 2/2" />
-      ) : (
-        <Header title="Undang anggota" onBack={() => router.back()} />
-      )}
+      <Header
+        title="Undang anggota"
+        step={creating ? "LANGKAH 2/2" : undefined}
+        onBack={creating ? finish : () => router.back()}
+      />
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         <View style={styles.card}>
           {members.map((member, index) => {

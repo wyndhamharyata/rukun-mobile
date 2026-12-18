@@ -2,7 +2,7 @@ import { useLiveQuery } from "@tanstack/react-db";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useFamily } from "@/family";
+import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { GlossButton } from "@/ui/Gloss";
@@ -16,6 +16,7 @@ const CALL = "TELEPON";
 
 export default function Phone() {
   const { collections } = useFamily();
+  const connected = useConnected();
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
   const member = useMember();
@@ -27,13 +28,14 @@ export default function Phone() {
   return (
     <View style={styles.screen}>
       <Header
+        connecting={!connected}
         title={TITLE}
         sub={families[0]?.name}
         right={<GlossButton label={DISPLAY} tone="light" size="sm" onPress={() => router.push("/display")} />}
       />
       {callable.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <Text style={[emptyText, styles.empty]}>{EMPTY}</Text>
+          {connected ? <Text style={[emptyText, styles.empty]}>{EMPTY}</Text> : null}
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
