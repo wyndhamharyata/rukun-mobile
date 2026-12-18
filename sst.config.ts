@@ -71,7 +71,7 @@ export default $config({
     new cloudflare.WorkersCronTrigger("ReminderCron", {
       accountId: sst.cloudflare.DEFAULT_ACCOUNT_ID,
       scriptName: api.nodes.worker.scriptName,
-      body: [{ cron: "0 11 * * *" }],
+      schedules: [{ cron: "0 11 * * *" }],
     });
 
     return { url: api.url, dbId: db.databaseId, dbName: db.nodes.database.name };
