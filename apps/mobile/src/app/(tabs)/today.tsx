@@ -14,7 +14,7 @@ import { Avatar, RoomTag } from "@/ui/Avatar";
 import { DueChip } from "@/ui/DueChip";
 import { EventCard } from "@/ui/EventCard";
 import { InlineError } from "@/ui/Field";
-import { Header, LaterSearch } from "@/ui/Header";
+import { Header, SearchButton } from "@/ui/Header";
 import { CheckBox, TaskCard } from "@/ui/TaskCard";
 import { SimpleToday } from "@/ui/SimpleToday";
 import { color, toFontScale, type } from "@/ui/theme";
@@ -101,7 +101,7 @@ function Standard() {
   if (mine.length === 0 && fromMe.total === 0 && soon.length === 0) {
     return (
       <View style={styles.screen}>
-        <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
+        <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<SearchButton />} />
         <View style={styles.body}>{connected ? <Text style={styles.empty}>{EMPTY}</Text> : null}</View>
       </View>
     );
@@ -109,7 +109,7 @@ function Standard() {
 
   return (
     <View style={styles.screen}>
-      <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
+      <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<SearchButton />} />
       <ScrollView contentContainerStyle={styles.list}>
         {error ? <InlineError message={error} /> : null}
         {mine.filter((task) => task.dueOn <= today).map(renderMine)}

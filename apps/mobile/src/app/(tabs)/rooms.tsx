@@ -7,7 +7,7 @@ import { toRoomCards } from "@/room-cards";
 import { toListTime } from "@/time";
 import { RoomTag } from "@/ui/Avatar";
 import { Gloss } from "@/ui/Gloss";
-import { Header, LaterSearch } from "@/ui/Header";
+import { Header, SearchButton } from "@/ui/Header";
 import { LineButton } from "@/ui/LineButton";
 import { color, font, type } from "@/ui/theme";
 
@@ -28,7 +28,7 @@ export default function Rooms() {
 
   return (
     <View style={styles.screen}>
-      <Header title={TITLE} sub={families[0]?.name} connecting={!connected} right={<LaterSearch />} />
+      <Header title={TITLE} sub={families[0]?.name} connecting={!connected} right={<SearchButton />} />
       <ScrollView style={styles.grow} contentContainerStyle={styles.body}>
         {cards.length === 0 ? (
           <View style={styles.emptyWrap}>{connected ? <Text style={styles.empty}>{EMPTY}</Text> : null}</View>
