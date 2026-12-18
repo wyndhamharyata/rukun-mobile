@@ -12,6 +12,7 @@ import { messagesApi } from "./messages";
 import { inFamily, signedIn, type AppEnv } from "./member";
 import { plusApi } from "./plus";
 import { pushApi, sendTaskPushes, type TaskPush } from "./push";
+import { sendDueReminders } from "./reminders";
 import { sim } from "./sim";
 import { deliverWhatsApp, type WaJob } from "./wa";
 import { roomsApi } from "./rooms";
@@ -58,5 +59,8 @@ export default {
 
     for (const message of wa) await deliverWhatsApp(message);
     if (wa.length < batch.messages.length) await sendTaskPushes(batch as MessageBatch<TaskPush>);
+  },
+  async scheduled(controller) {
+    await sendDueReminders(controller.scheduledTime);
   },
 } satisfies ExportedHandler<Env, TaskPush | WaJob>;

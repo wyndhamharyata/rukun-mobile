@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "CI=1 wrangler d1 migrations apply DB --local && wrangler dev --ip 0.0.0.0",
+    "dev": "CI=1 wrangler d1 migrations apply DB --local && wrangler dev --ip 0.0.0.0 --test-scheduled",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "typegen": "wrangler types --include-runtime=false"

@@ -121,6 +121,8 @@ export const tasks = sqliteTable(
     notify: integer("notify", { mode: "boolean" }).notNull(),
     /** Rukun Plus: remind the assignee on WhatsApp. */
     whatsapp: integer("whatsapp", { mode: "boolean" }).notNull().default(false),
+    /** When the day-before reminder went out (8.2c), so it goes out once. */
+    remindedAt: integer("reminded_at"),
     doneAt: integer("done_at"),
     doneBy: text("done_by").references(() => members.id),
     version: integer("version").notNull(),

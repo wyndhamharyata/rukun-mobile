@@ -67,6 +67,13 @@ export default $config({
       settings: { batchSize: 10, maxRetries: 3, maxWaitTimeMs: 1000 },
     });
 
+    // 8.2c: 11.00 UTC is 18.00 WIB, the evening before a deadline.
+    new cloudflare.WorkersCronTrigger("ReminderCron", {
+      accountId: sst.cloudflare.DEFAULT_ACCOUNT_ID,
+      scriptName: api.nodes.worker.scriptName,
+      schedules: [{ cron: "0 11 * * *" }],
+    });
+
     return { url: api.url, dbId: db.databaseId, dbName: db.nodes.database.name };
   },
 });

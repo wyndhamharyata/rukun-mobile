@@ -79,3 +79,8 @@ Layar 15S: `event/[id].tsx`, dibuka dari kartu acara di ruang, AKAN DATANG, dan 
 | `POST /api/f/:id/tasks` `whatsapp` | semua | `whatsapp: true`    | 403 `plus_required` tanpa Plus              |
 
 Layar: `plus.tsx` (paywall, sheet SIMULASI), baris Rukun Plus di Saya, toggle WhatsApp di 07.
+
+### 8.2b, 8.2c · Tugas dan pengingat
+
+- 8.2b: `POST /tasks` dengan `whatsapp: true` untuk anggota tanpa aplikasi mengirim WhatsApp "<pembuat> memberi Anda tugas: …" lewat `sendWhatsApp`.
+- 8.2c: cron `0 11 * * *` (18.00 WIB) mengingatkan tugas yang belum selesai dengan deadline besok, sekali (`tasks.reminded_at`, migrasi 0009): WhatsApp untuk anggota tanpa aplikasi bila keluarga Plus dan toggle WhatsApp menyala; push "Pengingat tugas" untuk anggota dengan aplikasi bila notifikasi aplikasi menyala.

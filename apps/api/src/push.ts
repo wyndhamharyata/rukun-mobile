@@ -8,6 +8,7 @@ import type { AppEnv } from "./member";
 
 const EXPO_PUSH = "https://exp.host/--/api/v2/push/send";
 const NEW_TASK = "memberi Anda tugas";
+const REMINDER = "Pengingat tugas";
 const expoTimeoutMs = 10_000;
 
 export const tokenSchema = v.object({ token: v.pipe(v.string(), v.regex(/^Expo(nent)?PushToken\[.+\]$/)) });
@@ -33,10 +34,17 @@ export const pushApi = new Hono<AppEnv>()
     return c.body(null, 204);
   });
 
-export type TaskPush = { assigneeId: string; from: string; title: string; dueOn: string; room: string };
+export type TaskPush = {
+  assigneeId: string;
+  from: string;
+  title: string;
+  dueOn: string;
+  room: string;
+  reminder?: boolean;
+};
 
-const day = 86_400_000;
-const jakartaDate = (time: number) => new Date(time + 7 * 3_600_000).toISOString().slice(0, 10);
+export const day = 86_400_000;
+export const jakartaDate = (time: number) => new Date(time + 7 * 3_600_000).toISOString().slice(0, 10);
 const shortDate = new Intl.DateTimeFormat("id-ID", {
   weekday: "short",
   day: "numeric",
@@ -75,7 +83,7 @@ async function sendTaskPush(push: TaskPush): Promise<boolean> {
       body: JSON.stringify(
         rows.map((row) => ({
           to: row.token,
-          title: `${push.from} ${NEW_TASK}`,
+          title: push.reminder ? REMINDER : `${push.from} ${NEW_TASK}`,
           body: `${push.title}\nDeadline ${toDueLabel(push.dueOn, Date.now())} · #${push.room}`,
           data: { url: "/today" },
         })),
