@@ -7,6 +7,7 @@
 | Langkah                                                                                | Diharapkan                                                   | Terlihat                                                                 | Hasil |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ----- |
 | Ketuk mikrofon di 05 pertama kali                                                      | izin mikrofon diminta                                        | dialog Android "Allow Rukun to record audio?"                            | OK    |
+| Izin dicabut, ketuk mikrofon di Balas, pilih Don't allow                               | error pola 1                                                 | "Izin mikrofon ditolak. Izinkan di Pengaturan, lalu coba lagi."          | OK    |
 | Izinkan, lalu bicara                                                                   | mikrofon merah, kolom "Merekam…"                             | sama                                                                     | OK    |
 | Ketuk mikrofon lagi                                                                    | teks masuk ke kolom pesan                                    | `POST …/voice` 200 dalam ±1,2 detik, teks di kolom                       | OK    |
 | Kirim                                                                                  | pesan dengan tag SUARA (hi-fi 13)                            | sama                                                                     | OK    |
@@ -30,6 +31,4 @@
 > [!warning] Belum dicek
 >
 > - Suara sungguhan lewat mikrofon emulator (lihat di atas). Suara sungguhan dicek di ponsel asli.
-> - Izin mikrofon ditolak: teks error ada, tetapi belum dicek di emulator.
 > - Production: rute baru ter-deploy saat rilis v0.3.0. Sampai itu bridge mencatat 404 dari production tiap 15 detik.
-> - Suara orang tua (7.1b).
