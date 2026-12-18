@@ -56,7 +56,10 @@ export function usePushTaps(): void {
       if (url === "/today") router.push("/today");
     };
 
-    open(Notifications.getLastNotificationResponse());
+    const last = Notifications.getLastNotificationResponse();
+    open(last);
+
+    if (last) Notifications.clearLastNotificationResponse();
 
     const subscription = Notifications.addNotificationResponseReceivedListener(open);
 

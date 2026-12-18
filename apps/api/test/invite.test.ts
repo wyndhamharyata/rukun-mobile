@@ -217,6 +217,25 @@ test("given a new user claims an unclaimed row, they take that row", async () =>
   expect(me.member.id).toBe(id);
 });
 
+test("given a new user claims a no-app row, the WhatsApp number stays and noApp turns false", async () => {
+  const laras = await createAdmin("+62812000009001", "Laras", "Anindita family");
+  const added = await add(laras.cookie, laras.familyId, {
+    name: "Mama",
+    display: "standard",
+    noApp: true,
+    whatsapp: "+6281234567890",
+  });
+  const { id } = await added.json<{ id: string }>();
+  const mama = await signIn("+62812000009002");
+  await setName(mama.cookie, "Mama");
+
+  const res = await claim(mama.cookie, laras.inviteCode, id);
+
+  expect(res.status).toBe(200);
+  const sync = await fetchSync(mama.cookie, laras.familyId);
+  expect(sync.members.find((m) => m.id === id)).toMatchObject({ whatsapp: "+6281234567890", noApp: false });
+});
+
 test("given two users claim the same row, the API refuses the second user with taken", async () => {
   const laras = await createAdmin("+62812000000414", "Laras", "Anindita family");
   const added = await add(laras.cookie, laras.familyId, { name: "Dimas", display: "standard", noApp: false });

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authClient, isNamed } from "@/auth";
-import { holdInvite, fetchInvite, forgetInvite, type Preview, type Refusal } from "@/invite";
+import { holdInvite, fetchInvite, forgetInvite, retryCopy, type Preview, type Refusal } from "@/invite";
 import { useMember } from "@/me";
 import { Avatar } from "@/ui/Avatar";
 import { FullScreenError } from "@/ui/FullScreenError";
@@ -79,14 +79,12 @@ export default function Join() {
     );
   }
 
-  const canRetry = screen.kind === "offline" || screen.kind === "taken";
-
-  if (canRetry) {
+  if (screen.kind === "offline" || screen.kind === "taken" || screen.kind === "busy") {
     return (
       <FullScreenError
         header={header}
-        title="Belum tersambung"
-        line="Periksa internet, lalu coba lagi."
+        title={retryCopy[screen.kind].title}
+        line={retryCopy[screen.kind].line}
         action="COBA LAGI"
         onAction={load}
       />

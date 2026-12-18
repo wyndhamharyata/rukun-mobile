@@ -23,14 +23,19 @@ export type Outgoing = { id: string } | { error: "taken" };
 export const roomsApi = new Hono<AppEnv>().post("/", vValidator("json", incomingSchema), async (c) => {
   const familyId = c.req.param("familyId")!;
   const { name } = c.req.valid("json");
-  const existing = await db.select({ name: rooms.name }).from(rooms).where(eq(rooms.familyId, familyId));
+  const existing = await db
+    .select({ name: rooms.name, color: rooms.color })
+    .from(rooms)
+    .where(eq(rooms.familyId, familyId));
 
   if (existing.some((room) => room.name === name)) {
     return c.json({ error: "taken" } satisfies Outgoing, 409);
   }
 
   const id = crypto.randomUUID();
-  const color = existing.length % roomColors;
+  const used = new Set(existing.map((room) => room.color));
+  const free = Array.from({ length: roomColors }, (_, i) => i).find((i) => !used.has(i));
+  const color = free ?? existing.length % roomColors;
 
   await writeFamily(familyId, (version) => [
     db.insert(rooms).values({ id, familyId, name, color, version }).onConflictDoNothing(),

@@ -14,7 +14,8 @@ import { InlineError } from "@/ui/Field";
 import { Header, LaterSearch } from "@/ui/Header";
 import { CheckBox, TaskCard } from "@/ui/TaskCard";
 import { SimpleToday } from "@/ui/SimpleToday";
-import { color, type } from "@/ui/theme";
+import { color, toFontScale, type } from "@/ui/theme";
+import { UndoBar, useUndoDone } from "@/ui/UndoBar";
 
 const TITLE = "Hari ini";
 const EMPTY = "Belum ada urusan untuk Anda hari ini.";
@@ -22,6 +23,7 @@ const QUIET = "Tidak ada urusan lain untuk Anda hari ini.";
 const FROM = "Dari";
 const IN = "di";
 const MINE = "TUGAS DARI SAYA";
+const UPCOMING = "AKAN DATANG";
 const DONE = "SELESAI";
 const FAILED = "Tugas belum ditandai selesai. Periksa internet, lalu coba lagi.";
 
@@ -42,21 +44,54 @@ function Standard() {
   const member = useMember();
   const myId = member?.id ?? "";
   const now = Date.now();
+  const today = toDueOn(now);
   const mine = toMyTasks(tasks, myId);
-  const fromMe = toTasksFromMe(tasks, myId, toDueOn(now));
+  const fromMe = toTasksFromMe(tasks, myId, today);
   const [error, setError] = useState<string>();
 
   const setDone = async (task: Rows["tasks"], done: boolean) => {
     setError(undefined);
 
-    try {
-      const res = await setTaskDone(task.familyId, task.id, done);
+    const ok = await setTaskDone(task.familyId, task.id, done).then(
+      (res) => res.ok,
+      () => false,
+    );
 
-      if (!res.ok) setError(FAILED);
-    } catch {
-      setError(FAILED);
-    }
+    if (!ok) setError(FAILED);
+
+    return ok;
   };
+  const { pendingId, sentIds, markDone, undo } = useUndoDone((task) => setDone(task, true));
+
+  const renderMine = (task: Rows["tasks"]) => {
+    const creator = members.find((m) => m.id === task.createdBy);
+    const room = rooms.find((r) => r.id === task.roomId);
+    const isPending = pendingId === task.id;
+
+    return (
+      <View key={task.id} style={styles.card}>
+        <CheckBox
+          done={isPending || sentIds.includes(task.id)}
+          label={task.title}
+          size={30}
+          onToggle={() => (isPending ? undo() : markDone(task))}
+        />
+        <View style={styles.column}>
+          <Text style={styles.title}>{task.title}</Text>
+          {creator && room ? (
+            <View style={styles.line}>
+              <Avatar initials={creator.initials} color={creator.color} size={16} />
+              <Text style={type.small}>{`${FROM} ${creator.name} ${IN}`}</Text>
+              <RoomTag color={room.color} size={16} />
+              <Text style={type.small}>{room.name}</Text>
+            </View>
+          ) : null}
+          <DueChip tag={toDueTag(task.dueOn, now)} />
+        </View>
+      </View>
+    );
+  };
+  const upcoming = mine.filter((task) => task.dueOn > today);
 
   if (mine.length === 0 && fromMe.total === 0) {
     return (
@@ -72,29 +107,10 @@ function Standard() {
       <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
       <ScrollView contentContainerStyle={styles.list}>
         {error ? <InlineError message={error} /> : null}
-        {mine.map((task) => {
-          const creator = members.find((m) => m.id === task.createdBy);
-          const room = rooms.find((r) => r.id === task.roomId);
-
-          return (
-            <View key={task.id} style={styles.card}>
-              <CheckBox done={false} label={task.title} size={30} onToggle={() => void setDone(task, true)} />
-              <View style={styles.column}>
-                <Text style={styles.title}>{task.title}</Text>
-                {creator && room ? (
-                  <View style={styles.line}>
-                    <Avatar initials={creator.initials} color={creator.color} size={16} />
-                    <Text style={type.small}>{`${FROM} ${creator.name} ${IN}`}</Text>
-                    <RoomTag color={room.color} size={16} />
-                    <Text style={type.small}>{room.name}</Text>
-                  </View>
-                ) : null}
-                <DueChip tag={toDueTag(task.dueOn, now)} />
-              </View>
-            </View>
-          );
-        })}
+        {mine.filter((task) => task.dueOn <= today).map(renderMine)}
         {mine.length > 0 ? <Text style={styles.quiet}>{QUIET}</Text> : null}
+        {upcoming.length > 0 ? <Text style={[type.label, styles.upcoming]}>{UPCOMING}</Text> : null}
+        {upcoming.map(renderMine)}
         {fromMe.total > 0 ? (
           <View style={styles.summary}>
             <Text style={[type.label, styles.summaryLabel]}>{MINE}</Text>
@@ -126,6 +142,7 @@ function Standard() {
           );
         })}
       </ScrollView>
+      {pendingId ? <UndoBar scale={toFontScale(member?.fontSize)} onUndo={undo} /> : null}
     </View>
   );
 }
@@ -148,6 +165,7 @@ const styles = StyleSheet.create({
   title: type.rowTitle,
   line: { flexDirection: "row", alignItems: "center", gap: 6 },
   quiet: { ...type.body, color: color.mute, textAlign: "center", marginTop: 24 },
+  upcoming: { marginTop: 12 },
   summary: { backgroundColor: color.nav, padding: 16, gap: 10 },
   summaryLabel: { color: color.line },
   score: { flexDirection: "row", alignItems: "baseline", gap: 10 },

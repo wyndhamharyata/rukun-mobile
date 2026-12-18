@@ -81,6 +81,28 @@ test("given another family's id or no session, the API refuses the room", async 
   expect(signedOut.status).toBe(401);
 });
 
+test("given colours 0 and 2 are used, a new room takes the lowest free colour 1", async () => {
+  const user = await signIn("+62812000009004");
+  await call("/api/auth/update-user", {
+    method: "POST",
+    cookie: user.cookie,
+    headers: { origin: "rukun://" },
+    body: JSON.stringify({ name: "Laras" }),
+  });
+  const created = await call("/api/families", {
+    method: "POST",
+    cookie: user.cookie,
+    body: JSON.stringify({ name: "Anindita family", rooms: ["acara-keluarga", "kucing"] }),
+  });
+  const { familyId } = await created.json<{ familyId: string }>();
+
+  const res = await add(user.cookie, familyId, { name: "arisan" });
+
+  expect(res.status).toBe(201);
+  const sync = await fetchSync(user.cookie, familyId);
+  expect(sync.rooms.find((room) => room.name === "arisan")?.color).toBe(1);
+});
+
 test("given an add, the family version goes up by one", async () => {
   const user = await signIn("+62812000000507");
   const { familyId } = await createFamily(user);
