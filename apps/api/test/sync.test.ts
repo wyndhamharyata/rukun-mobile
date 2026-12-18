@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { call, createFamily, signIn } from "./support";
+import { addMember, call, createFamily, joinFamily, signIn } from "./support";
 
 test("given a member of the family, sync returns the family at its version", async () => {
   const laras = await signIn("+6281200000001");
@@ -22,4 +22,26 @@ test("given another family's id, sync answers 404", async () => {
   const res = await call(`/api/f/${otherFamily}/sync?since=0`, { cookie: laras.cookie });
 
   expect(res.status).toBe(404);
+});
+
+test("given claimed and no-app members, sync gives each the number to call", async () => {
+  const laras = await signIn("+6281200000004");
+  const family = await createFamily(laras);
+  await joinFamily(laras, family, "+6281200000005", "Sari");
+  await call(`/api/f/${family.familyId}/members`, {
+    method: "POST",
+    cookie: laras.cookie,
+    body: JSON.stringify({ name: "Mama", display: "simple", noApp: true, whatsapp: "+6281200000006" }),
+  });
+  await addMember(laras.cookie, family.familyId, "Budi");
+
+  const res = await call(`/api/f/${family.familyId}/sync?since=0`, { cookie: laras.cookie });
+
+  const body = await res.json<{ members: { name: string; phone: string | null }[] }>();
+  expect(Object.fromEntries(body.members.map((m) => [m.name, m.phone]))).toEqual({
+    Laras: "+6281200000004",
+    Sari: "+6281200000005",
+    Mama: "+6281200000006",
+    Budi: null,
+  });
 });

@@ -17,7 +17,7 @@ const items: Item[] = [
 const simpleItems: Item[] = [
   { tab: "today", label: "HARI INI", icon: "sun", tint: color.acc },
   { tab: "news", label: "KABAR", icon: "file-text", tint: color.red },
-  { tab: "phone", label: "TELEPON", icon: "phone", tint: color.ok, disabled: true },
+  { tab: "phone", label: "TELEPON", icon: "phone", tint: color.ok },
 ];
 
 export function NavBar(props: { active: Tab; onChange: (tab: Tab) => void; simple?: boolean }) {

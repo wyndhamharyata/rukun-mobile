@@ -1,8 +1,9 @@
 import { vValidator } from "@hono/valibot-validator";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, getTableColumns, gt, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { db } from "./db";
+import { user } from "./db/auth-schema";
 import { families, members, messages, roomReads, rooms, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
 
@@ -13,7 +14,7 @@ export const incomingSchema = v.object({
 export type Outgoing = {
   version: number;
   families: (typeof families.$inferSelect)[];
-  members: (typeof members.$inferSelect)[];
+  members: (typeof members.$inferSelect & { phone: string | null })[];
   rooms: (typeof rooms.$inferSelect)[];
   messages: (typeof messages.$inferSelect)[];
   reads: (typeof roomReads.$inferSelect)[];
@@ -26,9 +27,14 @@ export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSche
   const { since } = c.req.valid("query");
   const [family, memberRows, roomRows, messageRows, readRows, taskRows] = await db.batch([
     db.select().from(families).where(eq(families.id, familyId)),
+    // phone is what the Telepon tab dials: the account's number once claimed, else the WhatsApp number from B1
     db
-      .select()
+      .select({
+        ...getTableColumns(members),
+        phone: sql<string | null>`coalesce(${user.phoneNumber}, ${members.whatsapp})`,
+      })
       .from(members)
+      .leftJoin(user, eq(user.id, members.userId))
       .where(and(eq(members.familyId, familyId), gt(members.version, since))),
     db
       .select()

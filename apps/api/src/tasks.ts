@@ -74,9 +74,7 @@ export const tasksApi = new Hono<AppEnv>()
         .onConflictDoNothing(),
     ]);
 
-    const shouldPush = notify && assigneeId !== createdBy;
-
-    if (shouldPush) waitUntil(sendTaskPush({ assigneeId, title }, creator.name));
+    if (notify) waitUntil(sendTaskPush({ assigneeId, title }, creator.name));
 
     return c.json({ id } satisfies CreateOutgoing, 201);
   })

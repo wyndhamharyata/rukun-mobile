@@ -217,14 +217,15 @@ test("given notifications off, the API sends no push", async () => {
   expect(readExpoCalls(spy)).toHaveLength(0);
 });
 
-test("given a task for myself, the API sends no push", async () => {
+test("given a task for myself, my own phone gets the push", async () => {
   const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
   const f = await createFamilyWithMessage("+62812000001105", "+62812000001106");
 
   await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.memberId, notify: true });
-  await new Promise((resolve) => setTimeout(resolve, settleMs));
 
-  expect(readExpoCalls(spy)).toHaveLength(0);
+  await vi.waitFor(() => expect(readExpoCalls(spy)).toHaveLength(1));
+  const sent = JSON.parse(String(readExpoCalls(spy)[0][1]?.body)) as { to: string }[];
+  expect(sent.map((push) => push.to)).toEqual([f.myToken]);
 });
 
 test("given Expo answers DeviceNotRegistered, D1 drops that token", async () => {

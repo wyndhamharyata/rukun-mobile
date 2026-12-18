@@ -33,13 +33,35 @@
             }
           ]
         }
-      ]
+      ],
+      "googleServicesFile": "./google-services.json"
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser", "expo-font", "expo-splash-screen"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      "expo-splash-screen",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FF5A1F"
+        }
+      ]
+    ],
     "scheme": "rukun",
-    "web": { "output": "single" },
+    "web": {
+      "output": "single"
+    },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "07fb3682-5d09-4cf9-b7ef-d208ca28521e"
+      }
+    },
+    "owner": "muhwyndhamhp"
   }
 }
