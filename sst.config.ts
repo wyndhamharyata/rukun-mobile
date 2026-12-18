@@ -16,6 +16,7 @@ export default $config({
     // Binding names come from the component names, and match apps/api/wrangler.jsonc.
     const db = new sst.cloudflare.D1("DB", { transform: { database: { primaryLocationHint: "apac" } } });
     const hub = new sst.cloudflare.DurableObject("FamilyHub", { className: "FamilyHub" });
+    const pushQueue = new sst.cloudflare.Queue("PushQueue");
 
     // Dev stages have no fixed host, so Better Auth reads it from the request there.
     const environment: Record<string, $util.Input<string>> = { BETTER_AUTH_SECRET: authSecret.value };
@@ -25,7 +26,7 @@ export default $config({
       handler: "apps/api/src/index.ts",
       url: true,
       domain: isProd ? "rukun.mwyndham.dev" : undefined,
-      link: [db, hub],
+      link: [db, hub, pushQueue],
       migrations: [{ tag: "v1", newSqliteClasses: ["FamilyHub"] }],
       compatibility: { date: "2026-08-15", flags: ["nodejs_compat"] },
       environment,
@@ -38,6 +39,15 @@ export default $config({
           ]);
         },
       },
+    });
+
+    // The Api script consumes its own queue, so the consumer shares its D1 binding and code.
+    new cloudflare.QueueConsumer("PushConsumer", {
+      accountId: sst.cloudflare.DEFAULT_ACCOUNT_ID,
+      queueId: pushQueue.nodes.queue.id,
+      scriptName: api.nodes.worker.scriptName,
+      type: "worker",
+      settings: { batchSize: 10, maxRetries: 3, maxWaitTimeMs: 1000 },
     });
 
     return { url: api.url, dbId: db.databaseId, dbName: db.nodes.database.name };

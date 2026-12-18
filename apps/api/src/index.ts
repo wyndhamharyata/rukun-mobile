@@ -8,7 +8,7 @@ import { inviteLimit, loginLimit } from "./limits";
 import { membersApi } from "./members";
 import { messagesApi } from "./messages";
 import { inFamily, signedIn, type AppEnv } from "./member";
-import { pushApi } from "./push";
+import { pushApi, sendTaskPushes, type TaskPush } from "./push";
 import { roomsApi } from "./rooms";
 import { sync } from "./sync";
 import { tasksApi } from "./tasks";
@@ -38,4 +38,4 @@ app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));
 
-export default app;
+export default { fetch: app.fetch, queue: sendTaskPushes } satisfies ExportedHandler<Env, TaskPush>;

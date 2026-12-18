@@ -38,7 +38,7 @@ test("given tasks, toMyTasks keeps only my open ones, soonest first then oldest 
   );
 });
 
-test("given tasks I assigned, toTasksFromMe hides my own and the done ones already past", () => {
+test("given tasks I assigned, toTasksFromMe keeps my own and hides the done ones already past", () => {
   const tasks = [
     task({ id: "mine", dueOn: "2026-12-16" }),
     task({ id: "sari-open-late", assigneeId: "sari", dueOn: "2026-12-20", createdAt: 2 }),
@@ -52,8 +52,8 @@ test("given tasks I assigned, toTasksFromMe hides my own and the done ones alrea
 
   assert.deepEqual(
     result.list.map((row) => row.id),
-    ["budi-open-soon", "sari-open-late", "budi-done"],
+    ["budi-open-soon", "mine", "sari-open-late", "budi-done"],
   );
   assert.equal(result.done, 1);
-  assert.equal(result.total, 3);
+  assert.equal(result.total, 4);
 });

@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { setTaskDone } from "@/api";
-import { useFamily } from "@/family";
+import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import type { Rows } from "@/sync/engine";
 import { toLongDate } from "@/time";
@@ -28,9 +28,9 @@ const waitMs = 5000;
 export function SimpleToday() {
   const member = useMember();
   const { collections } = useFamily();
+  const connected = useConnected();
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
-  const { data: messages } = useLiveQuery((q) => q.from({ m: collections.messages }));
   const myId = member?.id ?? "";
   const scale = toFontScale(member?.fontSize);
   const [pendingId, setPendingId] = useState<string>();
@@ -93,10 +93,8 @@ export function SimpleToday() {
 
   const task = toMyTasks(tasks, myId).find((row) => !sentIds.includes(row.id));
   const creator = task ? members.find((row) => row.id === task.createdBy) : undefined;
-  const message = task ? messages.find((row) => row.id === task.messageId) : undefined;
   const labelText = toScaled(type.label, scale);
   const titleText = toScaled(type.taskTitle, scale);
-  const messageText = toScaled(type.taskMessage, scale);
   const buttonText = toScaled(type.taskButton, scale);
   const emptyLine = toScaled(type.emptyLine, scale);
   const noticeText = toScaled(type.notice, scale);
@@ -104,6 +102,7 @@ export function SimpleToday() {
   return (
     <View style={styles.screen}>
       <Header
+        connecting={!connected}
         title={TITLE}
         sub={toLongDate(Date.now())}
         right={<GlossButton label={DISPLAY} tone="light" size="sm" onPress={() => router.push("/display")} />}
@@ -117,7 +116,6 @@ export function SimpleToday() {
               <Text style={labelText}>{`${FROM} ${creator?.name}`}</Text>
             </View>
             <Text style={titleText}>{task.title}</Text>
-            {message ? <Text style={messageText}>{message.body}</Text> : null}
             <Pressable
               onPress={() => markDone(task)}
               disabled={pendingId !== undefined}
@@ -133,7 +131,7 @@ export function SimpleToday() {
           </View>
         ) : (
           <View style={styles.middle}>
-            <Text style={[emptyLine, styles.emptyText]}>{EMPTY}</Text>
+            {connected ? <Text style={[emptyLine, styles.emptyText]}>{EMPTY}</Text> : null}
           </View>
         )}
       </ScrollView>

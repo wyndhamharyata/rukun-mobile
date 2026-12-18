@@ -2,10 +2,12 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test, vi } from "vitest";
 import { db } from "../src/db";
 import { pushTokens } from "../src/db/schema";
+import { toDueLabel } from "../src/push";
 import { call, createFamily, createRoom, joinFamily, signIn } from "./support";
 
 const EXPO_PUSH = "https://exp.host/--/api/v2/push/send";
-const settleMs = 100;
+// Longer than the queue's one-second batch window, so a push that should not exist would have arrived.
+const settleMs = 1500;
 
 type Ticket = { status: string; message?: string; details?: { error?: string } };
 
@@ -13,14 +15,17 @@ afterEach(() => vi.restoreAllMocks());
 
 const readToken = async (token: string) => (await db.select().from(pushTokens).where(eq(pushTokens.token, token)))[0];
 
-const readExpoCalls = (spy: { mock: { calls: [input: RequestInfo | URL, init?: RequestInit][] } }) =>
-  spy.mock.calls.filter(([url]) => url === EXPO_PUSH);
+// The queue outlives a test, so a call counts only when it carries this test's token.
+const readExpoCalls = (spy: { mock: { calls: [input: RequestInfo | URL, init?: RequestInit][] } }, token: string) =>
+  spy.mock.calls.filter(([url, init]) => url === EXPO_PUSH && String(init?.body).includes(token));
+
+const expoAnswers = (status = 200) => new Response(JSON.stringify({ data: [] }), { status });
 
 const createTask = (cookie: string, familyId: string, body: Record<string, unknown>) =>
   call(`/api/f/${familyId}/tasks`, {
     method: "POST",
     cookie,
-    body: JSON.stringify({ id: crypto.randomUUID(), title: "Pesan kue", dueOn: "2026-12-19", ...body }),
+    body: JSON.stringify({ id: crypto.randomUUID(), title: "Pesan kue", dueOn: "2027-03-06", ...body }),
   });
 
 async function createFamilyWithMessage(adminPhone: string, sariPhone: string) {
@@ -193,39 +198,54 @@ test("given another member's token, DELETE answers 204 and D1 keeps the row", as
 });
 
 test("given a new task with app notifications on, the assignee's phone gets one Expo push", async () => {
-  const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+  const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => expoAnswers());
   const f = await createFamilyWithMessage("+62812000001101", "+62812000001102");
 
   const res = await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: true });
 
   expect(res.status).toBe(201);
-  await vi.waitFor(() => expect(readExpoCalls(spy)).toHaveLength(1));
-  const [first] = readExpoCalls(spy);
+  await vi.waitFor(() => expect(readExpoCalls(spy, f.sariToken)).toHaveLength(1), { timeout: 5000 });
+  const [first] = readExpoCalls(spy, f.sariToken);
   const sent = JSON.parse(String(first[1]?.body)) as { to: string; title: string; body: string; data: unknown }[];
   expect(sent).toEqual([
-    { to: f.sariToken, title: "Laras memberi Anda tugas", body: "Pesan kue", data: { url: "/today" } },
+    {
+      to: f.sariToken,
+      title: "Laras memberi Anda tugas",
+      body: "Pesan kue\nDeadline Sab, 6 Mar · #family",
+      data: { url: "/today" },
+    },
   ]);
 });
 
 test("given notifications off, the API sends no push", async () => {
-  const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+  const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => expoAnswers());
   const f = await createFamilyWithMessage("+62812000001103", "+62812000001104");
 
   await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: false });
   await new Promise((resolve) => setTimeout(resolve, settleMs));
 
-  expect(readExpoCalls(spy)).toHaveLength(0);
+  expect(readExpoCalls(spy, f.sariToken)).toHaveLength(0);
 });
 
 test("given a task for myself, my own phone gets the push", async () => {
-  const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+  const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => expoAnswers());
   const f = await createFamilyWithMessage("+62812000001105", "+62812000001106");
 
   await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.memberId, notify: true });
 
-  await vi.waitFor(() => expect(readExpoCalls(spy)).toHaveLength(1));
-  const sent = JSON.parse(String(readExpoCalls(spy)[0][1]?.body)) as { to: string }[];
+  await vi.waitFor(() => expect(readExpoCalls(spy, f.myToken)).toHaveLength(1), { timeout: 5000 });
+  const sent = JSON.parse(String(readExpoCalls(spy, f.myToken)[0][1]?.body)) as { to: string }[];
   expect(sent.map((push) => push.to)).toEqual([f.myToken]);
+});
+
+test("given Expo fails once, the queue sends the push again", async () => {
+  let calls = 0;
+  const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => expoAnswers(++calls === 1 ? 500 : 200));
+  const f = await createFamilyWithMessage("+62812000001131", "+62812000001132");
+
+  await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: true });
+
+  await vi.waitFor(() => expect(readExpoCalls(spy, f.sariToken)).toHaveLength(2), { timeout: 5000 });
 });
 
 test("given Expo answers DeviceNotRegistered, D1 drops that token", async () => {
@@ -235,6 +255,14 @@ test("given Expo answers DeviceNotRegistered, D1 drops that token", async () => 
 
   await createTask(f.cookie, f.familyId, { messageId: f.messageId, assigneeId: f.sari, notify: true });
 
-  await vi.waitFor(async () => expect(await readToken(f.sariToken)).toBeUndefined());
+  await vi.waitFor(async () => expect(await readToken(f.sariToken)).toBeUndefined(), { timeout: 5000 });
   expect(await readToken(f.myToken)).toBeDefined();
+});
+
+test("given a deadline, the push says hari ini, besok, or the short date in Jakarta time", () => {
+  const lateEvening = Date.parse("2026-12-18T16:30:00Z"); // 23.30 in Jakarta
+
+  expect(toDueLabel("2026-12-18", lateEvening)).toBe("hari ini");
+  expect(toDueLabel("2026-12-19", lateEvening)).toBe("besok");
+  expect(toDueLabel("2026-12-26", lateEvening)).toBe("Sab, 26 Des");
 });

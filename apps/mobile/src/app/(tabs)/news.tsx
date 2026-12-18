@@ -1,11 +1,11 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useFamily } from "@/family";
+import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import { toNewsItems } from "@/news";
 import { toNewsDay } from "@/time";
-import { Avatar } from "@/ui/Avatar";
+import { RoomTag } from "@/ui/Avatar";
 import { GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { color, toFontScale, toScaled, type } from "@/ui/theme";
@@ -17,10 +17,12 @@ const NEW = "BARU";
 
 export default function News() {
   const { collections } = useFamily();
+  const connected = useConnected();
   const { data: messages } = useLiveQuery((q) => q.from({ m: collections.messages }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
   const { data: reads } = useLiveQuery((q) => q.from({ r: collections.reads }));
   const { data: families } = useLiveQuery((q) => q.from({ f: collections.families }));
+  const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
   const member = useMember();
   const scale = toFontScale(member?.fontSize);
   const items = toNewsItems(messages, members, reads, member?.id ?? "");
@@ -32,18 +34,20 @@ export default function News() {
   return (
     <View style={styles.screen}>
       <Header
+        connecting={!connected}
         title={TITLE}
         sub={families[0]?.name}
         right={<GlossButton label={DISPLAY} tone="light" size="sm" onPress={() => router.push("/display")} />}
       />
       {items.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <Text style={[emptyText, styles.empty]}>{EMPTY}</Text>
+          {connected ? <Text style={[emptyText, styles.empty]}>{EMPTY}</Text> : null}
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
           {items.map(({ message, isNew }) => {
             const author = members.find((m) => m.id === message.memberId);
+            const room = rooms.find((r) => r.id === message.roomId);
 
             return (
               <Pressable
@@ -54,7 +58,7 @@ export default function News() {
                 style={styles.card}
               >
                 <View style={styles.head}>
-                  <Avatar initials={author?.initials ?? ""} color={author?.color ?? 0} size={14} />
+                  <RoomTag color={room?.color ?? 0} size={14} />
                   <Text style={bylineText}>
                     {`${author?.name ?? ""} · ${toNewsDay(message.createdAt)}`.toUpperCase()}
                   </Text>

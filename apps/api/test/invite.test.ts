@@ -94,14 +94,15 @@ test("given a member named 😊 Mama, their initials start with 😊", async () 
   expect(sync.members.find((m) => m.id === id)?.initials.startsWith("😊")).toBe(true);
 });
 
-test("given 61 invite lookups from one address within a minute, the last answers 429", async () => {
+// 121 lookups fill at least one of Cloudflare's fixed one-minute windows past its limit of 60.
+test("given 121 invite lookups from one address, some answer 429", async () => {
   const laras = await createAdmin("+62812000000422", "Laras");
   const lookup = () =>
     call("/api/invite/NOPE99", { cookie: laras.cookie, headers: { "cf-connecting-ip": "203.0.113.7" } });
   const responses: Response[] = [];
-  for (let i = 0; i < 61; i++) responses.push(await lookup());
+  for (let i = 0; i < 121; i++) responses.push(await lookup());
 
-  expect(responses[60].status).toBe(429);
+  expect(responses.some((res) => res.status === 429)).toBe(true);
 });
 
 test("given noApp without a WhatsApp number, the API refuses the member with 400", async () => {
