@@ -14,23 +14,6 @@ const message = (fields: Partial<Rows["messages"]>): Rows["messages"] => ({
   ...fields,
 });
 
-const member = (fields: Partial<Rows["members"]>): Rows["members"] => ({
-  id: "me",
-  familyId: "f1",
-  userId: null,
-  name: "Saya",
-  initials: "S",
-  color: 0,
-  role: "member",
-  display: "standard",
-  fontSize: 1,
-  noApp: false,
-  whatsapp: null,
-  version: 1,
-  createdAt: 0,
-  ...fields,
-});
-
 const read = (fields: Partial<Rows["reads"]>): Rows["reads"] => ({
   familyId: "f1",
   roomId: "a",
@@ -40,33 +23,31 @@ const read = (fields: Partial<Rows["reads"]>): Rows["reads"] => ({
   ...fields,
 });
 
-test("given a family, news shows only admin messages, newest first", () => {
+test("given a family, news shows messages from every member, newest first", () => {
   const messages = [
     message({ id: "budi-a", memberId: "budi", roomId: "a", createdAt: 100 }),
     message({ id: "sari-a", memberId: "sari", roomId: "a", createdAt: 200 }),
     message({ id: "me-a", memberId: "me", roomId: "a", createdAt: 300 }),
-    message({ id: "budi-b", memberId: "budi", roomId: "b", createdAt: 400 }),
+    message({ id: "sari-b", memberId: "sari", roomId: "b", createdAt: 400 }),
   ];
-  const members = [member({ id: "me", role: "admin" }), member({ id: "budi", role: "admin" }), member({ id: "sari" })];
   const reads = [read({ roomId: "a", readAt: 250 })];
 
-  const items = toNewsItems(messages, members, reads, "me");
+  const items = toNewsItems(messages, reads, "me");
 
   assert.deepEqual(
     items.map((item) => item.message.id),
-    ["budi-b", "me-a", "budi-a"],
+    ["sari-b", "me-a", "sari-a", "budi-a"],
   );
   assert.deepEqual(
     items.map((item) => item.isNew),
-    [true, false, false],
+    [true, false, false, false],
   );
 });
 
-test("given my own admin message, it is never new even when nobody read it", () => {
+test("given my own message, it is never new even when nobody read it", () => {
   const messages = [message({ id: "me-a", memberId: "me", roomId: "a", createdAt: 900 })];
-  const members = [member({ id: "me", role: "admin" })];
 
-  const items = toNewsItems(messages, members, [], "me");
+  const items = toNewsItems(messages, [], "me");
 
   assert.equal(items.length, 1);
   assert.equal(items[0].isNew, false);

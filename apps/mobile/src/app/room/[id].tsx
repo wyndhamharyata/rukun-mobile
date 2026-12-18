@@ -24,6 +24,8 @@ const ACTION = "Aksi pesan";
 const SEND = "Kirim";
 const MEMBERS = "anggota";
 const FAILED = "Tugas belum ditandai selesai. Periksa internet, lalu coba lagi.";
+// A member row not synced yet: show no name rather than someone else's.
+const unknownAuthor = { name: "", initials: "", color: 0 };
 
 type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean; delivered: boolean };
 type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
@@ -128,7 +130,13 @@ export default function Room() {
 
   const room = rooms[0];
 
-  if (!room || !member) return <View style={styles.screen} />;
+  if (!room || !member) {
+    return (
+      <View style={styles.screen}>
+        <Header title="" connecting onBack={() => router.back()} />
+      </View>
+    );
+  }
 
   const lines: Line[] = [
     ...messages.map((message) => ({
@@ -179,7 +187,7 @@ export default function Room() {
   };
 
   const authorOf = (memberId: string) =>
-    memberId === member.id ? member : (members.find((m) => m.id === memberId) ?? member);
+    memberId === member.id ? member : (members.find((m) => m.id === memberId) ?? unknownAuthor);
 
   const setDone = async (task: Rows["tasks"], done: boolean) => {
     setError(undefined);

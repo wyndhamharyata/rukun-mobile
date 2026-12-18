@@ -7,13 +7,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi, setTaskDone } from "@/api";
 import { useFamily } from "@/family";
 import { useMember } from "@/me";
-import type { Rows } from "@/sync/engine";
 import { toClock, toNewsDay } from "@/time";
 import { Avatar } from "@/ui/Avatar";
 import { InlineError } from "@/ui/Field";
 import { Gloss, GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
 import { color, toFontScale, toScaled, type } from "@/ui/theme";
+import { UndoBar, useUndoDone } from "@/ui/UndoBar";
 
 const TASK = "TUGAS ANDA";
 const DONE = "SELESAI";
@@ -29,7 +29,6 @@ export default function NewsMessage() {
   const myId = member?.id ?? "";
   const scale = toFontScale(member?.fontSize);
   const sentRead = useRef(0);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
   const { data: messages } = useLiveQuery((q) => q.from({ m: collections.messages }).where(({ m }) => eq(m.id, id)));
@@ -54,22 +53,24 @@ export default function NewsMessage() {
     }).catch(() => {});
   }, [message, member, readAt]);
 
-  const markDone = async (task: Rows["tasks"]) => {
-    setBusy(true);
-    setError(undefined);
+  const { pendingId, sentIds, markDone, undo } = useUndoDone(async (task) => {
+    const ok = await setTaskDone(task.familyId, task.id, true).then(
+      (res) => res.ok,
+      () => false,
+    );
 
-    try {
-      const res = await setTaskDone(task.familyId, task.id, true);
+    if (!ok) setError(FAILED);
 
-      if (!res.ok) setError(FAILED);
-    } catch {
-      setError(FAILED);
-    }
+    return ok;
+  });
 
-    setBusy(false);
-  };
-
-  if (!message || !member) return <View style={styles.screen} />;
+  if (!message || !member) {
+    return (
+      <View style={styles.screen}>
+        <Header title="" connecting onBack={() => router.back()} />
+      </View>
+    );
+  }
 
   const author = members.find((m) => m.id === message.memberId);
   const mine = tasks.filter((task) => task.messageId === message.id && task.assigneeId === myId);
@@ -91,17 +92,29 @@ export default function NewsMessage() {
           <Text style={[messageText, styles.messageText]}>{message.body}</Text>
         </View>
         {error ? <InlineError message={error} /> : null}
-        {mine.map((task) => (
-          <View key={task.id} style={styles.task}>
-            <View style={styles.taskColumn}>
-              <Text style={labelText}>{TASK}</Text>
-              <Text style={[taskText, task.doneAt !== null && styles.taskDone]}>{task.title}</Text>
+        {mine.map((task) => {
+          const done = task.doneAt !== null || pendingId === task.id || sentIds.includes(task.id);
+
+          return (
+            <View key={task.id} style={styles.task}>
+              <View style={styles.taskColumn}>
+                <Text style={labelText}>{TASK}</Text>
+                <Text style={[taskText, done && styles.taskDone]}>{task.title}</Text>
+              </View>
+              {done ? null : (
+                <GlossButton
+                  label={DONE}
+                  tone="ok"
+                  icon="check"
+                  onPress={() => {
+                    setError(undefined);
+                    markDone(task);
+                  }}
+                />
+              )}
             </View>
-            {task.doneAt === null ? (
-              <GlossButton label={DONE} tone="ok" icon="check" disabled={busy} onPress={() => void markDone(task)} />
-            ) : null}
-          </View>
-        ))}
+          );
+        })}
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         <Pressable
@@ -115,6 +128,7 @@ export default function NewsMessage() {
           </Gloss>
         </Pressable>
       </View>
+      {pendingId ? <UndoBar scale={scale} onUndo={undo} bottom={insets.bottom} /> : null}
     </View>
   );
 }

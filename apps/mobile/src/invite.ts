@@ -1,4 +1,5 @@
 import { callApi } from "./api";
+import { deleteItemAsync, getItem, setItem } from "./storage";
 import type { Rows } from "./sync/engine";
 
 export type Preview = {
@@ -7,20 +8,33 @@ export type Preview = {
 };
 
 export type Refusal =
-  { kind: "not_found" } | { kind: "other_family"; familyName: string } | { kind: "taken" } | { kind: "offline" };
+  | { kind: "not_found" }
+  | { kind: "other_family"; familyName: string }
+  | { kind: "taken" }
+  | { kind: "busy" }
+  | { kind: "offline" };
 
-// shortcut: the held invite lives in memory, so closing the app before login drops it. Keep it in SecureStore if people hit this.
+export const retryCopy = {
+  offline: { title: "Belum tersambung", line: "Periksa internet, lalu coba lagi." },
+  taken: { title: "Nama sudah dipilih", line: "Pilih nama lain." },
+  busy: { title: "Terlalu sering", line: "Tunggu satu menit, lalu coba lagi." },
+} as const;
+
+const heldKey = "rukun_held_invite";
 let held: string | undefined;
 export const holdInvite = (code: string): void => {
   held = code;
+  setItem(heldKey, code);
 };
-export const readHeldInvite = (): string | undefined => held;
+export const readHeldInvite = (): string | undefined => held ?? getItem(heldKey) ?? undefined;
 export const forgetInvite = (): void => {
   held = undefined;
+  void deleteItemAsync(heldKey);
 };
 
 async function readRefusal(res: Response): Promise<Refusal> {
   if (res.status === 404) return { kind: "not_found" };
+  if (res.status === 429) return { kind: "busy" };
 
   const body = (await res.json().catch(() => ({}))) as { error?: string; familyName?: string };
 

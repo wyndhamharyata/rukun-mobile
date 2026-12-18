@@ -28,3 +28,36 @@ Keputusan untuk Sprint 4 (dicatat sekarang agar 8.1c dan 10.1 searah):
 | D1  | Rukun Plus         | Rp 25.000 per bulan per keluarga. Plus membuka reminder ke anggota tanpa aplikasi (8.2b, 8.2c, 8.3). Link masuk bukan fitur Plus.  |
 | –   | Langganan (10.1)   | Tanpa akun Google Play: keystore rilis dan `assetlinks.json` sungguhan, paywall sungguhan, pembelian dan verifikasi server tiruan. |
 | –   | Layar tanpa desain | Cari, form dan kartu acara, paywall: digambar dengan token hi-fi dan direview di collage PR.                                       |
+
+### Perilaku yang belum ditulis di spesifikasi (#87)
+
+| #   | Perilaku                                                                               | Keputusan                                                       |
+| --- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| H1  | Membuka satu Kabar menandai ruangnya terbaca sampai pesan itu                          | Pertahankan                                                     |
+| H2  | SELESAI di Kabar tanpa BATALKAN                                                        | Diperbaiki: BATALKAN 5 detik seperti 11S                        |
+| H3  | Balasan gagal tidak terlihat oleh pengguna Sederhana                                   | Diperbaiki: Balas tetap terbuka sampai terkirim, gagal = ULANGI |
+| H4  | Pesan gagal atau menunggu hilang saat aplikasi ditutup                                 | Diperbaiki: disimpan di perangkat, tampil gagal dengan ULANGI   |
+| H5  | Layar kosong bila pesan atau ruang belum tersinkron                                    | Diperbaiki: header dengan "Menghubungkan…"                      |
+| H6  | Pesan dari anggota yang tidak dikenal tampil dengan nama saya                          | Diperbaiki: tanpa nama sampai data anggota tiba                 |
+| H7  | Izin notifikasi diminta tepat setelah buat atau gabung; ditolak = tidak diminta lagi   | Pertahankan                                                     |
+| H8  | Hari ini Standar memuat semua tugas terbuka                                            | Diperbaiki: lewat dan hari ini di atas, sisanya di AKAN DATANG  |
+| H9  | Centang di Hari ini Standar tanpa batal                                                | Diperbaiki: BATALKAN 5 detik                                    |
+| H10 | Tugas selesai bisa dibuka lagi oleh PIC atau pembuat                                   | Pertahankan                                                     |
+| H11 | Di 14, tugas selesai hilang setelah tanggal deadline lewat                             | Pertahankan                                                     |
+| H12 | Nomor WhatsApp dihapus saat anggota tanpa aplikasi bergabung                           | Diperbaiki: nomor tetap disimpan                                |
+| H13 | Semua anggota boleh membuat tugas dan menambah anggota; ADMIN hanya label              | Pertahankan                                                     |
+| H14 | Nomor harus +628 dan 8–11 digit, juga untuk WhatsApp                                   | Pertahankan                                                     |
+| H15 | Telepon: nomor akun dulu, lalu WhatsApp; nomor terlihat seluruh keluarga               | Pertahankan                                                     |
+| H16 | Batas undangan 60 per menit per IP                                                     | Pertahankan                                                     |
+| H17 | Membuat keluarga saat sudah punya keluarga (409) dianggap berhasil                     | Pertahankan                                                     |
+| H18 | Undangan yang ditahan hilang bila aplikasi ditutup sebelum masuk                       | Diperbaiki: disimpan di perangkat                               |
+| H19 | J1/J2: nama sudah dipilih dan 429 tampil sebagai "Belum tersambung"                    | Diperbaiki: teks sesuai sebab                                   |
+| H20 | Push yang terakhir diketuk dibaca ulang setiap keluarga dimuat                         | Diperbaiki: dibaca sekali                                       |
+| H21 | Ruang baru bisa mendapat warna yang sama dengan ruang lain                             | Diperbaiki: warna yang belum dipakai                            |
+| H22 | Inisial bisa kembar                                                                    | Pertahankan                                                     |
+| H23 | Batas 2000 karakter pesan, 40 nama, 120 judul                                          | Pertahankan                                                     |
+| H24 | Keluar dari layar saat BATALKAN berjalan langsung mengirim selesai                     | Pertahankan                                                     |
+| P1  | D4: Kabar hanya pesan admin                                                            | Diubah: Kabar memuat pesan dari semua anggota, menggantikan D4. |
+| P2  | D5: Sederhana tidak bisa keluar; KELUAR tanpa konfirmasi                               | Pertahankan                                                     |
+| P3  | L9: deadline hanya 14 hari ke depan                                                    | Pertahankan                                                     |
+| P4  | Rencana Sprint 1–2 lain (font, tampilan, Ruang Standar, jumlah anggota, W1, pratinjau) | Pertahankan                                                     |

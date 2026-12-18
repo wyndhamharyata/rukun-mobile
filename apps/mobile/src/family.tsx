@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { apiUrl, authClient } from "./auth";
 import { loadPushToken, usePushTaps } from "./push";
-import { createFamilySync, type FamilySync } from "./sync/engine";
+import { getItem, setItem } from "./storage";
+import { createFamilySync, type FamilySync, type Outbox } from "./sync/engine";
 
 const FamilyContext = createContext<FamilySync | undefined>(undefined);
 
@@ -12,10 +13,15 @@ export function FamilyProvider(props: { familyId: string; children: ReactNode })
   const [sync, setSync] = useState<FamilySync>();
 
   useEffect(() => {
+    const outboxKey = `rukun_outbox_${props.familyId}`;
     const engine = createFamilySync({
       baseUrl: apiUrl,
       familyId: props.familyId,
       cookie: () => authClient.getCookie(),
+      store: {
+        load: () => JSON.parse(getItem(outboxKey) ?? "[]") as Outbox[],
+        save: (rows) => setItem(outboxKey, JSON.stringify(rows)),
+      },
     });
 
     setSync(engine);

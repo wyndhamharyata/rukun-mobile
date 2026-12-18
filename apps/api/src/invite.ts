@@ -102,7 +102,7 @@ export const inviteApi = new Hono<AppEnv>()
     await writeFamily(family.id, (version) => [
       db
         .update(members)
-        .set({ userId: user.id, noApp: false, whatsapp: null, version })
+        .set({ userId: user.id, noApp: false, version })
         .where(and(eq(members.id, memberId), eq(members.familyId, family.id), isNull(members.userId))),
     ]);
 

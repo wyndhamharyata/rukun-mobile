@@ -175,3 +175,26 @@ test("given a failed send, the message stays as failed and a retry sends the sam
 
   sync.stop();
 });
+
+test("given a stored outbox, a restart shows the unsent message as failed and keeps saving it", async () => {
+  pulls.length = 0;
+  sent.length = 0;
+  sendFails = true;
+  let saved = [{ id: "o1", roomId: "r1", memberId: "m1", body: "Lama", createdAt: 1, failed: false }];
+  const store = { load: () => saved, save: (rows: typeof saved) => void (saved = rows) };
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f2", cookie: async () => "s=1", store });
+  await waitForPulls();
+
+  assert.equal(sync.outbox.get("o1")?.failed, true);
+
+  const id = await sync.send("r1", "m1", "Baru");
+
+  assert.deepEqual(saved.map((row) => [row.body, row.failed]).sort(), [
+    ["Baru", true],
+    ["Lama", true],
+  ]);
+  assert.ok(saved.some((row) => row.id === id));
+
+  sendFails = false;
+  sync.stop();
+});

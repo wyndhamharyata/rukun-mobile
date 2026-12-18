@@ -36,7 +36,8 @@ export type Outbox = {
 export type FamilySync = {
   collections: { [K in Table]: Collection<Rows[K], string> & NonSingleResult };
   outbox: Collection<Outbox, string> & NonSingleResult;
-  send(roomId: string, memberId: string, body: string): Promise<void>;
+  /** Resolves with the outbox row id once the first attempt has finished. */
+  send(roomId: string, memberId: string, body: string): Promise<string>;
   retry(id: string): Promise<void>;
   isConnected(): boolean;
   subscribeConnected(listener: () => void): () => void;
@@ -57,6 +58,8 @@ export function createFamilySync(opts: {
   baseUrl: string;
   familyId: string;
   cookie: () => Promise<string>;
+  /** Keeps unsent messages across app restarts. */
+  store?: { load(): Outbox[]; save(rows: Outbox[]): void };
 }): FamilySync {
   const base = `${opts.baseUrl}/api/f/${opts.familyId}`;
   let cursor = 0;
@@ -120,8 +123,14 @@ export function createFamilySync(opts: {
     tasks: tables.tasks.collection,
   };
   const outbox = createCollection(
-    localOnlyCollectionOptions<Outbox, string>({ id: `${opts.familyId}:outbox`, getKey: (row) => row.id }),
+    localOnlyCollectionOptions<Outbox, string>({
+      id: `${opts.familyId}:outbox`,
+      getKey: (row) => row.id,
+      // A message left from the last run is not being sent, so it shows ULANGI.
+      initialData: (opts.store?.load() ?? []).map((row) => ({ ...row, failed: true })),
+    }),
   );
+  const saving = opts.store ? outbox.subscribeChanges(() => opts.store?.save([...outbox.state.values()])) : undefined;
 
   const setConnected = (value: boolean): void => {
     connected = value;
@@ -149,11 +158,13 @@ export function createFamilySync(opts: {
     }
   }
 
-  async function send(roomId: string, memberId: string, body: string): Promise<void> {
+  async function send(roomId: string, memberId: string, body: string): Promise<string> {
     const row: Outbox = { id: safeRandomUUID(), roomId, memberId, body, createdAt: Date.now(), failed: false };
 
     outbox.insert(row);
     await sendRow(row);
+
+    return row.id;
   }
 
   async function retry(id: string): Promise<void> {
@@ -257,6 +268,7 @@ export function createFamilySync(opts: {
       clearTimeout(retryTimer);
       clearInterval(ping);
       socket?.close();
+      saving?.unsubscribe();
       for (const c of Object.values(collections)) void c.cleanup({ dependents: true });
       void outbox.cleanup({ dependents: true });
     },
