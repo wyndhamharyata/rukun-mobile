@@ -60,3 +60,9 @@ Keputusan dari Sprint 3 yang tetap berlaku: D1 (Rukun Plus Rp 25.000 per bulan p
 | `POST /parse-event` (laptop)  | sama, `Bearer STT_SECRET` | Gemma 3 4B lewat llama-server (port 8180), JSON schema                     |
 
 Layar 15S: `event/[id].tsx`, dibuka dari kartu acara di ruang, AKAN DATANG, dan 11S.
+
+### 8.2a · Pengirim WhatsApp
+
+`wa_numbers`: `phone`, `opted_in_at`, `unreachable` (simulasi). `wa_messages`: `id`, `phone`, `direction` (out, in), `kind` (login, task, reminder, reply, optin), `body`, `task_id`, `status` (queued, sent, failed, no_optin, received), `created_at`.
+
+`sendWhatsApp()` mencatat pesan lalu mengirimnya lewat Queue `WaQueue` (3 kali coba ulang, lalu `failed`). Pesan bisnis ke nomor tanpa opt-in dicatat `no_optin` dan tidak dikirim; link masuk tidak butuh opt-in. Dengan `WA_SIM` (lokal dan dev) pesan tampil di `/sim/wa`; production hanya menulisnya ke log.

@@ -9,8 +9,14 @@
   "durable_objects": { "bindings": [{ "name": "FamilyHub", "class_name": "FamilyHub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyHub"] }],
   "queues": {
-    "producers": [{ "binding": "PushQueue", "queue": "rukun-push" }],
-    "consumers": [{ "queue": "rukun-push", "max_batch_timeout": 1, "max_retries": 3 }],
+    "producers": [
+      { "binding": "PushQueue", "queue": "rukun-push" },
+      { "binding": "WaQueue", "queue": "rukun-wa" },
+    ],
+    "consumers": [
+      { "queue": "rukun-push", "max_batch_timeout": 1, "max_retries": 3 },
+      { "queue": "rukun-wa", "max_batch_timeout": 1, "max_retries": 3 },
+    ],
   },
   "ratelimits": [
     { "name": "LOGIN_LIMIT", "namespace_id": "51001", "simple": { "limit": 5, "period": 60 } },
@@ -20,6 +26,7 @@
     "BETTER_AUTH_URL": "http://localhost:8787",
     "WEB_ORIGIN": "http://localhost:8090",
     "STT_URL": "http://localhost:8179",
+    "WA_SIM": "1",
     "BETTER_AUTH_SECRET": "local-only-secret-production-uses-an-sst-secret",
   },
 }

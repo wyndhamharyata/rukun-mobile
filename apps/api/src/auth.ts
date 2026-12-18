@@ -5,6 +5,7 @@ import { phoneNumber } from "better-auth/plugins";
 import { env } from "cloudflare:workers";
 import * as v from "valibot";
 import { db } from "./db";
+import { sendWhatsApp } from "./wa";
 import * as schema from "./db/schema";
 
 export const phoneSchema = v.pipe(v.string(), v.regex(/^\+628\d{8,11}$/));
@@ -23,8 +24,15 @@ export const auth = betterAuth({
     phoneNumber({
       expiresIn: 15 * 60,
       allowedAttempts: 3,
-      // shortcut: the Worker log holds the login link. WhatsApp or SMS delivery is decision D8.
-      sendOTP: ({ phoneNumber, code }) => console.log(`login link: ${toLoginLink(phoneNumber, code)} (code ${code})`),
+      // D8: the login link goes out on WhatsApp, simulated. The log keeps it too, as production's only channel.
+      sendOTP: async ({ phoneNumber, code }) => {
+        console.log(`login link: ${toLoginLink(phoneNumber, code)} (code ${code})`);
+        await sendWhatsApp({
+          phone: phoneNumber,
+          kind: "login",
+          body: `Link masuk Rukun Anda: ${toLoginLink(phoneNumber, code)}\nAtau ketik kode ${code}. Berlaku 15 menit.`,
+        });
+      },
       phoneNumberValidator: (phone) => v.is(phoneSchema, phone),
       signUpOnVerification: { getTempEmail: (phone) => `${phone.replace("+", "")}@phone.rukun.invalid` },
     }),

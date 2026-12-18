@@ -18,6 +18,7 @@ export default $config({
     const db = new sst.cloudflare.D1("DB", { transform: { database: { primaryLocationHint: "apac" } } });
     const hub = new sst.cloudflare.DurableObject("FamilyHub", { className: "FamilyHub" });
     const pushQueue = new sst.cloudflare.Queue("PushQueue");
+    const waQueue = new sst.cloudflare.Queue("WaQueue");
 
     // Dev stages have no fixed host, so Better Auth reads it from the request there.
     // Voice replies are transcribed on the owner's laptop, reached through the rukun-stt tunnel (scripts/stt-laptop.sh).
@@ -27,12 +28,14 @@ export default $config({
       STT_SECRET: sttSecret.value,
     };
     if (isProd) environment.BETTER_AUTH_URL = "https://rukun.mwyndham.dev";
+    // The fake WhatsApp page shows login links, so it never runs on production.
+    else environment.WA_SIM = "1";
 
     const api = new sst.cloudflare.Worker("Api", {
       handler: "apps/api/src/index.ts",
       url: true,
       domain: isProd ? "rukun.mwyndham.dev" : undefined,
-      link: [db, hub, pushQueue],
+      link: [db, hub, pushQueue, waQueue],
       migrations: [{ tag: "v1", newSqliteClasses: ["FamilyHub"] }],
       compatibility: { date: "2026-08-15", flags: ["nodejs_compat"] },
       environment,
@@ -51,6 +54,14 @@ export default $config({
     new cloudflare.QueueConsumer("PushConsumer", {
       accountId: sst.cloudflare.DEFAULT_ACCOUNT_ID,
       queueId: pushQueue.nodes.queue.id,
+      scriptName: api.nodes.worker.scriptName,
+      type: "worker",
+      settings: { batchSize: 10, maxRetries: 3, maxWaitTimeMs: 1000 },
+    });
+
+    new cloudflare.QueueConsumer("WaConsumer", {
+      accountId: sst.cloudflare.DEFAULT_ACCOUNT_ID,
+      queueId: waQueue.nodes.queue.id,
       scriptName: api.nodes.worker.scriptName,
       type: "worker",
       settings: { batchSize: 10, maxRetries: 3, maxWaitTimeMs: 1000 },
