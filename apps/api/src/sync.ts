@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import { db } from "./db";
 import { user } from "./db/auth-schema";
-import { families, members, messages, roomReads, rooms, tasks } from "./db/schema";
+import { events, families, members, messages, roomReads, rooms, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
 
 export const incomingSchema = v.object({
@@ -19,13 +19,14 @@ export type Outgoing = {
   messages: (typeof messages.$inferSelect)[];
   reads: (typeof roomReads.$inferSelect)[];
   tasks: (typeof tasks.$inferSelect)[];
+  events: (typeof events.$inferSelect)[];
 };
 
 // shortcut: the first pull returns the whole family history. Page it once a family passes a few thousand messages.
 export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSchema), async (c) => {
   const familyId = c.req.param("familyId")!;
   const { since } = c.req.valid("query");
-  const [family, memberRows, roomRows, messageRows, readRows, taskRows] = await db.batch([
+  const [family, memberRows, roomRows, messageRows, readRows, taskRows, eventRows] = await db.batch([
     db.select().from(families).where(eq(families.id, familyId)),
     // phone is what the Telepon tab dials: the account's number once claimed, else the WhatsApp number from B1
     db
@@ -52,6 +53,10 @@ export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSche
       .select()
       .from(tasks)
       .where(and(eq(tasks.familyId, familyId), gt(tasks.version, since))),
+    db
+      .select()
+      .from(events)
+      .where(and(eq(events.familyId, familyId), gt(events.version, since))),
   ]);
 
   return c.json({
@@ -62,5 +67,6 @@ export const sync = new Hono<AppEnv>().get("/", vValidator("query", incomingSche
     messages: messageRows,
     reads: readRows,
     tasks: taskRows,
+    events: eventRows,
   } satisfies Outgoing);
 });

@@ -30,7 +30,7 @@ export function toListTime(ms: number, now = Date.now()): string {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 
-const LONG_DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+export const LONG_DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const LONG_MONTHS = [
   "Januari",
   "Februari",

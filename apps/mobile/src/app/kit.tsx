@@ -121,6 +121,7 @@ export default function Kit() {
         author={sheetOpen ? { name: "Sari", initials: "S", color: 2 } : undefined}
         onClose={() => setSheetOpen(false)}
         onTask={() => setSheetOpen(false)}
+        onEvent={() => setSheetOpen(false)}
       />
     </View>
   );

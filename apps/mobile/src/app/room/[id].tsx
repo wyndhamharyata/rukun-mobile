@@ -15,6 +15,7 @@ import { InlineError } from "@/ui/Field";
 import { FailedNote } from "@/ui/FailedNote";
 import { Gloss, GlossButton } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
+import { EventCard } from "@/ui/EventCard";
 import { MessageSheet } from "@/ui/MessageSheet";
 import { TaskCard } from "@/ui/TaskCard";
 import { color, font, type } from "@/ui/theme";
@@ -133,6 +134,12 @@ export default function Room() {
       .where(({ o }) => eq(o.roomId, id))
       .orderBy(({ o }) => o.createdAt),
   );
+  const { data: events } = useLiveQuery((q) =>
+    q
+      .from({ e: collections.events })
+      .where(({ e }) => eq(e.roomId, id))
+      .orderBy(({ e }) => e.createdAt),
+  );
   const { data: tasks } = useLiveQuery((q) =>
     q
       .from({ t: collections.tasks })
@@ -238,6 +245,28 @@ export default function Room() {
     if (item.kind === "day") return <DayLine at={item.at} />;
 
     const author = authorOf(item.memberId);
+    const attached = [
+      ...events
+        .filter((event) => event.messageId === item.id)
+        .map((event) => <EventCard key={event.id} event={event} />),
+      ...tasks
+        .filter((task) => task.messageId === item.id)
+        .map((task) => {
+          const assignee = members.find((m) => m.id === task.assigneeId);
+          const canToggle = task.assigneeId === member.id || task.createdBy === member.id;
+
+          return (
+            <TaskCard
+              key={task.id}
+              title={task.title}
+              meta={toTaskMeta(task, assignee, Date.now())}
+              done={task.doneAt !== null}
+              assignee={assignee}
+              onToggle={canToggle ? () => void setDone(task, task.doneAt === null) : undefined}
+            />
+          );
+        }),
+    ];
 
     return (
       <MessageRow
@@ -246,25 +275,7 @@ export default function Room() {
         onRetry={() => void sync.retry(item.id)}
         onMore={item.delivered ? () => setSheetId(item.id) : undefined}
       >
-        {tasks.some((task) => task.messageId === item.id)
-          ? tasks
-              .filter((task) => task.messageId === item.id)
-              .map((task) => {
-                const assignee = members.find((m) => m.id === task.assigneeId);
-                const canToggle = task.assigneeId === member.id || task.createdBy === member.id;
-
-                return (
-                  <TaskCard
-                    key={task.id}
-                    title={task.title}
-                    meta={toTaskMeta(task, assignee, Date.now())}
-                    done={task.doneAt !== null}
-                    assignee={assignee}
-                    onToggle={canToggle ? () => void setDone(task, task.doneAt === null) : undefined}
-                  />
-                );
-              })
-          : null}
+        {attached.length > 0 ? attached : null}
       </MessageRow>
     );
   };
@@ -338,6 +349,12 @@ export default function Room() {
 
           setSheetId(undefined);
           router.push({ pathname: "/new-task", params: { messageId: chosen.id } });
+        }}
+        onEvent={() => {
+          if (!chosen) return;
+
+          setSheetId(undefined);
+          router.push({ pathname: "/new-event", params: { messageId: chosen.id } });
         }}
       />
     </KeyboardAvoidingView>

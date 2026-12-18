@@ -7,8 +7,11 @@ import { setTaskDone } from "@/api";
 import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import { toLongDate } from "@/time";
+import { toDueOn } from "@/due";
+import { toEventDay, toEventReason, toUpcomingEvents } from "@/events";
 import { toMyTasks } from "@/today";
 import { Avatar } from "@/ui/Avatar";
+import { CalendarTile } from "@/ui/EventCard";
 import { InlineError } from "@/ui/Field";
 import { Gloss, GlossButton } from "@/ui/Gloss";
 import { Header } from "@/ui/Header";
@@ -28,6 +31,7 @@ export function SimpleToday() {
   const connected = useConnected();
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
+  const { data: events } = useLiveQuery((q) => q.from({ e: collections.events }));
   const myId = member?.id ?? "";
   const scale = toFontScale(member?.fontSize);
   const [error, setError] = useState<string>();
@@ -44,10 +48,17 @@ export function SimpleToday() {
 
   const task = toMyTasks(tasks, myId).find((row) => !sentIds.includes(row.id));
   const creator = task ? members.find((row) => row.id === task.createdBy) : undefined;
+  const reason = events
+    .filter((event) => event.messageId === task?.messageId)
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
+  const next = toUpcomingEvents(events, toDueOn(Date.now()))[0];
   const labelText = toScaled(type.label, scale);
   const titleText = toScaled(type.taskTitle, scale);
   const buttonText = toScaled(type.taskButton, scale);
   const emptyLine = toScaled(type.emptyLine, scale);
+  const reasonText = toScaled(type.taskMessage, scale);
+  const eventTitle = toScaled(type.heading, scale);
+  const eventDay = toScaled(type.lead, scale);
 
   return (
     <View style={styles.screen}>
@@ -66,6 +77,7 @@ export function SimpleToday() {
               <Text style={labelText}>{`${FROM} ${creator?.name}`}</Text>
             </View>
             <Text style={titleText}>{task.title}</Text>
+            {reason ? <Text style={reasonText}>{toEventReason(reason)}</Text> : null}
             <Pressable
               onPress={() => {
                 setError(undefined);
@@ -82,11 +94,21 @@ export function SimpleToday() {
               </Gloss>
             </Pressable>
           </View>
-        ) : (
+        ) : null}
+        {next ? (
+          <View style={styles.event} accessibilityLabel={next.title}>
+            <CalendarTile startsOn={next.startsOn} size={76} />
+            <View style={styles.eventColumn}>
+              <Text style={eventTitle}>{next.title}</Text>
+              <Text style={eventDay}>{toEventDay(next)}</Text>
+            </View>
+          </View>
+        ) : null}
+        {!task && !next ? (
           <View style={styles.middle}>
             {connected ? <Text style={[emptyLine, styles.emptyText]}>{EMPTY}</Text> : null}
           </View>
-        )}
+        ) : null}
       </ScrollView>
       {pendingId ? <UndoBar scale={scale} onUndo={undo} /> : null}
     </View>
@@ -95,7 +117,7 @@ export function SimpleToday() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
-  body: { flexGrow: 1, padding: 16 },
+  body: { flexGrow: 1, padding: 16, gap: 16 },
   card: {
     backgroundColor: color.card,
     borderWidth: 1,
@@ -107,4 +129,14 @@ const styles = StyleSheet.create({
   done: { height: 72 },
   middle: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 32 },
   emptyText: { textAlign: "center" },
+  event: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    padding: 16,
+    backgroundColor: color.card,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  eventColumn: { flex: 1, gap: 4 },
 });

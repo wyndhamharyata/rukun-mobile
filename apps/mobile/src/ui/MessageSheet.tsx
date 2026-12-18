@@ -38,6 +38,7 @@ export function MessageSheet(props: {
   author: { name: string; initials: string; color: number } | undefined;
   onClose: () => void;
   onTask: () => void;
+  onEvent: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { message, author } = props;
@@ -68,7 +69,7 @@ export function MessageSheet(props: {
           <Text style={[type.label, styles.panelLabel]}>{LABEL}</Text>
           <View style={styles.row}>
             <Tile label="TUGAS" icon="check-square" tone="acc" onPress={props.onTask} />
-            <Tile label="ACARA" icon="calendar" tone="light" />
+            <Tile label="ACARA" icon="calendar" tone="light" onPress={props.onEvent} />
             <Tile label="CATATAN" icon="file-text" tone="light" />
           </View>
         </View>
