@@ -7,6 +7,18 @@ import { callApi } from "./api";
 
 let token: string | undefined;
 
+// Show a push as a banner even while the app is open.
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
 export async function loadPushToken(familyId: string): Promise<void> {
   const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
 

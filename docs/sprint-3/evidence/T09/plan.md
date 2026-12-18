@@ -4,17 +4,19 @@
 
 ![Izin notifikasi, push tugas baru, Hari ini setelah push diketuk](collage.png)
 
-| Langkah                        | Diharapkan                                         | Terlihat                          | Hasil |
-| ------------------------------ | -------------------------------------------------- | --------------------------------- | ----- |
-| Mama masuk lewat link          | izin notifikasi diminta sekali                     | sama                              | OK    |
-| Izinkan                        | token Expo tersimpan di `push_tokens`              | `ExponentPushToken[…]` untuk Mama | OK    |
-| Laras membuat tugas untuk Mama | push "Laras memberi Anda tugas" dengan judul tugas | sama                              | OK    |
-| Ketuk push                     | Hari ini (D6)                                      | 11S dengan tugas Mama             | OK    |
-| Receipt Expo untuk push uji    | `ok`                                               | `ok`                              | OK    |
+| Langkah                                | Diharapkan                                         | Terlihat                             | Hasil |
+| -------------------------------------- | -------------------------------------------------- | ------------------------------------ | ----- |
+| Mama masuk lewat link                  | izin notifikasi diminta sekali                     | sama                                 | OK    |
+| Izinkan                                | token Expo tersimpan di `push_tokens`              | `ExponentPushToken[…]` untuk Mama    | OK    |
+| Laras membuat tugas untuk Mama         | push "Laras memberi Anda tugas" dengan judul tugas | sama                                 | OK    |
+| Ketuk push                             | Hari ini (D6)                                      | 11S dengan tugas Mama                | OK    |
+| Laras membuat tugas saat Rukun terbuka | push tetap tampil                                  | "Bayar listrik" di daftar notifikasi | OK    |
+| Receipt Expo untuk push uji            | `ok`                                               | `ok`                                 | OK    |
 
 > [!bug] Ditemukan
 >
-> Push tugas pertama tidak tiba. Koneksi FCM emulator terlihat tersambung, tetapi tidak menerima apa pun sampai jaringan emulator dimatikan dan dinyalakan lagi. Setelah itu push berikutnya tiba dalam beberapa detik. Push yang hilang tidak dikirim ulang, sesuai shortcut di `sendTaskPush`: satu kali kirim, tanpa antrean.
+> - Spesifikasi 4.3 meminta push setiap kali tugas dibuat untuk seorang anggota. Kode Sprint 2 tidak mengirim push bila pembuat menugaskan dirinya sendiri, dan push tidak tampil saat aplikasi terbuka. Keduanya tidak pernah diminta, jadi keduanya dihapus.
+> - Push tugas pertama tidak tiba. Koneksi FCM emulator terlihat tersambung, tetapi tidak menerima apa pun sampai jaringan emulator dimatikan dan dinyalakan lagi. Setelah itu push berikutnya tiba dalam beberapa detik. Setelah tersambung lagi, emulator hanya menerima push terakhir, jadi push sebelumnya hilang.
 
 > [!warning] Belum dicek
 >
