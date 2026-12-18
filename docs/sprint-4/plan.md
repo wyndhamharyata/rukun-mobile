@@ -88,3 +88,11 @@ Layar: `plus.tsx` (paywall, sheet SIMULASI), baris Rukun Plus di Saya, toggle Wh
 ### 8.3 · SELESAI dari WhatsApp
 
 Balasan masuk (`receiveWhatsApp`, dipanggil halaman tiruan sebagai webhook kanal) yang diawali "SELESAI" menandai tugas selesai seperti 4.2: tombol SELESAI membawa id tugasnya; teks yang diketik berarti tugas dari pesan terakhir yang membawa tugas. Hanya PIC tugas itu (nomor WhatsApp anggota) yang bisa; lainnya diabaikan. Rukun membalas "Terima kasih. … ditandai selesai."
+
+### 9.1 · Cari
+
+| Route                            | Isi                                | Jawaban                                                            |
+| -------------------------------- | ---------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/f/:id/search?q=&type=` | `q` 2–100, `type` all, event, task | `{ hits: [{ kind, id, messageId, roomId }] }`; acara, pesan, tugas |
+
+Ponsel menampilkan hasil dari data yang sudah tersinkron. Layar `search.tsx`; ruang menerima `message` untuk menggulir dan menyorot.

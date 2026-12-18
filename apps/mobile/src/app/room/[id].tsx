@@ -14,7 +14,7 @@ import { Avatar, RoomTag } from "@/ui/Avatar";
 import { InlineError } from "@/ui/Field";
 import { FailedNote } from "@/ui/FailedNote";
 import { Gloss, GlossButton } from "@/ui/Gloss";
-import { Header, LaterSearch } from "@/ui/Header";
+import { Header, SearchButton } from "@/ui/Header";
 import { EventCard } from "@/ui/EventCard";
 import { MessageSheet } from "@/ui/MessageSheet";
 import { TaskCard } from "@/ui/TaskCard";
@@ -65,10 +65,11 @@ function MessageRow(props: {
   author: { name: string; initials: string; color: number };
   onRetry: () => void;
   onMore?: () => void;
+  focused?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <View style={styles.message}>
+    <View style={[styles.message, props.focused && styles.focused]}>
       <Avatar initials={props.author.initials} color={props.author.color} size={34} />
       <View style={styles.column}>
         <View style={styles.head}>
@@ -103,7 +104,11 @@ function MessageRow(props: {
 }
 
 export default function Room() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `message` comes from Cari (9.1): scroll to it and light it up briefly.
+  const { id, message: focusParam } = useLocalSearchParams<{ id: string; message?: string }>();
+  const listRef = useRef<FlatList<Row>>(null);
+  const [focusId, setFocusId] = useState(focusParam);
+  const scrolled = useRef(false);
   const insets = useSafeAreaInsets();
   const sync = useFamily();
   const connected = useConnected();
@@ -241,6 +246,16 @@ export default function Room() {
     }
   };
 
+  const scrollToFocus = () => {
+    const index = rows.findIndex((row) => row.kind === "line" && row.id === focusId);
+
+    if (scrolled.current || index < 0) return;
+
+    scrolled.current = true;
+    listRef.current?.scrollToIndex({ index, viewPosition: 0.5 });
+    setTimeout(() => setFocusId(undefined), 2500);
+  };
+
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === "day") return <DayLine at={item.at} />;
 
@@ -280,6 +295,7 @@ export default function Room() {
         author={author}
         onRetry={() => void sync.retry(item.id)}
         onMore={item.delivered ? () => setSheetId(item.id) : undefined}
+        focused={item.id === focusId}
       >
         {attached.length > 0 ? attached : null}
       </MessageRow>
@@ -298,7 +314,7 @@ export default function Room() {
         connecting={!connected}
         onBack={() => router.back()}
         leading={<RoomTag color={room.color} />}
-        right={<LaterSearch />}
+        right={<SearchButton />}
       />
       {error ? <InlineError message={error} /> : null}
       {voice.error ? (
@@ -310,7 +326,13 @@ export default function Room() {
         </View>
       ) : null}
       <FlatList
+        ref={listRef}
         data={rows}
+        onContentSizeChange={scrollToFocus}
+        onScrollToIndexFailed={(info) => {
+          listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+          setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5 }), 100);
+        }}
         keyExtractor={(item) => item.key}
         renderItem={renderRow}
         inverted
@@ -374,6 +396,7 @@ const styles = StyleSheet.create({
   rule: { flex: 1, height: 1, backgroundColor: color.line },
   dayText: { color: color.mute, letterSpacing: 1.5 },
   message: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  focused: { backgroundColor: color.amber },
   column: { flex: 1, gap: 2 },
   tasks: { gap: 8, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },

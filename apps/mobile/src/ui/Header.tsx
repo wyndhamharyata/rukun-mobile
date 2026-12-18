@@ -1,5 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import type { ReactNode } from "react";
+import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, type } from "./theme";
@@ -47,22 +48,16 @@ export function Header(props: {
   );
 }
 
-/** A search control that later stories switch on. */
-export function LaterSearch() {
+/** 9.1b: the header search icon opens Cari. */
+export function SearchButton() {
   return (
-    <Feather
-      name="search"
-      size={22}
-      color={color.ink}
-      style={styles.later}
-      accessibilityLabel="Cari"
-      accessibilityState={{ disabled: true }}
-    />
+    <Pressable onPress={() => router.push("/search")} accessibilityRole="button" accessibilityLabel="Cari" hitSlop={12}>
+      <Feather name="search" size={22} color={color.ink} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  later: { opacity: 0.35 },
   outer: {
     flexDirection: "row",
     alignItems: "center",
