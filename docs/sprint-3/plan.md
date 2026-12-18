@@ -63,3 +63,19 @@ Keputusan untuk Sprint 4 (dicatat sekarang agar 8.1c dan 10.1 searah):
 | P2  | D5: Sederhana tidak bisa keluar; KELUAR tanpa konfirmasi                               | Pertahankan                                                     |
 | P3  | L9: deadline hanya 14 hari ke depan                                                    | Pertahankan                                                     |
 | P4  | Rencana Sprint 1–2 lain (font, tampilan, Ruang Standar, jumlah anggota, W1, pratinjau) | Pertahankan                                                     |
+
+## 3. Kontrak 7.2 · Balas dengan suara
+
+Rekaman diubah menjadi teks oleh Whisper large-v3-turbo di laptop pemilik (whisper.cpp), lewat tunnel Cloudflare `stt.mwyndham.dev`. Bila laptop mati, rekaman menunggu di server dan laptop mengambilnya saat hidup lagi. Laptop dijalankan dengan `npm run stt` (tiga pane Rex: whisper-server, bridge, tunnel).
+
+| Route                            | Dipanggil oleh | Isi                    | Jawaban                                                              |
+| -------------------------------- | -------------- | ---------------------- | -------------------------------------------------------------------- |
+| `POST /api/f/:familyId/voice`    | ponsel         | `{ id, audio }` base64 | 200 `{ text }` dari laptop · 202 menunggu · 400 · 401                |
+| `GET /api/f/:familyId/voice/:id` | ponsel, 5 dtk  | –                      | 200 `{ text }` · 202 menunggu · 404 bila tidak ada atau lewat 7 hari |
+| `GET /api/stt/jobs`              | laptop, 15 dtk | `Bearer STT_SECRET`    | 5 rekaman tertua yang menunggu; yang lewat 7 hari dihapus            |
+| `POST /api/stt/jobs/:id`         | laptop         | `{ text }`             | 204; audio dihapus                                                   |
+| `POST /transcribe` (laptop)      | API            | audio, `Bearer`        | `{ text }`; batas waktu 20 detik, lalu rekaman menunggu              |
+
+`voice_jobs`: `id` (dari ponsel), `family_id`, `member_id`, `audio`, `text`, `created_at`. `messages.voice` menandai pesan dari rekaman (tag SUARA, hi-fi 13).
+
+Rekaman AAC mono 16 kHz 32 kbps, ±240 KB per menit. Satu baris D1 maksimal 2 MB, jadi audio base64 dibatasi 1,9 juta karakter (±6 menit).

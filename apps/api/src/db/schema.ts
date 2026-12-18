@@ -67,6 +67,7 @@ export const messages = sqliteTable(
       .notNull()
       .references(() => members.id),
     body: text("body").notNull(),
+    voice: integer("voice", { mode: "boolean" }).notNull().default(false),
     version: integer("version").notNull(),
     createdAt: createdAt(),
   },
@@ -135,3 +136,15 @@ export const pushTokens = sqliteTable(
   },
   (t) => [index("push_tokens_member").on(t.memberId)],
 );
+
+// A recording the laptop transcriber could not take live. The laptop drains these when it comes back.
+export const voiceJobs = sqliteTable("voice_jobs", {
+  id: text("id").primaryKey(),
+  familyId: familyId(),
+  memberId: text("member_id")
+    .notNull()
+    .references(() => members.id),
+  audio: text("audio"),
+  text: text("text"),
+  createdAt: createdAt(),
+});

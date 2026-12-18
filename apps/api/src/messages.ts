@@ -9,6 +9,7 @@ import type { AppEnv } from "./member";
 export const sendSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
   body: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(2000)),
+  voice: v.optional(v.boolean(), false),
 });
 
 export const readSchema = v.object({ readAt: v.pipe(v.number(), v.integer(), v.minValue(0)) });
@@ -33,7 +34,7 @@ export const messagesApi = new Hono<AppEnv>()
 
     if (await isMissingRoom(familyId, roomId)) return c.json({ error: "not_found" } satisfies SendOutgoing, 404);
 
-    const { id, body } = c.req.valid("json");
+    const { id, body, voice } = c.req.valid("json");
     const [existing] = await db.select({ id: messages.id }).from(messages).where(eq(messages.id, id));
 
     if (existing) return c.json({ id } satisfies SendOutgoing);
@@ -41,7 +42,7 @@ export const messagesApi = new Hono<AppEnv>()
     const memberId = c.get("member")!.id;
 
     await writeFamily(familyId, (version) => [
-      db.insert(messages).values({ id, familyId, roomId, memberId, body, version }).onConflictDoNothing(),
+      db.insert(messages).values({ id, familyId, roomId, memberId, body, voice, version }).onConflictDoNothing(),
     ]);
 
     return c.json({ id } satisfies SendOutgoing, 201);

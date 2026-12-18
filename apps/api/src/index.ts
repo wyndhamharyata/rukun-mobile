@@ -12,6 +12,7 @@ import { pushApi, sendTaskPushes, type TaskPush } from "./push";
 import { roomsApi } from "./rooms";
 import { sync } from "./sync";
 import { tasksApi } from "./tasks";
+import { sttApi, voiceApi } from "./voice";
 import { web } from "./web";
 
 export { FamilyHub } from "./hub";
@@ -34,6 +35,8 @@ app.route("/api/f/:familyId/rooms", roomsApi);
 app.route("/api/f/:familyId/rooms/:roomId", messagesApi);
 app.route("/api/f/:familyId/tasks", tasksApi);
 app.route("/api/f/:familyId/push-token", pushApi);
+app.route("/api/f/:familyId/voice", voiceApi);
+app.route("/api/stt", sttApi);
 app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));

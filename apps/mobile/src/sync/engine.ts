@@ -29,6 +29,7 @@ export type Outbox = {
   roomId: string;
   memberId: string;
   body: string;
+  voice?: boolean;
   createdAt: number;
   failed: boolean;
 };
@@ -37,7 +38,7 @@ export type FamilySync = {
   collections: { [K in Table]: Collection<Rows[K], string> & NonSingleResult };
   outbox: Collection<Outbox, string> & NonSingleResult;
   /** Resolves with the outbox row id once the first attempt has finished. */
-  send(roomId: string, memberId: string, body: string): Promise<string>;
+  send(roomId: string, memberId: string, body: string, voice?: boolean): Promise<string>;
   retry(id: string): Promise<void>;
   isConnected(): boolean;
   subscribeConnected(listener: () => void): () => void;
@@ -143,7 +144,7 @@ export function createFamilySync(opts: {
       const res = await fetch(`${base}/rooms/${row.roomId}/messages`, {
         method: "POST",
         ...(await withSession({ "content-type": "application/json" })),
-        body: JSON.stringify({ id: row.id, body: row.body }),
+        body: JSON.stringify({ id: row.id, body: row.body, voice: row.voice ?? false }),
       });
 
       if (!res.ok) throw new Error(`send ${res.status}`);
@@ -158,8 +159,8 @@ export function createFamilySync(opts: {
     }
   }
 
-  async function send(roomId: string, memberId: string, body: string): Promise<string> {
-    const row: Outbox = { id: safeRandomUUID(), roomId, memberId, body, createdAt: Date.now(), failed: false };
+  async function send(roomId: string, memberId: string, body: string, voice = false): Promise<string> {
+    const row: Outbox = { id: safeRandomUUID(), roomId, memberId, body, voice, createdAt: Date.now(), failed: false };
 
     outbox.insert(row);
     await sendRow(row);

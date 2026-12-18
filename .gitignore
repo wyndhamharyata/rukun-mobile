@@ -8,3 +8,4 @@ node_modules/
 .android-emulator.json
 scripts/.sessions.json
 sst-env.d.ts
+.dev.vars
