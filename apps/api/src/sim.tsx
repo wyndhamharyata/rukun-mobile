@@ -10,6 +10,8 @@ import { db } from "./db";
 import { members, waMessages, waNumbers } from "./db/schema";
 import { receiveWhatsApp, resendWhatsApp } from "./wa";
 
+const jakartaClock = (time: number) => new Date(time + 7 * 3_600_000).toISOString().slice(11, 16);
+
 const css = `
 body { margin: 0; background: #E9E4DC; color: #1A1A1A; font: 15px/1.4 system-ui, sans-serif; }
 main { max-width: 440px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #EFE7DD; }
@@ -133,7 +135,7 @@ export const sim = new Hono()
             <div class={`b ${row.direction}`}>
               {row.body}
               <div class={`meta ${row.status === "failed" || row.status === "no_optin" ? "bad" : ""}`}>
-                {new Date(row.createdAt).toISOString().slice(11, 16)} {statusText[row.status]}
+                {jakartaClock(row.createdAt)} {statusText[row.status]}
               </div>
               {row.status === "failed" ? (
                 <form method="post" action={`${base}/resend/${row.id}`} class="quick">
