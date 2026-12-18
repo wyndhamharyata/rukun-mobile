@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 
 const PORT = 8179;
 const WHISPER_URL = process.env.WHISPER_URL ?? "http://127.0.0.1:8178/inference";
+const LLM_URL = process.env.LLM_URL ?? "http://127.0.0.1:8180/v1/chat/completions";
 const DRAIN_MS = 15_000;
 const MAX_BODY = 2_000_000;
 const SECRET = process.env.STT_SECRET;
@@ -35,14 +36,86 @@ async function transcribe(audio) {
   return text.replace(/\[[A-Z_ ]+\]/g, "").trim();
 }
 
+const answerSchema = {
+  type: "object",
+  properties: {
+    dateWords: { type: ["string", "null"], maxLength: 60 },
+    startsAt: { type: ["string", "null"], pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
+    place: { type: ["string", "null"], maxLength: 120 },
+  },
+  required: ["dateWords", "startsAt", "place"],
+};
+
+/** 5.2: Gemma on llama-server revises the phone's rule-based guess. */
+async function parseEvent({ text, guess }) {
+  const res = await fetch(LLM_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      temperature: 0,
+      response_format: { type: "json_schema", json_schema: { name: "event", schema: answerSchema } },
+      messages: [
+        {
+          role: "system",
+          content:
+            "You read one Indonesian family chat message and find the event in it. Answer JSON only. " +
+            "dateWords: the exact words of the message that say the day, copied as written " +
+            "(for example 'Minggu', 'besok', 'tgl 9 bulan depan', '27 Desember'), or null. Do not turn them into a date. " +
+            "startsAt: the time as HH:MM, 24-hour; 'sore' and 'malam' are afternoon and evening, null when no time is said. " +
+            "place: the place as written, without 'di' or 'ke'; null when no place is said. " +
+            "A rule-based guess is given; keep what it got right and correct what it got wrong.",
+        },
+        {
+          role: "user",
+          content: `Message: ${text}\nRule-based guess: ${JSON.stringify(guess)}`,
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) throw new Error(`llm ${res.status}: ${await res.text()}`);
+
+  const { choices } = await res.json();
+
+  return JSON.parse(choices[0].message.content);
+}
+
+const readJson = async (req) => {
+  const chunks = [];
+  let size = 0;
+
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 64_000) throw new Error("too large");
+    chunks.push(chunk);
+  }
+
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+};
+
 const server = createServer(async (req, res) => {
   const answer = (status, body) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(body));
   };
 
-  if (req.method !== "POST" || req.url !== "/transcribe") return answer(404, { error: "not_found" });
+  if (req.method !== "POST" || !["/transcribe", "/parse-event"].includes(req.url)) {
+    return answer(404, { error: "not_found" });
+  }
   if (!isLaptopCaller(req.headers.authorization)) return answer(401, { error: "unauthorized" });
+
+  if (req.url === "/parse-event") {
+    try {
+      const started = Date.now();
+      const result = await parseEvent(await readJson(req));
+
+      console.log(`parse in ${Date.now() - started} ms: ${JSON.stringify(result)}`);
+      return answer(200, result);
+    } catch (error) {
+      console.error("parse failed", error.message);
+      return answer(502, { error: "model_failed" });
+    }
+  }
 
   const chunks = [];
   let size = 0;

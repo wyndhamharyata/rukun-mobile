@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { toEventMeta, toEventTile } from "@/events";
+import { LONG_DAYS } from "@/time";
 import type { Rows } from "@/sync/engine";
 import { color, font, type } from "./theme";
 
 /** Hi-fi 06 calendar tile: the month on red, the day large, the weekday small. */
-export function CalendarTile(props: { startsOn: string; size?: number }) {
+export function CalendarTile(props: { startsOn: string; size?: number; longDay?: boolean }) {
   const size = props.size ?? 52;
   const tile = toEventTile(props.startsOn);
 
@@ -12,21 +13,29 @@ export function CalendarTile(props: { startsOn: string; size?: number }) {
     <View style={[styles.tile, { width: size }]}>
       <Text style={[styles.month, { fontSize: size * 0.2 }]}>{tile.month}</Text>
       <Text style={[styles.day, { fontSize: size * 0.42, lineHeight: size * 0.5 }]}>{tile.day}</Text>
-      <Text style={[styles.weekday, { fontSize: size * 0.18 }]}>{tile.weekday}</Text>
+      <Text style={[styles.weekday, { fontSize: size * 0.18 }]}>
+        {props.longDay ? LONG_DAYS[new Date(`${props.startsOn}T12:00:00`).getDay()].toUpperCase() : tile.weekday}
+      </Text>
     </View>
   );
 }
 
 /** Hi-fi 09, 11 and 14: the tile, the title, and SAB 11.00 · RUMAH BAPAK. */
-export function EventCard(props: { event: Rows["events"] }) {
+export function EventCard(props: { event: Rows["events"]; onPress?: () => void }) {
   return (
-    <View style={styles.card} accessibilityLabel={props.event.title}>
+    <Pressable
+      onPress={props.onPress}
+      disabled={!props.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={props.event.title}
+      style={styles.card}
+    >
       <CalendarTile startsOn={props.event.startsOn} />
       <View style={styles.column}>
         <Text style={[type.name, styles.title]}>{props.event.title}</Text>
         <Text style={styles.meta}>{toEventMeta(props.event)}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -96,13 +96,18 @@ export function SimpleToday() {
           </View>
         ) : null}
         {next ? (
-          <View style={styles.event} accessibilityLabel={next.title}>
+          <Pressable
+            onPress={() => router.push({ pathname: "/event/[id]", params: { id: next.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={next.title}
+            style={styles.event}
+          >
             <CalendarTile startsOn={next.startsOn} size={76} />
             <View style={styles.eventColumn}>
               <Text style={eventTitle}>{next.title}</Text>
               <Text style={eventDay}>{toEventDay(next)}</Text>
             </View>
-          </View>
+          </Pressable>
         ) : null}
         {!task && !next ? (
           <View style={styles.middle}>

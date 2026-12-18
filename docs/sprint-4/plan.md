@@ -13,19 +13,28 @@ Emulator `Pixel_Lite_API35` dengan mikrofon host (`hw.audioInput=yes`, `-allow-h
 
 Keputusan dari Sprint 3 yang tetap berlaku: D1 (Rukun Plus Rp 25.000 per bulan per keluarga, membuka reminder ke anggota tanpa aplikasi), D8 (WhatsApp untuk link masuk dan reminder, pengirim tiruan), halaman WhatsApp tiruan berlabel SIMULASI hanya di lokal dan stage dev, dan layar tanpa hi-fi direview di collage PR.
 
-| #     | Pertanyaan                            | Keputusan                                                                                                                                                                             |
-| ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5.1   | Tanggal acara                         | Sheet kalender bulanan, mulai hari ini, dengan panah ke bulan berikutnya.                                                                                                             |
-| 5.1   | Jam acara                             | Boleh kosong. Sheet berisi jam 06.00–22.00 tiap 30 menit, ditambah "Tanpa jam".                                                                                                       |
-| 5.1   | Tempat acara                          | Boleh kosong, teks bebas.                                                                                                                                                             |
-| 5.1b  | Acara di Hari ini                     | Acara 7 hari ke depan. Standar: di AKAN DATANG (hi-fi 11). Sederhana: satu acara terdekat dalam 7 hari (hi-fi 11S).                                                                   |
-| 8.2c  | Kapan reminder deadline dikirim       | Sehari sebelum deadline, pukul 18.00 WIB.                                                                                                                                             |
-| 8.2c  | Siapa yang menerima                   | Semua PIC tugas yang belum selesai. Anggota tanpa aplikasi lewat WhatsApp (keluarga Plus); anggota dengan aplikasi lewat push.                                                        |
-| 8.3   | Balasan SELESAI untuk tugas yang mana | Tiap reminder punya tombol SELESAI untuk tugasnya. Teks "SELESAI" yang diketik menandai tugas dari reminder terakhir.                                                                 |
-| D1    | Toggle WhatsApp di 07 tanpa Plus      | Toggle mati dengan tag PLUS. Mengetuknya membuka paywall Rukun Plus.                                                                                                                  |
-| 10.1  | Pembelian                             | Tanpa akun Google Play. Tombol langganan membuka sheet berlabel SIMULASI pengganti Google Play, dengan Bayar dan Batal. Server memverifikasi struk tiruan dan menandai keluarga Plus. |
-| 10.1a | Keystore rilis dan listing Play       | Dilewati. APK tetap memakai debug keystore.                                                                                                                                           |
-| 9.1   | Filter pencarian                      | SEMUA, ACARA, TUGAS seperti hi-fi 15. Pesan tampil di SEMUA. Tanpa filter ruang.                                                                                                      |
+| #     | Pertanyaan                            | Keputusan                                                                                                                                                                                                          |
+| ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 5.1   | Tanggal acara                         | Sheet kalender bulanan, mulai hari ini, dengan panah ke bulan berikutnya.                                                                                                                                          |
+| 5.1   | Jam acara                             | Boleh kosong. Sheet berisi jam 06.00–22.00 tiap 30 menit, ditambah "Tanpa jam".                                                                                                                                    |
+| 5.1   | Tempat acara                          | Boleh kosong, teks bebas.                                                                                                                                                                                          |
+| 5.1b  | Acara di Hari ini                     | Acara 7 hari ke depan. Standar: di AKAN DATANG (hi-fi 11). Sederhana: satu acara terdekat dalam 7 hari (hi-fi 11S).                                                                                                |
+| 8.2c  | Kapan reminder deadline dikirim       | Sehari sebelum deadline, pukul 18.00 WIB.                                                                                                                                                                          |
+| 8.2c  | Siapa yang menerima                   | Semua PIC tugas yang belum selesai. Anggota tanpa aplikasi lewat WhatsApp (keluarga Plus); anggota dengan aplikasi lewat push.                                                                                     |
+| 8.3   | Balasan SELESAI untuk tugas yang mana | Tiap reminder punya tombol SELESAI untuk tugasnya. Teks "SELESAI" yang diketik menandai tugas dari reminder terakhir.                                                                                              |
+| D1    | Toggle WhatsApp di 07 tanpa Plus      | Toggle mati dengan tag PLUS. Mengetuknya membuka paywall Rukun Plus.                                                                                                                                               |
+| 10.1  | Pembelian                             | Tanpa akun Google Play. Tombol langganan membuka sheet berlabel SIMULASI pengganti Google Play, dengan Bayar dan Batal. Server memverifikasi struk tiruan dan menandai keluarga Plus.                              |
+| 10.1a | Keystore rilis dan listing Play       | Dilewati. APK tetap memakai debug keystore.                                                                                                                                                                        |
+| 9.1   | Filter pencarian                      | SEMUA, ACARA, TUGAS seperti hi-fi 15. Pesan tampil di SEMUA. Tanpa filter ruang.                                                                                                                                   |
+| 5.2   | Cara mengenali tanggal, jam, tempat   | Dua tahap: aturan di ponsel langsung mengisi form, lalu Gemma 3 4B (Q4, llama.cpp) di laptop merevisinya lewat API dan tunnel yang sama dengan suara. Tanpa antrean: bila laptop mati, hasil aturan tetap dipakai. |
+| 5.2   | Usulan di form                        | Terisi langsung, tiap kolom punya × untuk menghapus. Jawaban laptop mengganti kolom yang belum disentuh.                                                                                                           |
+| 5.x   | 15S Acara berikutnya                  | Dibuat. Kartu acara di Standar dan Sederhana membuka 15S. Daftar "TUGAS ANDA": tugas saya dari pesan yang sama, selesai atau belum.                                                                                |
+| 8.2   | Opt-in WhatsApp                       | Disimulasikan: anggota tanpa aplikasi "mengirim" opt-in dari halaman WhatsApp tiruan sebelum reminder tiba.                                                                                                        |
+| 10.1  | Siapa yang bisa berlangganan          | Hanya admin. Anggota lain melihat paywall, dengan tombol yang menyebut hanya admin yang bisa berlangganan.                                                                                                         |
+| 10.1  | Pintu ke paywall                      | Toggle WhatsApp di 07 dan baris Rukun Plus di Saya (Standar), yang menampilkan status bila sudah berlangganan.                                                                                                     |
+| 10.1  | Berhenti berlangganan                 | BERHENTI LANGGANAN di layar Plus; dalam simulasi Plus langsung berakhir.                                                                                                                                           |
+| 9.1   | Mengetuk hasil pencarian              | Membuka ruangnya dan menggulir ke pesan asal, yang disorot sebentar.                                                                                                                                               |
+| –     | Akhir sprint                          | Rilis penuh v0.4.0 seperti v0.3.0.                                                                                                                                                                                 |
 
 ## 3. Kontrak
 
@@ -42,3 +51,12 @@ Keputusan dari Sprint 3 yang tetap berlaku: D1 (Rukun Plus Rp 25.000 per bulan p
 | Acara baru, kalender, jam       | `new-event.tsx`                       |
 | Kartu acara di bawah pesan (09) | `room/[id].tsx`                       |
 | AKAN DATANG (11), kartu 11S     | `(tabs)/today.tsx`, `SimpleToday.tsx` |
+
+### 5.2 · Usulan dari pesan
+
+| Route                         | Isi                       | Jawaban                                                                    |
+| ----------------------------- | ------------------------- | -------------------------------------------------------------------------- |
+| `POST /api/f/:id/parse-event` | `{ text, sentOn, guess }` | 200 `{ dateWords, startsAt, place }` · 503 laptop mati · 502 jawaban salah |
+| `POST /parse-event` (laptop)  | sama, `Bearer STT_SECRET` | Gemma 3 4B lewat llama-server (port 8180), JSON schema                     |
+
+Layar 15S: `event/[id].tsx`, dibuka dari kartu acara di ruang, AKAN DATANG, dan 11S.

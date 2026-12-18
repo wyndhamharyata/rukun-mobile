@@ -1,4 +1,5 @@
 import { useLiveQuery } from "@tanstack/react-db";
+import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { setTaskDone } from "@/api";
@@ -114,7 +115,11 @@ function Standard() {
         {mine.filter((task) => task.dueOn <= today).map(renderMine)}
         {upcoming.length + soon.length > 0 ? <Text style={[type.label, styles.upcoming]}>{UPCOMING}</Text> : null}
         {soon.map((event) => (
-          <EventCard key={event.id} event={event} />
+          <EventCard
+            key={event.id}
+            event={event}
+            onPress={() => router.push({ pathname: "/event/[id]", params: { id: event.id } })}
+          />
         ))}
         {upcoming.map(renderMine)}
         {mine.length > 0 ? <Text style={styles.quiet}>{QUIET}</Text> : null}
