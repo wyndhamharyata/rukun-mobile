@@ -7,6 +7,8 @@ import { db, writeFamily } from "./db";
 import { members, messages, rooms, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
 import { hasPlus } from "./plus";
+import { toDueLabel } from "./push";
+import { sendWhatsApp } from "./wa";
 
 export const createSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -49,7 +51,7 @@ export const tasksApi = new Hono<AppEnv>()
     if (!message) return c.json({ error: "not_found" } satisfies CreateOutgoing, 404);
 
     const [assignee] = await db
-      .select({ id: members.id })
+      .select({ id: members.id, noApp: members.noApp, whatsapp: members.whatsapp })
       .from(members)
       .where(and(eq(members.id, assigneeId), eq(members.familyId, familyId)));
 
@@ -82,6 +84,16 @@ export const tasksApi = new Hono<AppEnv>()
     ]);
 
     if (notify) await env.PushQueue.send({ assigneeId, from: creator.name, title, dueOn, room: message.room });
+
+    // 8.2b: a member without the app hears about the task on WhatsApp (Plus, checked above).
+    if (whatsapp && assignee.noApp && assignee.whatsapp) {
+      await sendWhatsApp({
+        phone: assignee.whatsapp,
+        kind: "task",
+        taskId: id,
+        body: `${creator.name} memberi Anda tugas: ${title}\nDeadline ${toDueLabel(dueOn, Date.now())} · #${message.room}\nBalas SELESAI bila sudah.`,
+      });
+    }
 
     return c.json({ id } satisfies CreateOutgoing, 201);
   })
