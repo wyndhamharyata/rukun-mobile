@@ -25,7 +25,7 @@ export default function News() {
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
   const member = useMember();
   const scale = toFontScale(member?.fontSize);
-  const items = toNewsItems(messages, members, reads, member?.id ?? "");
+  const items = toNewsItems(messages, reads, member?.id ?? "");
   const emptyText = toScaled(type.body, scale);
   const bylineText = toScaled(type.byline, scale);
   const newText = toScaled(type.newTag, scale);

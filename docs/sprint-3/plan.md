@@ -57,7 +57,7 @@ Keputusan untuk Sprint 4 (dicatat sekarang agar 8.1c dan 10.1 searah):
 | H22 | Inisial bisa kembar                                                                    | Pertahankan                                                     |
 | H23 | Batas 2000 karakter pesan, 40 nama, 120 judul                                          | Pertahankan                                                     |
 | H24 | Keluar dari layar saat BATALKAN berjalan langsung mengirim selesai                     | Pertahankan                                                     |
-| P1  | D4: Kabar hanya pesan admin                                                            | Menunggu product owner. D4 tetap berlaku sampai ada keputusan.  |
+| P1  | D4: Kabar hanya pesan admin                                                            | Diubah: Kabar memuat pesan dari semua anggota, menggantikan D4. |
 | P2  | D5: Sederhana tidak bisa keluar; KELUAR tanpa konfirmasi                               | Pertahankan                                                     |
 | P3  | L9: deadline hanya 14 hari ke depan                                                    | Pertahankan                                                     |
 | P4  | Rencana Sprint 1–2 lain (font, tampilan, Ruang Standar, jumlah anggota, W1, pratinjau) | Pertahankan                                                     |
