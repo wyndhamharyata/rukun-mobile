@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { db, writeFamily } from "./db";
 import { members, messages, rooms, tasks } from "./db/schema";
 import type { AppEnv } from "./member";
+import { hasPlus } from "./plus";
 
 export const createSchema = v.object({
   id: v.pipe(v.string(), v.uuid()),
@@ -21,18 +22,19 @@ export const createSchema = v.object({
     }),
   ),
   notify: v.boolean(),
+  whatsapp: v.optional(v.boolean(), false),
 });
 
 export const doneSchema = v.object({ done: v.boolean() });
 
-export type CreateOutgoing = { id: string } | { error: "not_found" };
+export type CreateOutgoing = { id: string } | { error: "not_found" } | { error: "plus_required" };
 
 export type DoneOutgoing = { error: "not_found" } | { error: "forbidden" };
 
 export const tasksApi = new Hono<AppEnv>()
   .post("/", vValidator("json", createSchema), async (c) => {
     const familyId = c.req.param("familyId")!;
-    const { id, messageId, title, assigneeId, dueOn, notify } = c.req.valid("json");
+    const { id, messageId, title, assigneeId, dueOn, notify, whatsapp } = c.req.valid("json");
 
     const [existing] = await db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, id));
 
@@ -53,6 +55,10 @@ export const tasksApi = new Hono<AppEnv>()
 
     if (!assignee) return c.json({ error: "not_found" } satisfies CreateOutgoing, 404);
 
+    if (whatsapp && !(await hasPlus(familyId))) {
+      return c.json({ error: "plus_required" } satisfies CreateOutgoing, 403);
+    }
+
     const creator = c.get("member")!;
     const createdBy = creator.id;
 
@@ -69,6 +75,7 @@ export const tasksApi = new Hono<AppEnv>()
           createdBy,
           dueOn,
           notify,
+          whatsapp,
           version,
         })
         .onConflictDoNothing(),

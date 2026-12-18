@@ -66,3 +66,16 @@ Layar 15S: `event/[id].tsx`, dibuka dari kartu acara di ruang, AKAN DATANG, dan 
 `wa_numbers`: `phone`, `opted_in_at`, `unreachable` (simulasi). `wa_messages`: `id`, `phone`, `direction` (out, in), `kind` (login, task, reminder, reply, optin), `body`, `task_id`, `status` (queued, sent, failed, no_optin, received), `created_at`.
 
 `sendWhatsApp()` mencatat pesan lalu mengirimnya lewat Queue `WaQueue` (3 kali coba ulang, lalu `failed`). Pesan bisnis ke nomor tanpa opt-in dicatat `no_optin` dan tidak dikirim; link masuk tidak butuh opt-in. Dengan `WA_SIM` (lokal dan dev) pesan tampil di `/sim/wa`; production hanya menulisnya ke log.
+
+### 10.1 · Rukun Plus
+
+`families.plus_since` (null tanpa Plus), `tasks.whatsapp`. Migrasi 0008.
+
+| Route                              | Siapa | Isi                 | Jawaban                                     |
+| ---------------------------------- | ----- | ------------------- | ------------------------------------------- |
+| `POST /api/f/:id/plus/purchase`    | admin | –                   | `{ purchaseToken }` (pengganti Google Play) |
+| `POST /api/f/:id/plus`             | admin | `{ purchaseToken }` | 204 · 400 struk tidak sah · 403 bukan admin |
+| `DELETE /api/f/:id/plus`           | admin | –                   | 204                                         |
+| `POST /api/f/:id/tasks` `whatsapp` | semua | `whatsapp: true`    | 403 `plus_required` tanpa Plus              |
+
+Layar: `plus.tsx` (paywall, sheet SIMULASI), baris Rukun Plus di Saya, toggle WhatsApp di 07.
