@@ -30,7 +30,7 @@ const createRoom = (name: string, version: number) => ({
   createdAt: 0,
 });
 const pulls: string[] = [];
-const sent: { id: string; body: string }[] = [];
+const sent: { id: string; body: string; voice?: boolean }[] = [];
 let sendFails = false;
 let hold = false;
 let release = () => {};
@@ -44,9 +44,9 @@ Object.assign(globalThis, {
   WebSocket: FakeSocket,
   fetch: async (url: string, init?: { method?: string; body?: string }) => {
     if (init?.method === "POST") {
-      const { id, body } = JSON.parse(init.body ?? "{}") as { id: string; body: string };
+      const { id, body, voice } = JSON.parse(init.body ?? "{}") as { id: string; body: string; voice: boolean };
 
-      sent.push({ id, body });
+      sent.push({ id, body, voice });
 
       return new Response(JSON.stringify({ id }), { status: sendFails ? 500 : 201 });
     }
@@ -72,6 +72,7 @@ const createMessage = (id: string, body: string, createdAt: number) => ({
   roomId: "r1",
   memberId: "m1",
   body,
+  voice: false,
   version: 3,
   createdAt,
 });
@@ -196,5 +197,22 @@ test("given a stored outbox, a restart shows the unsent message as failed and ke
   assert.ok(saved.some((row) => row.id === id));
 
   sendFails = false;
+  sync.stop();
+});
+
+test("given a spoken message, the send says it was voice", async () => {
+  pulls.length = 0;
+  sent.length = 0;
+  const sync = createFamilySync({ baseUrl: "http://api.test", familyId: "f3", cookie: async () => "s=1" });
+  await waitForPulls();
+
+  await sync.send("r1", "m1", "Siap", true);
+  await sync.send("r1", "m1", "Oke");
+
+  assert.deepEqual(
+    sent.map((row) => row.voice),
+    [true, false],
+  );
+
   sync.stop();
 });

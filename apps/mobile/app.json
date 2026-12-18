@@ -43,6 +43,12 @@
       "expo-font",
       "expo-splash-screen",
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Rukun memakai mikrofon untuk membalas dengan suara."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",

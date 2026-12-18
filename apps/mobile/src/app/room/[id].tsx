@@ -13,21 +13,40 @@ import { toClock, toDayLabel } from "@/time";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { InlineError } from "@/ui/Field";
 import { FailedNote } from "@/ui/FailedNote";
-import { Gloss } from "@/ui/Gloss";
+import { Gloss, GlossButton } from "@/ui/Gloss";
 import { Header, LaterSearch } from "@/ui/Header";
 import { MessageSheet } from "@/ui/MessageSheet";
 import { TaskCard } from "@/ui/TaskCard";
-import { color, type } from "@/ui/theme";
+import { color, font, type } from "@/ui/theme";
+import { useVoice } from "@/voice";
 
 const PLACEHOLDER = "Tulis pesan";
 const ACTION = "Aksi pesan";
 const SEND = "Kirim";
 const MEMBERS = "anggota";
+const RECORD = "Rekam suara";
+const STOP = "Berhenti merekam";
+const RETRY = "COBA LAGI";
+const SPOKEN = "SUARA";
+const voicePlaceholder = {
+  idle: PLACEHOLDER,
+  recording: "Merekam…",
+  sending: "Memproses suara…",
+  waiting: "Suara sedang diproses…",
+};
 const FAILED = "Tugas belum ditandai selesai. Periksa internet, lalu coba lagi.";
 // A member row not synced yet: show no name rather than someone else's.
 const unknownAuthor = { name: "", initials: "", color: 0 };
 
-type Line = { id: string; memberId: string; body: string; createdAt: number; failed: boolean; delivered: boolean };
+type Line = {
+  id: string;
+  memberId: string;
+  body: string;
+  voice: boolean;
+  createdAt: number;
+  failed: boolean;
+  delivered: boolean;
+};
 type Row = { kind: "day"; key: string; at: number } | ({ kind: "line"; key: string } & Line);
 
 function DayLine(props: { at: number }) {
@@ -54,6 +73,12 @@ function MessageRow(props: {
         <View style={styles.head}>
           <Text style={[type.sender, styles.sender, props.line.failed && styles.dim]}>{props.author.name}</Text>
           <Text style={styles.clock}>{toClock(props.line.createdAt)}</Text>
+          {props.line.voice ? (
+            <View style={styles.spoken}>
+              <Feather name="mic" size={11} color={color.purple} />
+              <Text style={styles.spokenText}>{SPOKEN}</Text>
+            </View>
+          ) : null}
           {props.onMore ? (
             <Pressable
               onPress={props.onMore}
@@ -84,6 +109,11 @@ export default function Room() {
   const member = useMember();
   const myId = member?.id ?? "";
   const [draft, setDraft] = useState("");
+  const [draftFromVoice, setDraftFromVoice] = useState(false);
+  const voice = useVoice(`room_${id}`, (heard) => {
+    setDraft(heard);
+    setDraftFromVoice(heard.length > 0);
+  });
   const [sheetId, setSheetId] = useState<string>();
   const [error, setError] = useState<string>();
   const sentRead = useRef(0);
@@ -143,6 +173,7 @@ export default function Room() {
       id: message.id,
       memberId: message.memberId,
       body: message.body,
+      voice: message.voice,
       createdAt: message.createdAt,
       failed: false,
       delivered: true,
@@ -153,6 +184,7 @@ export default function Room() {
         id: row.id,
         memberId: row.memberId,
         body: row.body,
+        voice: row.voice ?? false,
         createdAt: row.createdAt,
         failed: row.failed,
         delivered: false,
@@ -182,8 +214,9 @@ export default function Room() {
 
     if (!text) return;
 
-    void sync.send(id, member.id, text);
+    void sync.send(id, member.id, text, draftFromVoice);
     setDraft("");
+    setDraftFromVoice(false);
   };
 
   const authorOf = (memberId: string) =>
@@ -251,6 +284,14 @@ export default function Room() {
         right={<LaterSearch />}
       />
       {error ? <InlineError message={error} /> : null}
+      {voice.error ? (
+        <View style={styles.voiceError}>
+          <View style={styles.list}>
+            <InlineError message={voice.error} />
+          </View>
+          {voice.retry ? <GlossButton label={RETRY} tone="light" size="sm" onPress={voice.retry} /> : null}
+        </View>
+      ) : null}
       <FlatList
         data={rows}
         keyExtractor={(item) => item.key}
@@ -262,14 +303,26 @@ export default function Room() {
       <View style={[styles.composer, { paddingBottom: insets.bottom + 12 }]}>
         <TextInput
           value={draft}
-          onChangeText={setDraft}
-          placeholder={PLACEHOLDER}
+          onChangeText={(value) => {
+            setDraft(value);
+            if (!value.trim()) setDraftFromVoice(false);
+          }}
+          placeholder={voicePlaceholder[voice.status]}
           placeholderTextColor={color.mute}
           style={[type.body, styles.input]}
           multiline={false}
           accessibilityLabel={PLACEHOLDER}
         />
-        <Feather name="mic" size={20} color={color.mute} style={styles.mic} />
+        <Pressable
+          onPress={voice.toggle}
+          disabled={voice.status === "sending"}
+          accessibilityRole="button"
+          accessibilityLabel={voice.status === "recording" ? STOP : RECORD}
+          hitSlop={10}
+          style={styles.mic}
+        >
+          <Feather name="mic" size={20} color={voice.status === "recording" ? color.red : color.mute} />
+        </Pressable>
         <Pressable onPress={sendMessage} disabled={!canSend} accessibilityRole="button" accessibilityLabel={SEND}>
           <Gloss tone="acc" style={[styles.send, !canSend && styles.dim]}>
             <Feather name="send" size={20} color={color.onGloss} />
@@ -323,6 +376,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.line,
   },
-  mic: { opacity: 0.35 },
+  mic: { padding: 4 },
+  spoken: { flexDirection: "row", alignItems: "center", gap: 3 },
+  spokenText: { fontFamily: font.monoBold, fontSize: 11, letterSpacing: 1, color: color.purple },
+  voiceError: { flexDirection: "row", alignItems: "center", gap: 12, paddingRight: 16 },
   send: { width: 50, height: 50 },
 });

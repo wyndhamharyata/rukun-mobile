@@ -12,6 +12,7 @@ export default $config({
   async run() {
     const isProd = $app.stage === "production";
     const authSecret = new sst.Secret("BetterAuthSecret");
+    const sttSecret = new sst.Secret("SttSecret");
 
     // Binding names come from the component names, and match apps/api/wrangler.jsonc.
     const db = new sst.cloudflare.D1("DB", { transform: { database: { primaryLocationHint: "apac" } } });
@@ -19,7 +20,12 @@ export default $config({
     const pushQueue = new sst.cloudflare.Queue("PushQueue");
 
     // Dev stages have no fixed host, so Better Auth reads it from the request there.
-    const environment: Record<string, $util.Input<string>> = { BETTER_AUTH_SECRET: authSecret.value };
+    // Voice replies are transcribed on the owner's laptop, reached through the rukun-stt tunnel (scripts/stt-laptop.sh).
+    const environment: Record<string, $util.Input<string>> = {
+      BETTER_AUTH_SECRET: authSecret.value,
+      STT_URL: "https://stt.mwyndham.dev",
+      STT_SECRET: sttSecret.value,
+    };
     if (isProd) environment.BETTER_AUTH_URL = "https://rukun.mwyndham.dev";
 
     const api = new sst.cloudflare.Worker("Api", {

@@ -14,7 +14,8 @@
     "deploy:prod": "sst deploy --stage production && node --env-file-if-exists=.env scripts/d1-migrate.mjs",
     "link": "sh scripts/link.sh",
     "post-as": "node --env-file-if-exists=.env scripts/post-as.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "stt": "sh scripts/stt-laptop.sh"
   },
   "devDependencies": {
     "prettier": "3.10.2",
