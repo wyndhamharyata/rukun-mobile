@@ -248,7 +248,13 @@ export default function Room() {
     const attached = [
       ...events
         .filter((event) => event.messageId === item.id)
-        .map((event) => <EventCard key={event.id} event={event} />),
+        .map((event) => (
+          <EventCard
+            key={event.id}
+            event={event}
+            onPress={() => router.push({ pathname: "/event/[id]", params: { id: event.id } })}
+          />
+        )),
       ...tasks
         .filter((task) => task.messageId === item.id)
         .map((task) => {

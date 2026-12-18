@@ -2,13 +2,14 @@ import { safeRandomUUID } from "@tanstack/db";
 import Feather from "@expo/vector-icons/Feather";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { callApi } from "@/api";
-import { toDueField } from "@/due";
+import { toDueField, toDueOn } from "@/due";
 import { useFamily } from "@/family";
 import { useMember } from "@/me";
+import { guessEvent } from "@/parse-event";
 import { pad, toClock } from "@/time";
 import { RoomTag } from "@/ui/Avatar";
 import { CalendarSheet } from "@/ui/CalendarSheet";
@@ -31,6 +32,9 @@ const FROM = "Dari";
 const TITLE_EMPTY = "Isi judul acara dulu.";
 const DATE_EMPTY = "Pilih tanggal dulu.";
 const FAILED = "Acara belum disimpan. Periksa internet, lalu coba lagi.";
+const CLEAR_DATE = "Hapus tanggal";
+const CLEAR_TIME = "Hapus jam";
+const CLEAR_PLACE = "Hapus tempat";
 
 // 5.1: 06.00 to 22.00 every half hour.
 const times = Array.from({ length: 33 }, (_, i) => `${pad(6 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
@@ -61,6 +65,41 @@ export default function NewEvent() {
   const room = rooms[0];
   const author = message ? members.find((m) => m.id === message.memberId) : undefined;
   const title = draft ?? message?.body.slice(0, 120) ?? "";
+  const touched = useRef({ date: false, time: false, place: false });
+  const guessed = useRef(false);
+
+  // 5.2: the rules fill the form at once; the laptop model then revises the fields nobody has touched.
+  useEffect(() => {
+    if (!message || !member || guessed.current) return;
+
+    guessed.current = true;
+    const guess = guessEvent(message.body, message.createdAt);
+
+    setStartsOn(guess.startsOn);
+    setStartsAt(guess.startsAt ?? null);
+    setPlace(guess.place ?? "");
+
+    void callApi(`/api/f/${member.familyId}/parse-event`, {
+      method: "POST",
+      body: { text: message.body, sentOn: toDueOn(message.createdAt), guess },
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+
+        const revised = (await res.json()) as {
+          dateWords: string | null;
+          startsAt: string | null;
+          place: string | null;
+        };
+
+        if (!touched.current.date) {
+          setStartsOn(revised.dateWords ? guessEvent(revised.dateWords, message.createdAt).startsOn : undefined);
+        }
+        if (!touched.current.time) setStartsAt(revised.startsAt);
+        if (!touched.current.place) setPlace(revised.place ?? "");
+      })
+      .catch(() => {});
+  }, [message, member]);
 
   const save = async () => {
     const trimmed = title.trim();
@@ -138,7 +177,17 @@ export default function NewEvent() {
             <Text style={[type.lead, styles.growText, !startsOn && styles.placeholder]}>
               {startsOn ? toDueField(startsOn) : PICK_DATE}
             </Text>
-            <Feather name="calendar" size={20} color={color.red} />
+            {startsOn ? (
+              <ClearButton
+                label={CLEAR_DATE}
+                onPress={() => {
+                  touched.current.date = true;
+                  setStartsOn(undefined);
+                }}
+              />
+            ) : (
+              <Feather name="calendar" size={20} color={color.red} />
+            )}
           </Pressable>
           {error === DATE_EMPTY ? <InlineError message={DATE_EMPTY} /> : null}
         </View>
@@ -153,10 +202,43 @@ export default function NewEvent() {
             <Text style={[type.lead, styles.growText, !startsAt && styles.placeholder]}>
               {startsAt ? startsAt.replace(":", ".") : NO_TIME}
             </Text>
-            <Feather name="clock" size={20} color={color.ink} />
+            {startsAt ? (
+              <ClearButton
+                label={CLEAR_TIME}
+                onPress={() => {
+                  touched.current.time = true;
+                  setStartsAt(null);
+                }}
+              />
+            ) : (
+              <Feather name="clock" size={20} color={color.ink} />
+            )}
           </Pressable>
         </View>
-        <Field label={PLACE} value={place} onChangeText={setPlace} maxLength={120} />
+        <View style={styles.placeRow}>
+          <View style={styles.growText}>
+            <Field
+              label={PLACE}
+              value={place}
+              onChangeText={(text) => {
+                touched.current.place = true;
+                setPlace(text);
+              }}
+              maxLength={120}
+            />
+          </View>
+          {place ? (
+            <View style={styles.placeClear}>
+              <ClearButton
+                label={CLEAR_PLACE}
+                onPress={() => {
+                  touched.current.place = true;
+                  setPlace("");
+                }}
+              />
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
         {error === FAILED ? <InlineError message={FAILED} /> : null}
@@ -166,6 +248,7 @@ export default function NewEvent() {
         visible={picking === "date"}
         selected={startsOn}
         onPick={(day) => {
+          touched.current.date = true;
           setStartsOn(day);
           setError(undefined);
           setPicking(undefined);
@@ -177,12 +260,21 @@ export default function NewEvent() {
         items={[{ key: "", label: NO_TIME }, ...times.map((time) => ({ key: time, label: time.replace(":", ".") }))]}
         selected={startsAt ?? ""}
         onPick={(key) => {
+          touched.current.time = true;
           setStartsAt(key || null);
           setPicking(undefined);
         }}
         onClose={() => setPicking(undefined)}
       />
     </KeyboardAvoidingView>
+  );
+}
+
+function ClearButton(props: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={props.onPress} accessibilityRole="button" accessibilityLabel={props.label} hitSlop={10}>
+      <Feather name="x" size={20} color={color.mute} />
+    </Pressable>
   );
 }
 
@@ -205,4 +297,6 @@ const styles = StyleSheet.create({
   growText: { flex: 1 },
   placeholder: { color: color.mute },
   bottom: { paddingHorizontal: 16, gap: 8 },
+  placeRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
+  placeClear: { paddingBottom: 18 },
 });

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toEventDay, toEventMeta, toEventReason, toEventTile, toMonthGrid, toUpcomingEvents } from "./events.ts";
+import {
+  toDaysAway,
+  toEventDay,
+  toEventMeta,
+  toEventReason,
+  toEventTile,
+  toMonthGrid,
+  toUpcomingEvents,
+} from "./events.ts";
 import type { Rows } from "./sync/engine.ts";
 
 const event = (fields: Partial<Rows["events"]>): Rows["events"] => ({
@@ -56,4 +64,11 @@ test("given an event, Sederhana reads its day and the reason line like hi-fi 11S
   assert.equal(toEventDay(event), "Sabtu, 11.00");
   assert.equal(toEventReason(event), "Untuk ulang tahun Ibu, Sabtu jam 11.00.");
   assert.equal(toEventReason({ ...event, startsAt: null }), "Untuk ulang tahun Ibu, Sabtu.");
+});
+
+test("given an event date, 15S says how far away it is", () => {
+  assert.equal(toDaysAway("2026-12-18", "2026-12-18"), "Hari ini");
+  assert.equal(toDaysAway("2026-12-19", "2026-12-18"), "Besok");
+  assert.equal(toDaysAway("2026-12-21", "2026-12-18"), "3 hari lagi");
+  assert.equal(toDaysAway("2026-12-17", "2026-12-18"), "Sudah lewat");
 });

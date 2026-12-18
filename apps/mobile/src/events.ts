@@ -59,3 +59,14 @@ export function toEventReason(event: Pick<Rows["events"], "title" | "startsOn" |
 
   return `Untuk ${title}, ${when}.`;
 }
+
+/** Hi-fi 15S under "Acara berikutnya": Hari ini, Besok, 2 hari lagi, or Sudah lewat. */
+export function toDaysAway(startsOn: string, today: string): string {
+  const count = Math.round((toDate(startsOn).getTime() - toDate(today).getTime()) / dayMs);
+
+  if (count < 0) return "Sudah lewat";
+  if (count === 0) return "Hari ini";
+  if (count === 1) return "Besok";
+
+  return `${count} hari lagi`;
+}
