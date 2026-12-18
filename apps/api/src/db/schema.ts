@@ -174,3 +174,27 @@ export const voiceJobs = sqliteTable("voice_jobs", {
   text: text("text"),
   createdAt: createdAt(),
 });
+
+/** A WhatsApp number Rukun talks to. Business-initiated messages need the number's opt-in. */
+export const waNumbers = sqliteTable("wa_numbers", {
+  phone: text("phone").primaryKey(),
+  optedInAt: integer("opted_in_at"),
+  /** Simulation only: the number cannot be reached, so sends fail. */
+  unreachable: integer("unreachable", { mode: "boolean" }).notNull().default(false),
+});
+
+/** Every WhatsApp message in or out. `taskId` ties a reminder (and its SELESAI button) to its task. */
+export const waMessages = sqliteTable(
+  "wa_messages",
+  {
+    id: text("id").primaryKey(),
+    phone: text("phone").notNull(),
+    direction: text("direction", { enum: ["out", "in"] }).notNull(),
+    kind: text("kind", { enum: ["login", "task", "reminder", "reply", "optin"] }).notNull(),
+    body: text("body").notNull(),
+    taskId: text("task_id").references(() => tasks.id),
+    status: text("status", { enum: ["queued", "sent", "failed", "no_optin", "received"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("wa_messages_phone_created").on(t.phone, t.createdAt)],
+);

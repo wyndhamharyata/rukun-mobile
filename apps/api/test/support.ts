@@ -5,7 +5,7 @@ export function call(path: string, init: RequestInit & { cookie?: string } = {})
   const headers = new Headers(init.headers);
 
   if (init.cookie) headers.set("cookie", init.cookie);
-  if (init.body) headers.set("content-type", "application/json");
+  if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
 
   return exports.default.fetch(new Request(`http://localhost:8787${path}`, { ...init, headers }));
 }

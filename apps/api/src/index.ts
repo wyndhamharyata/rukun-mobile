@@ -11,6 +11,8 @@ import { parseEventApi } from "./parse-event";
 import { messagesApi } from "./messages";
 import { inFamily, signedIn, type AppEnv } from "./member";
 import { pushApi, sendTaskPushes, type TaskPush } from "./push";
+import { sim } from "./sim";
+import { deliverWhatsApp, type WaJob } from "./wa";
 import { roomsApi } from "./rooms";
 import { sync } from "./sync";
 import { tasksApi } from "./tasks";
@@ -26,6 +28,7 @@ app.get("/", (c) => c.text("rukun"));
 if (env.WEB_ORIGIN) app.use("/api/*", cors({ origin: env.WEB_ORIGIN, credentials: true }));
 app.use("/j/*", inviteLimit);
 app.route("/", web);
+app.route("/sim/wa", sim);
 app.post("/api/auth/phone-number/send-otp", loginLimit);
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
@@ -45,4 +48,13 @@ app.use("/api/invite/*", inviteLimit);
 app.route("/api/invite", inviteApi);
 app.get("/api/f/:familyId/socket", (c) => env.FamilyHub.getByName(c.req.param("familyId")).fetch(c.req.raw));
 
-export default { fetch: app.fetch, queue: sendTaskPushes } satisfies ExportedHandler<Env, TaskPush>;
+// One Worker consumes both queues; the message body tells them apart.
+export default {
+  fetch: app.fetch,
+  async queue(batch) {
+    const wa = batch.messages.filter((message): message is Message<WaJob> => "waId" in message.body);
+
+    for (const message of wa) await deliverWhatsApp(message);
+    if (wa.length < batch.messages.length) await sendTaskPushes(batch as MessageBatch<TaskPush>);
+  },
+} satisfies ExportedHandler<Env, TaskPush | WaJob>;
