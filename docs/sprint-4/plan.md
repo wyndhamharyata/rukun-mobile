@@ -84,3 +84,7 @@ Layar: `plus.tsx` (paywall, sheet SIMULASI), baris Rukun Plus di Saya, toggle Wh
 
 - 8.2b: `POST /tasks` dengan `whatsapp: true` untuk anggota tanpa aplikasi mengirim WhatsApp "<pembuat> memberi Anda tugas: …" lewat `sendWhatsApp`.
 - 8.2c: cron `0 11 * * *` (18.00 WIB) mengingatkan tugas yang belum selesai dengan deadline besok, sekali (`tasks.reminded_at`, migrasi 0009): WhatsApp untuk anggota tanpa aplikasi bila keluarga Plus dan toggle WhatsApp menyala; push "Pengingat tugas" untuk anggota dengan aplikasi bila notifikasi aplikasi menyala.
+
+### 8.3 · SELESAI dari WhatsApp
+
+Balasan masuk (`receiveWhatsApp`, dipanggil halaman tiruan sebagai webhook kanal) yang diawali "SELESAI" menandai tugas selesai seperti 4.2: tombol SELESAI membawa id tugasnya; teks yang diketik berarti tugas dari pesan terakhir yang membawa tugas. Hanya PIC tugas itu (nomor WhatsApp anggota) yang bisa; lainnya diabaikan. Rukun membalas "Terima kasih. … ditandai selesai."

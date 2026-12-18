@@ -140,7 +140,7 @@ export const sim = new Hono()
                   <button>KIRIM ULANG</button>
                 </form>
               ) : null}
-              {row.direction === "out" && row.kind === "reminder" && row.taskId && row.status === "sent" ? (
+              {row.direction === "out" && row.taskId && row.status === "sent" ? (
                 <form method="post" action={`${base}/reply`} class="quick">
                   <input type="hidden" name="text" value="SELESAI" />
                   <input type="hidden" name="taskId" value={row.taskId} />
