@@ -137,6 +137,32 @@ export const pushTokens = sqliteTable(
   (t) => [index("push_tokens_member").on(t.memberId)],
 );
 
+export const events = sqliteTable(
+  "events",
+  {
+    id: text("id").primaryKey(),
+    familyId: familyId(),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => rooms.id),
+    title: text("title").notNull(),
+    /** YYYY-MM-DD, the family's local date. */
+    startsOn: text("starts_on").notNull(),
+    /** HH:MM, or null for an event without a time. */
+    startsAt: text("starts_at"),
+    place: text("place"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => members.id),
+    version: integer("version").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("events_family_version").on(t.familyId, t.version)],
+);
+
 // A recording the laptop transcriber could not take live. The laptop drains these when it comes back.
 export const voiceJobs = sqliteTable("voice_jobs", {
   id: text("id").primaryKey(),

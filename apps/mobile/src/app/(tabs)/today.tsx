@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { setTaskDone } from "@/api";
 import { toDueOn, toDueTag, toTaskMeta } from "@/due";
+import { toUpcomingEvents } from "@/events";
 import { useConnected, useFamily } from "@/family";
 import { useMember } from "@/me";
 import type { Rows } from "@/sync/engine";
@@ -10,6 +11,7 @@ import { toDayLabel } from "@/time";
 import { toMyTasks, toTasksFromMe } from "@/today";
 import { Avatar, RoomTag } from "@/ui/Avatar";
 import { DueChip } from "@/ui/DueChip";
+import { EventCard } from "@/ui/EventCard";
 import { InlineError } from "@/ui/Field";
 import { Header, LaterSearch } from "@/ui/Header";
 import { CheckBox, TaskCard } from "@/ui/TaskCard";
@@ -41,6 +43,7 @@ function Standard() {
   const { data: tasks } = useLiveQuery((q) => q.from({ t: collections.tasks }));
   const { data: members } = useLiveQuery((q) => q.from({ m: collections.members }));
   const { data: rooms } = useLiveQuery((q) => q.from({ r: collections.rooms }));
+  const { data: events } = useLiveQuery((q) => q.from({ e: collections.events }));
   const member = useMember();
   const myId = member?.id ?? "";
   const now = Date.now();
@@ -92,8 +95,9 @@ function Standard() {
     );
   };
   const upcoming = mine.filter((task) => task.dueOn > today);
+  const soon = toUpcomingEvents(events, today);
 
-  if (mine.length === 0 && fromMe.total === 0) {
+  if (mine.length === 0 && fromMe.total === 0 && soon.length === 0) {
     return (
       <View style={styles.screen}>
         <Header title={TITLE} sub={toDayLabel(now)} connecting={!connected} right={<LaterSearch />} />
@@ -108,9 +112,12 @@ function Standard() {
       <ScrollView contentContainerStyle={styles.list}>
         {error ? <InlineError message={error} /> : null}
         {mine.filter((task) => task.dueOn <= today).map(renderMine)}
-        {mine.length > 0 ? <Text style={styles.quiet}>{QUIET}</Text> : null}
-        {upcoming.length > 0 ? <Text style={[type.label, styles.upcoming]}>{UPCOMING}</Text> : null}
+        {upcoming.length + soon.length > 0 ? <Text style={[type.label, styles.upcoming]}>{UPCOMING}</Text> : null}
+        {soon.map((event) => (
+          <EventCard key={event.id} event={event} />
+        ))}
         {upcoming.map(renderMine)}
+        {mine.length > 0 ? <Text style={styles.quiet}>{QUIET}</Text> : null}
         {fromMe.total > 0 ? (
           <View style={styles.summary}>
             <Text style={[type.label, styles.summaryLabel]}>{MINE}</Text>
